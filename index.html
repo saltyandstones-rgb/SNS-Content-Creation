@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SNS Content Studio — Prototipe</title>
+<!--
+  PROTOTIPE (tanpa backend).
+  - Isi konten dibuat oleh generator template di file ini (lihat BRANDS & ANGLES).
+  - Titik sambung ke AI asli: fungsi generateIdea() & buildScript() — ganti dengan panggilan API.
+  - Talent memakai avatar placeholder (SVG). Ganti dengan foto asli di assets/talents/ (lihat docs/03).
+  - Angka/statistik di data contoh BUKAN data asli: ganti dengan data bersumber.
+-->
+<style>
+  :root{
+    --ink:#16151a; --muted:#6d6a75; --line:#e7e5ec; --bg:#f6f5f8; --card:#fff;
+    --acc:#ff5a36; --acc-soft:#ffe9e3; --ok:#18a957;
+    --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+  .hidden{display:none !important}
+  .kicker{font-size:12px;font-weight:600;color:var(--acc);letter-spacing:.02em}
+  h1.hero{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.03em;margin:10px 0 14px;font-weight:750}
+  h1.hero em,h2.q em{font-style:normal;color:var(--acc)}
+  h2.q{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.025em;margin:6px 0 24px;font-weight:720;text-align:center}
+  .sub{color:var(--muted);margin:0 0 26px}
+  .btn{border:0;border-radius:999px;padding:12px 22px;background:var(--ink);color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--muted)}
+  .btn.soft{background:#efedf3;color:var(--ink);padding:8px 14px;font-size:13px}
+  .btn.green{background:var(--ok);padding:10px 16px;font-size:14px}
+  .btn.sm{padding:8px 14px;font-size:13px}
+  .center{text-align:center}
+  /* landing */
+  #landing{min-height:78vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .foot-note{font-size:12px;color:var(--muted);margin-top:16px}
+  /* steps */
+  .steps-bar{display:flex;gap:6px;justify-content:center;margin:8px 0 14px}
+  .steps-bar i{width:26px;height:3px;border-radius:2px;background:var(--line)}
+  .steps-bar i.on{background:var(--acc)}
+  .panel{background:var(--card);border-radius:16px;box-shadow:0 1px 0 var(--line),0 8px 30px rgba(20,10,40,.04);max-width:520px;margin:0 auto}
+  .row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .row b{font-weight:600;font-size:14px;display:block}
+  .row small{color:var(--muted);font-size:12px}
+  .counter{display:flex;align-items:center;gap:10px}
+  .counter button{width:28px;height:28px;border-radius:50%;border:0;background:#f1f0f4;font-weight:700}
+  .counter button:disabled{opacity:.35}
+  .counter span{min-width:16px;text-align:center;font-weight:600}
+  .nav{display:flex;justify-content:center;gap:12px;margin-top:22px;align-items:center}
+  .meta{color:var(--muted);font-size:12px;text-align:center;margin-top:12px}
+  .choice{display:flex;gap:14px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);cursor:pointer}
+  .choice:last-child{border-bottom:0}
+  .choice .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none}
+  .choice.sel .dot{border:6px solid var(--acc)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:18px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px}
+  .chip.sel{background:var(--acc-soft);border-color:var(--acc);color:#a3341b;font-weight:600}
+  textarea{width:calc(100% - 36px);margin:0 18px 18px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:13px;min-height:70px;resize:vertical}
+  /* processing + results */
+  .prog-num{font-size:56px;font-weight:750;letter-spacing:-.04em;text-align:center;line-height:1}
+  .prog-num span{color:#cfccd6}
+  .prog-label{text-align:center;color:var(--muted);font-size:13px;margin:6px 0 10px}
+  .bar{width:220px;height:3px;background:var(--line);border-radius:2px;margin:0 auto 14px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:22px}
+  .card{background:#fff;border-radius:14px;padding:14px;display:flex;gap:12px;box-shadow:0 1px 0 var(--line);cursor:pointer;transition:transform .15s, box-shadow .15s;animation:pop .35s ease}
+  .card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,10,40,.07)}
+  .card.pending{cursor:default}
+  .thumb{width:78px;flex:none;align-self:flex-start;border-radius:8px;overflow:hidden;background:#f1f0f4}
+  .badge{display:inline-block;font-size:10.5px;font-weight:600;color:#a3341b;background:var(--acc-soft);border-radius:999px;padding:3px 8px}
+  .card h4{margin:8px 0 4px;font-size:14px;line-height:1.3}
+  .card p{margin:0;color:var(--muted);font-size:12px;line-height:1.4}
+  .skel{height:8px;border-radius:4px;background:linear-gradient(90deg,#efedf3,#f8f7fa,#efedf3);background-size:200% 100%;animation:sh 1.2s infinite;margin-top:8px}
+  @keyframes sh{to{background-position:-200% 0}}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}}
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(22,21,26,.45);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:28px 12px;overflow:auto;z-index:20}
+  .modal{background:#fff;border-radius:18px;width:min(860px,100%);padding:22px;position:relative}
+  .modal h3{margin:8px 0 14px;font-size:22px;letter-spacing:-.02em}
+  .x{position:absolute;right:14px;top:14px;width:32px;height:32px;border-radius:50%;border:0;background:#f1f0f4;font-size:16px}
+  .strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;margin:0 -4px}
+  .strip > div{flex:none;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:#fff}
+  .note{font-size:12px;color:var(--muted);margin:8px 0}
+  .note.warn{color:#9a5b00}
+  .box{background:#f6f5f8;border-radius:12px;padding:12px 14px;margin:10px 0}
+  .box small{color:var(--acc);font-weight:600;font-size:11px}
+  .box div{font-weight:600;margin-top:2px}
+  ol.script{padding:0;margin:12px 0;list-style:none;counter-reset:s}
+  ol.script li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+  ol.script li::before{content:counter(s);width:22px;height:22px;border-radius:50%;background:var(--acc-soft);color:#a3341b;font-size:11px;font-weight:700;display:grid;place-items:center}
+  ol.script b{display:block}
+  ol.script span{color:var(--muted);font-size:12.5px}
+  ol.script em{display:block;color:#8a8794;font-size:11.5px;font-style:normal;margin-top:3px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:40;animation:pop .2s}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+</style>
+<!-- CSS desain slide. Disimpan terpisah supaya bisa ikut disematkan saat ekspor PNG. -->
+<style id="slide-css">
+.sl{--acc:#ff5a36;--dark:#16151a;position:relative;width:1080px;height:1350px;background:#f7f6f2;color:#16151a;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;overflow:hidden;display:flex;flex-direction:column;padding:84px 84px 76px;box-sizing:border-box}
+.sl *{box-sizing:border-box}
+.sl.tall{height:1920px;padding-top:160px;padding-bottom:180px}
+.sl.dark{background:var(--dark);color:#fff}
+.sl.accent{background:var(--acc);color:#fff}
+.sl .top{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:700;letter-spacing:.01em}
+.sl .top .pg{font-weight:500;opacity:.55}
+.sl .logo{display:flex;align-items:center;gap:12px}
+.sl .logo i{width:30px;height:30px;border-radius:9px;background:var(--acc);display:inline-block}
+.sl.accent .logo i{background:#fff}
+.sl .body{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
+.sl .chip{align-self:flex-start;font-size:26px;font-weight:700;padding:12px 24px;border-radius:999px;background:var(--acc);color:#fff;margin-bottom:34px}
+.sl.accent .chip{background:#fff;color:var(--acc)}
+.sl h1{font-size:96px;line-height:1.02;letter-spacing:-.035em;margin:0;font-weight:800}
+.sl h2{font-size:76px;line-height:1.05;letter-spacing:-.03em;margin:0;font-weight:800}
+.sl .hl{color:var(--acc)}
+.sl.accent .hl{color:var(--dark)}
+.sl.dark .hl{color:var(--acc)}
+.sl p{font-size:36px;line-height:1.4;margin:34px 0 0;opacity:.75;font-weight:500}
+.sl .src{font-size:22px;opacity:.5;margin-top:26px}
+.sl .foot{display:flex;justify-content:space-between;font-size:24px;opacity:.55;font-weight:600;position:relative;z-index:2}
+.sl .talent{position:absolute;right:-30px;bottom:0;width:640px;z-index:1}
+.sl.tall .talent{width:800px}
+.sl .talent svg{display:block;width:100%;height:auto}
+.sl.cover-talent .body{padding-right:330px;justify-content:flex-start;padding-top:60px}
+.sl.cover-talent h1{font-size:88px}
+.sl.cover-split .half{background:var(--dark);color:#fff;margin:-84px -84px 0;padding:84px 84px 70px;border-radius:0 0 60px 60px}
+.sl.tall.cover-split .half{margin-top:-160px;padding-top:160px}
+.sl.cover-split .half .top{margin-bottom:60px}
+.sl.cover-split .circle{position:absolute;left:50%;bottom:-180px;transform:translateX(-50%);width:900px;height:900px;border-radius:50%;background:var(--acc);opacity:.18}
+.sl.cover-split .talent{right:auto;left:50%;transform:translateX(-50%);width:600px}
+.sl.cover-split .foot{margin-top:auto}
+.sl.cover-type h1{font-size:118px}
+.sl .stat{display:inline-block;align-self:flex-start;background:var(--dark);color:#fff;font-size:200px;font-weight:850;letter-spacing:-.05em;line-height:1;padding:40px 54px;border-radius:36px;margin:30px 0 10px}
+.sl.dark .stat{background:var(--acc)}
+.sl .stat-label{font-size:52px;font-weight:750;line-height:1.15;letter-spacing:-.02em}
+.sl .qm{font-size:260px;line-height:.6;color:var(--acc);font-weight:900;height:130px;font-family:Georgia,serif}
+.sl .num{font-size:300px;font-weight:900;line-height:.8;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:5px var(--acc);margin-bottom:30px}
+.sl .badge-n{width:90px;height:90px;border-radius:50%;background:var(--acc);color:#fff;font-size:44px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:40px}
+.sl ul{list-style:none;padding:0;margin:44px 0 0}
+.sl li{display:flex;gap:26px;align-items:flex-start;font-size:40px;line-height:1.3;font-weight:600;margin:0 0 30px}
+.sl li i{flex:none;width:52px;height:52px;border-radius:14px;background:var(--acc);color:#fff;font-style:normal;font-size:30px;display:flex;align-items:center;justify-content:center;margin-top:-2px}
+.sl .cta-pill{align-self:flex-start;margin-top:50px;background:var(--acc);color:#fff;font-size:36px;font-weight:750;padding:24px 40px;border-radius:999px}
+.sl.dark .cta-pill{background:#fff;color:var(--dark)}
+.sl.cta .talent{width:520px}
+.sl.cta .body{padding-right:300px}
+/* motion */
+.sl.motion .a1,.sl.motion .a2,.sl.motion .a3{animation:slUp 3.6s ease infinite both}
+.sl.motion .a2{animation-delay:.25s}
+.sl.motion .a3{animation-delay:.5s}
+.sl.motion .talent{animation:slIn 3.6s ease infinite both}
+.sl.motion .stat{animation:slPop 3.6s ease infinite both}
+@keyframes slUp{0%{opacity:0;transform:translateY(60px)}15%,85%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes slIn{0%{opacity:0;transform:translateX(80px)}20%,85%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes slPop{0%{transform:scale(.6);opacity:0}20%{transform:scale(1.06);opacity:1}30%,85%{transform:scale(1)}100%{opacity:0}}
+.sl.motion.cover-split .talent{animation-name:slUp}
+.sl.noanim *{animation:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LANDING -->
+  <section id="landing">
+    <div class="kicker">SNS Content Studio</div>
+    <h1 class="hero">Konten yang konsisten,<br><em>tanpa harus nulis prompt.</em></h1>
+    <p class="sub">Jawab tiga pertanyaan. Sisanya diracik dari knowledge brand-mu.</p>
+    <button class="btn" onclick="go(1)">Mulai →</button>
+    <div class="foot-note" id="refNote"></div>
+  </section>
+
+  <!-- STEP 1 -->
+  <section id="step1" class="hidden">
+    <div class="steps-bar"><i class="on"></i><i></i><i></i></div>
+    <div class="kicker center">Langkah 1</div>
+    <h2 class="q">Untuk brand <em>yang mana?</em></h2>
+    <div class="panel" id="brandList"></div>
+    <div class="nav"><button class="btn ghost" onclick="go(0)">Kembali</button><button class="btn" id="n1" onclick="go(2)" disabled>Lanjut →</button></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="step2" class="hidden">
+    <div class="steps-bar"><i class="on"></i><i class="on"></i><i></i></div>
+    <div class="kicker center">Langkah 2</div>
+    <h2 class="q">Mau fokus <em>bahas apa?</em></h2>
+    <div class="panel">
+      <div class="chips" id="pillarChips"></div>
+      <textarea id="notes" placeholder="Catatan opsional, mis. 'lagi ada promo ongkir' (belum dipakai generator contoh)"></textarea>
+    </div>
+    <div class="meta">Tidak memilih apa pun = semua pilar dicampur.</div>
+    <div class="nav"><button class="btn ghost" onclick="go(1)">Kembali</button><button class="btn" onclick="go(3)">Lanjut →</button></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="step3" class="hidden">
+    <div class="steps-bar"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    <div class="kicker center">Langkah 3</div>
+    <h2 class="q">Mau bikin <em>berapa konten?</em></h2>
+    <div class="panel" id="formatList"></div>
+    <div class="meta" id="totalNote"></div>
+    <div class="nav"><button class="btn ghost" onclick="go(2)">Kembali</button><button class="btn" id="n3" onclick="startRun()" disabled>Racik →</button></div>
+  </section>
+
+  <!-- RUN / RESULTS -->
+  <section id="run" class="hidden">
+    <div id="progBlock">
+      <div class="prog-num" id="progNum">0<span>/0</span></div>
+      <div class="prog-label" id="progLabel">Menulis &amp; mendesain…</div>
+      <div class="bar"><i id="progBar"></i></div>
+      <div class="center"><button class="btn ghost sm" id="stopBtn" onclick="stopRun()">Hentikan</button></div>
+    </div>
+    <div class="topbar hidden" id="doneBar">
+      <div><div class="kicker">Selesai</div><h2 style="margin:4px 0 0;letter-spacing:-.02em" id="doneTitle"></h2></div>
+      <button class="btn sm" onclick="resetAll()">Racik lagi</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</div>
+
+<div class="overlay hidden" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+/* =========================================================
+   1. KNOWLEDGE BASE (contoh). Di sistem asli: dari knowledge/*.md
+   ========================================================= */
+const BRANDS = [
+  {
+    id:'tokorapi', name:'Toko Rapi', handle:'@tokorapi.id', color:'#ff5a36',
+    desc:'Jasa kelola toko online & marketplace',
+    cta:'Ngobrol dulu sama Toko Rapi',
+    topics:[
+      { pillar:'Operasional toko', subject:'serah terima shift admin', pain:'Chat pelanggan hilang di jam pergantian shift',
+        stat:{v:'3/10', label:'chat di jam ganti shift telat dibalas lebih dari 1 jam'},
+        tips:['Daftar chat yang belum selesai','Pesanan yang menunggu konfirmasi','Komplain yang perlu ditindaklanjuti','Stok yang hampir habis'],
+        analogy:['Serah terima shift','lari estafet','Tongkatnya jatuh, semua mulai dari nol'],
+        kase:{who:'Toko perlengkapan bayi', before:'banyak chat terlewat', after:'semua chat terbalas di hari yang sama'},
+        trend:'Jam operasional CS makin panjang, siapa jaga tokomu di malam hari?', moment:'Akhir tahun' },
+      { pillar:'Affiliate & KOL', subject:'kirim sampel ke affiliate', pain:'Kamu kirim sampel ke 50 affiliate, yang posting cuma dua',
+        stat:{v:'+60%', label:'pertumbuhan transaksi lewat affiliate tahun ini'},
+        tips:['Cek rata-rata views 10 video terakhir','Pastikan audiensnya cocok','Ajak ngobrol sebelum kirim barang','Sepakati jadwal posting di awal'],
+        analogy:['Affiliate itu','calon mertua','Kenalan dulu, baru kirim seserahan'],
+        kase:{who:'Brand skincare lokal', before:'2 dari 50 affiliate posting', after:'18 dari 25 affiliate posting'},
+        trend:'Komisi affiliate naik, apakah sampelmu masih dikirim asal-asalan?', moment:'12.12' },
+      { pillar:'Iklan marketplace', subject:'cek iklan marketplace', pain:'Masih begadang cek iklan jam 11 malam',
+        stat:{v:'40%', label:'anggaran iklan habis di jam sepi pembeli'},
+        tips:['Pasang batas anggaran harian','Jadwalkan iklan di jam ramai','Matikan kata kunci yang boros','Cek laporan sekali sehari'],
+        analogy:['Iklan tanpa jadwal','keran bocor','Airnya jalan terus walau tidak ada yang minum'],
+        kase:{who:'Klien fashion', before:'cek iklan tiap malam', after:'laporan otomatis tiap pagi'},
+        trend:'Biaya per klik naik jelang akhir tahun, iklanmu sudah dijadwal?', moment:'Harbolnas' },
+      { pillar:'Momen belanja', subject:'pasang iklan 12.12', pain:'Iklan 12.12 nyala, tapi etalase belum siap',
+        stat:{v:'2x', label:'lonjakan trafik toko di tanggal kembar'},
+        tips:['Rapikan foto & judul produk terlaris','Siapkan voucher toko','Pastikan stok aman','Atur balasan chat otomatis'],
+        analogy:['Kampanye tanpa persiapan','sprint tanpa pemanasan','Cepat di awal, cedera di tengah'],
+        kase:{who:'Toko peralatan dapur', before:'stok habis di jam pertama', after:'penjualan stabil sampai tengah malam'},
+        trend:'Marketplace mulai umumkan kampanye 12.12, tokomu sudah siap?', moment:'12.12' },
+    ]
+  },
+  {
+    id:'dapursenja', name:'Dapur Senja', handle:'@dapursenja', color:'#2e7d5b',
+    desc:'Brand F&B rumahan (contoh kedua)',
+    cta:'Pesan sekarang di Dapur Senja',
+    topics:[
+      { pillar:'Operasional outlet', subject:'hitung food cost', pain:'Outlet ramai, tapi untungnya kok tipis',
+        stat:{v:'35%', label:'batas aman food cost dari harga jual'},
+        tips:['Timbang porsi, jangan pakai feeling','Catat bahan terbuang tiap hari','Cek harga supplier tiap bulan','Hitung ulang harga menu'],
+        analogy:['Jualan tanpa hitung food cost','masak tanpa resep','Kadang enak, seringnya rugi'],
+        kase:{who:'Kedai kopi di Bandung', before:'porsi tidak seragam', after:'margin naik setelah porsi distandarkan'},
+        trend:'Harga cabai naik lagi, menu kamu masih untung?', moment:'Musim hujan' },
+      { pillar:'Ulasan & reputasi', subject:'balas ulasan pelanggan', pain:'Satu ulasan bintang 1 bikin sepi seminggu',
+        stat:{v:'1x24', label:'jam maksimal ideal membalas ulasan negatif'},
+        tips:['Balas dengan nama pelanggan','Akui masalahnya, jangan defensif','Tawarkan solusi konkret','Pindahkan ke chat pribadi'],
+        analogy:['Ulasan buruk yang didiamkan','piring kotor di meja depan','Semua tamu baru langsung lihat'],
+        kase:{who:'Warung bakmi', before:'ulasan negatif dibiarkan', after:'rating naik dalam dua bulan'},
+        trend:'Pembeli makin sering cek ulasan sebelum pesan, kamu sudah balas semua?', moment:'Akhir pekan panjang' },
+    ]
+  }
+];
+
+const FORMATS = [
+  {id:'carousel', name:'Carousel', plat:'Feed Instagram', slides:5, tall:false, motion:false, angles:['tips','relatable','studi']},
+  {id:'single', name:'Single image', plat:'Feed Instagram', slides:1, tall:false, motion:false, angles:['tren','studi','relatable']},
+  {id:'story', name:'Story', plat:'Instagram', slides:1, tall:true, motion:false, angles:['momentum','tips','tren']},
+  {id:'tiktok', name:'Photo carousel', plat:'TikTok', slides:5, tall:true, motion:false, angles:['relatable','tips']},
+  {id:'motion', name:'Motion', plat:'Feed Instagram', slides:3, tall:false, motion:true, angles:['bts','momentum']},
+  {id:'mstatic', name:'Motion Static', plat:'Feed Instagram', slides:1, tall:false, motion:true, angles:['momentum','tren']},
+];
+
+const ANGLE_NAMES = {tips:'Checklist & tips', relatable:'Relatable', tren:'Tren & berita', studi:'Studi kasus', bts:'Bukti & di balik layar', momentum:'Momentum'};
+
+/* Library talent (placeholder). Di sistem asli: assets/talents/talents.json + foto asli. */
+const TALENTS = [
+  {id:'a', name:'Talent A', cap:false, shirt:'#22212a'},
+  {id:'b', name:'Talent B (topi)', cap:true, shirt:'#3b3a46'},
+];
+const POSES = [
+  {n:1, tags:['senang','ramah'], brow:'flat', eye:'dot', mouth:'smile', arm:'none'},
+  {n:2, tags:['kaget','panik','tangan di kepala'], brow:'up', eye:'wide', mouth:'o', arm:'head'},
+  {n:3, tags:['skeptis','menunjuk','menantang'], brow:'skew', eye:'dot', mouth:'smirk', arm:'point'},
+  {n:4, tags:['berpikir','menimbang'], brow:'skew', eye:'dot', mouth:'flat', arm:'chin'},
+  {n:5, tags:['kecewa','sedih'], brow:'sad', eye:'dot', mouth:'frown', arm:'none'},
+  {n:6, tags:['jempol','puas','senang'], brow:'flat', eye:'dot', mouth:'grin', arm:'thumb'},
+  {n:7, tags:['menjelaskan','yakin'], brow:'flat', eye:'dot', mouth:'smile', arm:'open'},
+  {n:8, tags:['menunjuk','semangat'], brow:'up', eye:'dot', mouth:'grin', arm:'point'},
+];
+
+/* =========================================================
+   2. GENERATOR (pengganti AI). Ganti generateIdea/buildScript dengan panggilan API.
+   ========================================================= */
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+const SMALL = ['ke','di','yang','dan','untuk','dari','itu','kayak'];
+const title = s => s.split(' ').map((w,i)=> i>0 && SMALL.includes(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+const subj = a => a.replace(/\s+itu$/i,'');
+
+const ANGLES = {
+  tips: t => ({ title:`${t.tips.length} Hal Soal ${title(t.subject)} yang Sering Terlewat`,
+    summary:t.pain+'.', hook:`${t.pain}? Cek ${t.tips.length} hal ini.`, hl:`${t.tips.length} hal ini`,
+    expr:['menjelaskan','menunjuk'] }),
+  relatable: t => ({ title:`${subj(t.analogy[0])} Itu Kayak ${title(t.analogy[1])}: ${t.analogy[2]}`,
+    summary:t.pain+'.', hook:t.pain, hl:t.pain.split(', ').pop(), expr:['skeptis','menunjuk'] }),
+  tren: t => ({ title:t.trend, summary:`Tren terbaru soal ${t.subject}, dan apa yang perlu kamu siapkan.`,
+    hook:t.trend, hl:t.trend.split(', ').pop(), expr:['kaget','panik'] }),
+  studi: t => ({ title:`${t.kase.who} Ini Dulu ${cap(t.kase.before)}, Sekarang ${cap(t.kase.after)}`,
+    summary:`Studi kasus ${t.subject}: dari ${t.kase.before} ke ${t.kase.after}.`,
+    hook:`Dulu ${t.kase.before}. Sekarang ${t.kase.after}.`, hl:`Sekarang ${t.kase.after}.`, expr:['senang','jempol'] }),
+  bts: t => ({ title:`Yang Kami Cek Sebelum ${title(t.subject)}`,
+    summary:`Di balik layar: proses kami sebelum ${t.subject}.`,
+    hook:`Sebelum ${t.subject}, ini yang kami cek dulu.`, hl:'ini yang kami cek dulu.', expr:['menjelaskan','yakin'] }),
+  momentum: t => ({ title:`${t.moment}: Hitung Dulu Sebelum ${title(t.subject)}`,
+    summary:`Momen ${t.moment} sudah dekat. ${t.pain}.`,
+    hook:`${t.pain}, kayak ${t.analogy[1]}.`, hl:`kayak ${t.analogy[1]}.`, expr:['kaget','tangan di kepala'] }),
+};
+
+function generateIdea(brand, fmt, pillars, used){
+  let pool = brand.topics.filter(t => !pillars.length || pillars.includes(t.pillar));
+  if(!pool.length) pool = brand.topics;
+  // hindari kombinasi topik+angle yang sama dalam satu racikan
+  for(let i=0;i<30;i++){
+    const t = rnd(pool), a = rnd(fmt.angles), key = t.subject+'|'+a;
+    if(!used.has(key) || i===29){ used.add(key); return {topic:t, angle:a}; }
+  }
+}
+
+function buildScript(brand, fmt, topic, angle){
+  const base = ANGLES[angle](topic);
+  const t = topic, total = fmt.slides;
+  const S = [];
+  const cover = {role: total===1 ? 'single':'cover', headline:base.hook, hl:base.hl, body: total===1 ? base.summary : '', chip:ANGLE_NAMES[angle]};
+  S.push(cover);
+  if(total===3){
+    S.push({role:'stat', headline:t.stat.label, stat:t.stat.v, body:'', src:'Sumber: (isi sumber data asli)'});
+    S.push({role:'cta', headline:t.analogy[2]+'.', hl:t.analogy[2].split(', ').pop()+'.', body:t.tips[0]+'. Mulai dari situ.'});
+  } else if(total===5){
+    if(angle==='relatable' || angle==='studi')
+      S.push({role:'quote', headline:`${subj(t.analogy[0])} itu kayak ${t.analogy[1]}.`, hl:t.analogy[1], body:t.analogy[2]+'.'});
+    else
+      S.push({role:'stat', headline:t.stat.label, stat:t.stat.v, body:'', src:'Sumber: (isi sumber data asli)'});
+    S.push({role:'point', n:1, headline:t.tips[0], hl:'', body:`Langkah paling dasar supaya ${t.subject} tidak berantakan.`});
+    S.push({role:'list', headline:'Lalu jangan lupa:', hl:'jangan lupa', items:t.tips.slice(1)});
+    S.push({role:'cta', headline:'Simpan dulu, pakai minggu ini.', hl:'pakai minggu ini.', body:brand.cta+'.'});
+  }
+  const motionNotes = ['Masuk dari bawah, talent slide dari kanan (loop 4:5, 3,6 dtk)','Angka pop-in lalu label fade-up','CTA fade-up, logo tetap'];
+  S.forEach((s,i)=>{ s.layout = rnd(LAYOUTS[s.role]); if(fmt.motion) s.motion = motionNotes[Math.min(i,2)]; });
+  return {
+    id: Math.random().toString(36).slice(2,8), brand:brand.id, fmt:fmt.id, angle, pillar:t.pillar,
+    title:base.title, summary:base.summary, hook:base.hook, expr:base.expr, slides:S,
+    caption:`${base.hook}\n\n${t.tips.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\n${brand.cta} 👉 link di bio\n\n#${brand.name.replace(/\s/g,'').toLowerCase()} #tipsbisnis #${t.pillar.split(' ')[0].toLowerCase()}`,
+    talent:null, pose:null,
+  };
+}
+
+const LAYOUTS = {
+  cover:['cover-talent','cover-type','cover-split'], single:['cover-talent','cover-split','cover-type'],
+  stat:['big-stat','big-stat-dark'], quote:['quote','quote-dark'], point:['plain','numbered','plain-dark'],
+  list:['list','list-dark'], cta:['cta','cta-dark'],
+};
+
+/* Pilih pose terdekat dari ekspresi ideal (di sistem asli: embedding / tag matching) */
+function matchPose(expr){
+  let best=null, score=-1;
+  POSES.forEach(p=>{ const s = p.tags.filter(t=>expr.includes(t)).length; if(s>score){score=s;best=p;} });
+  return {pose:best.n, exact:score>=2, score};
+}
+
+/* =========================================================
+   3. RENDER SLIDE (template desain)
+   ========================================================= */
+const esc = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function hlText(text, hl){
+  const e = esc(text); if(!hl) return e;
+  const h = esc(hl), i = e.indexOf(h);
+  return i<0 ? e : e.slice(0,i)+`<span class="hl">${h}</span>`+e.slice(i+h.length);
+}
+
+function avatarSVG(talentId, poseN, color){
+  const T = TALENTS.find(t=>t.id===talentId) || TALENTS[0];
+  const P = POSES.find(p=>p.n===poseN) || POSES[0];
+  const skin = T.id==='a' ? '#e3b08a' : '#c98f68';
+  const brows = {flat:'M150 168 h40 M230 168 h40', up:'M148 156 q22 -14 44 0 M228 156 q22 -14 44 0', skew:'M150 170 l40 -8 M230 158 l40 10', sad:'M150 162 l40 8 M230 170 l40 -8'}[P.brow];
+  const eyes = P.eye==='wide' ? `<circle cx="170" cy="192" r="11" fill="#fff" stroke="#16151a" stroke-width="5"/><circle cx="250" cy="192" r="11" fill="#fff" stroke="#16151a" stroke-width="5"/><circle cx="170" cy="192" r="4"/><circle cx="250" cy="192" r="4"/>` : `<circle cx="170" cy="192" r="7"/><circle cx="250" cy="192" r="7"/>`;
+  const mouth = {smile:'<path d="M180 250 q30 24 60 0" fill="none" stroke="#16151a" stroke-width="7" stroke-linecap="round"/>',
+    grin:'<path d="M176 244 q34 40 68 0 z" fill="#16151a"/>', o:'<ellipse cx="210" cy="254" rx="16" ry="20" fill="#16151a"/>',
+    flat:'<path d="M186 254 h48" stroke="#16151a" stroke-width="7" stroke-linecap="round"/>',
+    frown:'<path d="M182 262 q28 -20 56 0" fill="none" stroke="#16151a" stroke-width="7" stroke-linecap="round"/>',
+    smirk:'<path d="M184 256 q28 6 54 -10" fill="none" stroke="#16151a" stroke-width="7" stroke-linecap="round"/>'}[P.mouth];
+  const sh = T.shirt;
+  const arm = {
+    none:'',
+    head:`<path d="M95 470 Q70 300 140 150" stroke="${sh}" stroke-width="58" fill="none" stroke-linecap="round"/><circle cx="142" cy="140" r="30" fill="${skin}"/><path d="M325 470 Q350 300 280 150" stroke="${sh}" stroke-width="58" fill="none" stroke-linecap="round"/><circle cx="278" cy="140" r="30" fill="${skin}"/>`,
+    point:`<path d="M95 470 Q40 400 40 300" stroke="${sh}" stroke-width="58" fill="none" stroke-linecap="round"/><circle cx="40" cy="285" r="30" fill="${skin}"/><path d="M40 262 v-60" stroke="${skin}" stroke-width="18" stroke-linecap="round"/>`,
+    chin:`<path d="M300 480 Q260 380 232 312" stroke="${sh}" stroke-width="58" fill="none" stroke-linecap="round"/><circle cx="228" cy="300" r="30" fill="${skin}"/>`,
+    thumb:`<path d="M325 470 Q380 400 380 320" stroke="${sh}" stroke-width="58" fill="none" stroke-linecap="round"/><circle cx="380" cy="305" r="32" fill="${skin}"/><path d="M380 282 v-48" stroke="${skin}" stroke-width="20" stroke-linecap="round"/>`,
+    open:`<path d="M95 470 Q30 430 20 360" stroke="${sh}" stroke-width="58" fill="none" stroke-linecap="round"/><circle cx="20" cy="345" r="30" fill="${skin}"/><path d="M325 470 Q390 430 400 360" stroke="${sh}" stroke-width="58" fill="none" stroke-linecap="round"/><circle cx="400" cy="345" r="30" fill="${skin}"/>`,
+  }[P.arm];
+  const capSvg = T.cap ? `<path d="M120 150 q90 -110 180 0 z" fill="${color}"/><path d="M290 146 q50 0 70 14 l-80 4z" fill="${color}"/>` : `<path d="M122 160 q88 -100 176 0 q-20 -30 -88 -34 q-68 4 -88 34z" fill="#16151a"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520">
+    <path d="M60 520 Q60 380 210 360 Q360 380 360 520 Z" fill="${sh}"/>
+    <rect x="185" y="300" width="50" height="70" fill="${skin}"/>
+    <ellipse cx="210" cy="205" rx="92" ry="108" fill="${skin}"/>
+    ${capSvg}
+    <circle cx="170" cy="210" r="42" fill="none" stroke="#16151a" stroke-width="6"/><circle cx="250" cy="210" r="42" fill="none" stroke="#16151a" stroke-width="6"/><path d="M212 208 h-4" stroke="#16151a" stroke-width="6"/>
+    <path d="${brows}" stroke="#16151a" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <g fill="#16151a">${eyes}</g>${mouth}${arm}
+  </svg>`;
+}
+
+function slideHTML(item, idx, still){
+  const brand = BRANDS.find(b=>b.id===item.brand), fmt = FORMATS.find(f=>f.id===item.fmt);
+  const s = item.slides[idx], L = s.layout, total = item.slides.length;
+  const dark = /-dark$/.test(L), base = L.replace(/-dark$/,'');
+  const cls = ['sl', base, fmt.tall?'tall':'', dark?'dark':'', base==='cover-type'?'accent':'', fmt.motion?'motion':'', still?'noanim':''].join(' ');
+  const top = `<div class="top"><span class="logo"><i></i>${esc(brand.name)}</span><span class="pg">${total>1?`${idx+1}/${total}`:''}</span></div>`;
+  const foot = `<div class="foot"><span>${esc(brand.handle)}</span><span>${idx<total-1?'Geser →':''}</span></div>`;
+  const talent = `<div class="talent">${avatarSVG(item.talent, item.pose, brand.color)}</div>`;
+  let inner='';
+  switch(base){
+    case 'cover-talent': inner = `${top}<div class="body"><span class="chip a1">${esc(s.chip||'')}</span><h1 class="a2">${hlText(s.headline,s.hl)}</h1>${s.body?`<p class="a3">${esc(s.body)}</p>`:''}</div>${talent}${foot}`; break;
+    case 'cover-type': inner = `${top}<div class="body"><span class="chip a1">${esc(s.chip||'')}</span><h1 class="a2">${hlText(s.headline,s.hl)}</h1>${s.body?`<p class="a3">${esc(s.body)}</p>`:''}</div>${foot}`; break;
+    case 'cover-split': inner = `<div class="half">${top}<h2 class="a2">${hlText(s.headline,s.hl)}</h2>${s.body?`<p class="a3">${esc(s.body)}</p>`:''}</div><div class="circle"></div>${talent}${foot}`; break;
+    case 'big-stat': inner = `${top}<div class="body"><div class="stat">${esc(s.stat)}</div><div class="stat-label a2">${esc(s.headline)}</div><div class="src a3">${esc(s.src||'')}</div></div>${foot}`; break;
+    case 'quote': inner = `${top}<div class="body"><div class="qm a1">“</div><h2 class="a2">${hlText(s.headline,s.hl)}</h2><p class="a3">${esc(s.body)}</p></div>${foot}`; break;
+    case 'plain': inner = `${top}<div class="body"><div class="badge-n a1">${s.n||idx}</div><h2 class="a2">${hlText(s.headline,s.hl)}</h2><p class="a3">${esc(s.body)}</p></div>${foot}`; break;
+    case 'numbered': inner = `${top}<div class="body"><div class="num a1">0${s.n||idx}</div><h2 class="a2">${hlText(s.headline,s.hl)}</h2><p class="a3">${esc(s.body)}</p></div>${foot}`; break;
+    case 'list': inner = `${top}<div class="body"><h2 class="a1">${hlText(s.headline,s.hl)}</h2><ul class="a2">${(s.items||[]).map(x=>`<li><i>✓</i><span>${esc(x)}</span></li>`).join('')}</ul></div>${foot}`; break;
+    case 'cta': inner = `${top}<div class="body"><h2 class="a1">${hlText(s.headline,s.hl)}</h2><p class="a2">${esc(s.body)}</p><span class="cta-pill a3">${esc(brand.cta)} →</span></div>${talent}${foot}`; break;
+  }
+  return `<div class="${cls}" style="--acc:${brand.color}">${inner}</div>`;
+}
+
+function frame(item, idx, width){
+  const fmt = FORMATS.find(f=>f.id===item.fmt);
+  const h = fmt.tall?1920:1350, k = width/1080;
+  return `<div style="width:${width}px;height:${Math.round(h*k)}px;position:relative;overflow:hidden"><div style="transform:scale(${k});transform-origin:0 0;position:absolute;left:0;top:0">${slideHTML(item, idx, width<120)}</div></div>`;
+}
+
+/* =========================================================
+   4. WIZARD STATE
+   ========================================================= */
+const state = { step:0, brand:null, pillars:[], counts:{}, items:[], running:false, stop:false, open:null };
+FORMATS.forEach(f=>state.counts[f.id]=0);
+const $ = id => document.getElementById(id);
+const MAX = 20;
+
+function go(n){
+  state.step = n;
+  ['landing','step1','step2','step3','run'].forEach((id,i)=>$(id).classList.toggle('hidden', i!==n));
+  if(n===1) renderBrands();
+  if(n===2) renderPillars();
+  if(n===3) renderFormats();
+  window.scrollTo(0,0);
+}
+
+function renderBrands(){
+  $('brandList').innerHTML = BRANDS.map(b=>`<div class="choice ${state.brand===b.id?'sel':''}" onclick="pickBrand('${b.id}')"><span class="dot"></span><div><b style="font-size:15px">${esc(b.name)}</b><small style="color:var(--muted)">${esc(b.desc)} · ${b.topics.length} topik di knowledge base</small></div></div>`).join('');
+  $('n1').disabled = !state.brand;
+}
+function pickBrand(id){ if(state.brand!==id) state.pillars=[]; state.brand=id; document.documentElement.style.setProperty('--acc', BRANDS.find(b=>b.id===id).color); renderBrands(); }
+
+function renderPillars(){
+  const b = BRANDS.find(x=>x.id===state.brand);
+  const ps = [...new Set(b.topics.map(t=>t.pillar))];
+  $('pillarChips').innerHTML = ps.map(p=>`<button class="chip ${state.pillars.includes(p)?'sel':''}" onclick="togglePillar('${esc(p)}')">${esc(p)}</button>`).join('');
+}
+function togglePillar(p){ const i=state.pillars.indexOf(p); i<0?state.pillars.push(p):state.pillars.splice(i,1); renderPillars(); }
+
+function renderFormats(){
+  const total = Object.values(state.counts).reduce((a,b)=>a+b,0);
+  $('formatList').innerHTML = FORMATS.map(f=>`<div class="row"><div><b>${f.name}</b><small>${f.plat}</small></div><div class="counter"><button ${state.counts[f.id]?'':'disabled'} onclick="bump('${f.id}',-1)">−</button><span>${state.counts[f.id]}</span><button ${total>=MAX?'disabled':''} onclick="bump('${f.id}',1)">+</button></div></div>`).join('');
+  $('totalNote').innerHTML = total ? `Total <b>${total}</b> konten · maksimal ${MAX} sekali racik` : `Maksimal ${MAX} sekali racik`;
+  $('n3').disabled = !total;
+}
+function bump(id,d){ state.counts[id]=Math.max(0,state.counts[id]+d); renderFormats(); }
+
+/* =========================================================
+   5. PROSES (simulasi: tulis dulu → desain)
+   ========================================================= */
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+async function startRun(){
+  go(4);
+  const brand = BRANDS.find(b=>b.id===state.brand);
+  const queue = []; FORMATS.forEach(f=>{ for(let i=0;i<state.counts[f.id];i++) queue.push(f); });
+  state.items=[]; state.stop=false; state.running=true;
+  $('grid').innerHTML=''; $('progBlock').classList.remove('hidden'); $('doneBar').classList.add('hidden');
+  const used = new Set(), total = queue.length;
+  const upd = d => { $('progNum').innerHTML = `${d}<span>/${total}</span>`; $('progBar').style.width = (d/total*100)+'%'; };
+  upd(0);
+  // tahap 1: tulis ide (kartu muncul dengan judul)
+  $('progLabel').textContent = 'Menulis ide & script…';
+  for(const fmt of queue){
+    if(state.stop) break;
+    const {topic, angle} = generateIdea(brand, fmt, state.pillars, used);
+    const item = buildScript(brand, fmt, topic, angle);
+    item.talent = rnd(TALENTS).id; const m = matchPose(item.expr); item.pose = m.pose; item.exact = m.exact;
+    state.items.push(item); renderCard(item, true);
+    await sleep(450);
+  }
+  // tahap 2: desain
+  $('progLabel').textContent = 'Mendesain…';
+  let done = 0;
+  for(const item of state.items){
+    if(state.stop) break;
+    await sleep(650); renderCard(item, false); upd(++done);
+  }
+  state.running=false;
+  $('progBlock').classList.add('hidden'); $('doneBar').classList.remove('hidden');
+  $('doneTitle').textContent = `${done} konten untuk ${brand.name}`;
+}
+function stopRun(){ state.stop=true; toast('Dihentikan, konten yang sudah jadi tetap tersimpan.'); }
+function resetAll(){ FORMATS.forEach(f=>state.counts[f.id]=0); state.items=[]; go(3); }
+
+function renderCard(item, pending){
+  const fmt = FORMATS.find(f=>f.id===item.fmt);
+  const html = `<div class="thumb">${pending?'':frame(item,0,78)}</div><div style="min-width:0"><span class="badge">${fmt.name} · ${ANGLE_NAMES[item.angle]}</span><h4>${esc(item.title)}</h4>${pending?'<div class="skel" style="width:90%"></div><div class="skel" style="width:60%"></div>':`<p>${esc(item.summary)}</p>`}</div>`;
+  let el = document.getElementById('c_'+item.id);
+  if(!el){ el = document.createElement('div'); el.id='c_'+item.id; $('grid').appendChild(el); }
+  el.className = 'card'+(pending?' pending':''); el.innerHTML = html;
+  el.onclick = pending ? null : ()=>openModal(item.id);
+}
+
+/* =========================================================
+   6. DETAIL & KONTROL (ganti pose, acak layout, desain ulang, unduh)
+   ========================================================= */
+function openModal(id){ state.open = id; renderModal(); $('overlay').classList.remove('hidden'); document.body.style.overflow='hidden'; }
+function closeModal(){ $('overlay').classList.add('hidden'); document.body.style.overflow=''; state.open=null; }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && state.open) closeModal(); });
+const cur = () => state.items.find(i=>i.id===state.open);
+
+function renderModal(){
+  const it = cur(), fmt = FORMATS.find(f=>f.id===it.fmt);
+  const usesTalent = it.slides.some(s=>/cover-talent|cover-split|^cta(?!-dark)|cta-dark/.test(s.layout) && !/cover-type/.test(s.layout));
+  const opts = TALENTS.flatMap(t=>POSES.map(p=>`<option value="${t.id}|${p.n}" ${t.id===it.talent&&p.n===it.pose?'selected':''}>${esc(t.name)} · pose ${p.n} (${p.tags.join(', ')})</option>`)).join('');
+  const pose = POSES.find(p=>p.n===it.pose), tal = TALENTS.find(t=>t.id===it.talent);
+  const unit = fmt.motion ? 'video' : 'slide';
+  $('modal').innerHTML = `
+    <button class="x" onclick="closeModal()">✕</button>
+    <span class="badge">${fmt.name} · ${fmt.plat} · ${ANGLE_NAMES[it.angle]}</span>
+    <h3>${esc(it.title)}</h3>
+    <div class="strip">${it.slides.map((_,i)=>frame(it,i,fmt.tall?190:240)).join('')}</div>
+    <div class="controls">
+      <select onchange="setPose(this.value)">${opts}</select>
+      <button class="btn soft" onclick="shuffleLayout()">Acak layout</button>
+      <button class="btn soft" onclick="redesign()">Desain ulang</button>
+    </div>
+    <div class="controls">
+      <button class="btn green" onclick="downloadAll()">⤓ Unduh ${it.slides.length} ${fmt.motion?'poster':'slide'} (PNG)</button>
+      <button class="btn soft" onclick="copyCaption()">Salin caption</button>
+      <button class="btn soft" onclick="downloadJSON()">Unduh script (.json)</button>
+    </div>
+    ${fmt.motion?'<div class="note">Video MP4 belum dirender di prototipe ini: preview di atas adalah animasi CSS. Di sistem asli dirender dengan template Remotion.</div>':''}
+    <div class="note ${it.exact?'':'warn'}">Ekspresi ideal: ${it.expr.join(', ')}. ${it.exact?`${esc(tal.name)} pose ${pose.n} cocok.`:`Belum ada pose yang pas di library, dipakai yang terdekat (${esc(tal.name)} pose ${pose.n}: ${pose.tags.join(', ')}).`}${usesTalent?'':' (Layout saat ini tidak memakai foto talent.)'}</div>
+    <div class="box"><small>Hook</small><div>${esc(it.hook)}</div></div>
+    <ol class="script">${it.slides.map(s=>`<li><div><b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}<em>Layout: ${s.layout}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
+    <div class="box"><small>Caption</small><div style="font-weight:400;white-space:pre-wrap;font-size:13px">${esc(it.caption)}</div></div>`;
+}
+
+function refresh(){ const it=cur(); renderModal(); renderCard(it,false); }
+function setPose(v){ const [t,p]=v.split('|'); const it=cur(); it.talent=t; it.pose=+p; const m=POSES.find(x=>x.n===+p); it.exact = m.tags.filter(x=>it.expr.includes(x)).length>=2; refresh(); }
+function shuffleLayout(){
+  const it=cur(); let changed=false;
+  for(let k=0;k<10 && !changed;k++) it.slides.forEach(s=>{ const nl=rnd(LAYOUTS[s.role]); if(nl!==s.layout) changed=true; s.layout=nl; });
+  refresh(); toast('Layout diacak');
+}
+function redesign(){
+  const it=cur(), brand=BRANDS.find(b=>b.id===it.brand), fmt=FORMATS.find(f=>f.id===it.fmt);
+  const used = new Set(state.items.map(x=>BRANDS.find(b=>b.id===x.brand).topics.find(t=>t.pillar===x.pillar)?.subject+'|'+x.angle));
+  const {topic, angle} = generateIdea(brand, fmt, state.pillars, used);
+  const n = buildScript(brand, fmt, topic, angle);
+  Object.assign(n, {id:it.id, talent:it.talent}); const m=matchPose(n.expr); n.pose=m.pose; n.exact=m.exact;
+  state.items[state.items.indexOf(it)] = n; refresh(); toast('Didesain ulang');
+}
+function copyCaption(){ navigator.clipboard?.writeText(cur().caption).then(()=>toast('Caption disalin')).catch(()=>toast('Gagal menyalin')); }
+function downloadJSON(){ const it=cur(); saveBlob(new Blob([JSON.stringify(it,null,2)],{type:'application/json'}), `${slug(it.title)}.json`); }
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);
+function saveBlob(blob, name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+
+/* Ekspor PNG: slide HTML → SVG foreignObject → canvas. (Chrome/Edge/Firefox) */
+function slideToPNG(item, idx){
+  const fmt = FORMATS.find(f=>f.id===item.fmt), W=1080, H=fmt.tall?1920:1350;
+  const css = $('slide-css').textContent;
+  const html = slideHTML(item, idx, true);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css}</style>${html}</div></foreignObject></svg>`;
+  return new Promise((res,rej)=>{
+    const img = new Image();
+    img.onload = ()=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); g.drawImage(img,0,0); try{ c.toBlob(b=>b?res(b):rej(new Error('kosong')),'image/png'); }catch(e){ rej(e); } };
+    img.onerror = ()=>rej(new Error('render gagal'));
+    img.src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  });
+}
+async function downloadAll(){
+  const it = cur();
+  try{
+    for(let i=0;i<it.slides.length;i++){ const b = await slideToPNG(it,i); saveBlob(b, `${slug(it.title)}-${String(i+1).padStart(2,'0')}.png`); await sleep(250); }
+    toast(`${it.slides.length} file diunduh`);
+  }catch(e){ toast('Browser ini belum mendukung ekspor PNG: coba Chrome.'); console.error(e); }
+}
+
+let tt; function toast(m){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='toast'; d.textContent=m; document.body.appendChild(d); clearTimeout(tt); tt=setTimeout(()=>d.remove(),2200); }
+
+$('refNote').textContent = `Diracik dari ${BRANDS.reduce((a,b)=>a+b.topics.length,0)} topik di knowledge base contoh, ${Object.keys(ANGLE_NAMES).length} angle, dan ${POSES.length*TALENTS.length} pose talent.`;
+</script>
+</body>
+</html>
