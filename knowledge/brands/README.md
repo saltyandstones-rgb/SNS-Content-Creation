@@ -21,6 +21,7 @@ Kalau ada file yang salah format, halaman awal akan menampilkan nama file dan ko
 | `avoid` | tidak | Kata/klaim yang dilarang |
 | `hashtags` | tidak | Hashtag wajib brand (tanpa `#`) |
 | `topics` | ya | Bahan konten, minimal 1 (lihat di bawah) |
+| `design` | tidak | Gaya desain slide (lihat bagian Desain di bawah). Kosong = desain klasik |
 
 Setiap item `topics`:
 
@@ -37,3 +38,15 @@ Setiap item `topics`:
 | `moment` | Momen terdekat (12.12, Ramadan, akhir tahun, dll.) |
 
 AI hanya boleh memakai angka, studi kasus, tren, dan momen yang tertulis di sini, jadi semakin lengkap dan akurat isinya, semakin bagus hasilnya.
+
+## Desain (`design`)
+
+```json
+"design": { "theme": "nocturne", "wordmark": "contoh", "badge": "GO!", "logo": "logos/contoh.png" }
+```
+
+- `theme`: `klasik` (bawaan: latar terang, talent ilustrasi) atau `nocturne` (gelap-ungu: judul tipis + kata kunci tebal, checklist ber-ikon, angka di dalam orbit, kalkulator 3D, dashboard + tombol CTA).
+- `wordmark`: teks logo kalau belum punya file logo. `badge`: label kecil di samping logo (mis. `GO!`).
+- `logo`: file logo di folder `public/` (mis. `public/logos/contoh.png` → tulis `logos/contoh.png`). Kalau diisi, menggantikan `wordmark`.
+
+Di tema nocturne, tiap jenis slide punya satu layout: cover → kalkulator (kalau ada angka), stat → orbit, list → checklist, quote → testimoni (2 slot foto kalau ada), cta → dashboard. Lihat `contohgo.json` dan tombol **Lihat contoh desain** di halaman awal.

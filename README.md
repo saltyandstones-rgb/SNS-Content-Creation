@@ -19,12 +19,12 @@ npm start
 ```
 
 Lalu buka http://localhost:3000. Label hijau "Isi ditulis AI" di halaman awal berarti AI sudah tersambung.
-Kalau `index.html` dibuka langsung sebagai file (tanpa server) atau kredensial belum ada, isi diambil dari generator template.
+Kalau `public/index.html` dibuka langsung sebagai file (tanpa server) atau kredensial belum ada, isi diambil dari generator template.
 
 ## Versi online (Cloudflare Worker)
 `worker.js` menjalankan aplikasi yang sama di Cloudflare. Logikanya sama dengan server lokal (`src/core.js`).
 
-- `index.html` dan isi `knowledge/` dikemas saat deploy. Setelah mengedit brand atau aturan, jalankan deploy ulang supaya versi online ikut berubah.
+- Isi `public/` disajikan sebagai static assets dan `knowledge/` dikemas saat deploy. Setelah mengedit brand atau aturan, jalankan deploy ulang supaya versi online ikut berubah.
 - Secret yang wajib diatur (di dashboard Cloudflare: Workers & Pages → sns-content-studio → Settings → Variables and Secrets):
   - `ANTHROPIC_API_KEY`: API key Claude dari console.anthropic.com
   - `APP_PASSWORD`: kata sandi untuk tim. Tanpa ini AI dikunci, supaya kredit Claude tidak dipakai orang lain.
@@ -44,7 +44,8 @@ Kalau `index.html` dibuka langsung sebagai file (tanpa server) atau kredensial b
 | `worker.js`, `wrangler.toml` | Versi Cloudflare Worker |
 | `knowledge/brands/*.json` | **Data klien**, satu file per brand. Cara mengisi: [`knowledge/brands/README.md`](knowledge/brands/README.md) |
 | `knowledge/*.md` | Aturan copywriting & katalog angle yang dibaca AI tiap permintaan |
-| `index.html` | UI wizard, template desain slide, library pose (`POSES`), salinan data contoh untuk mode offline |
+| `public/index.html` | UI wizard, template desain slide (tema klasik & nocturne), library pose (`POSES`), galeri contoh desain, salinan data contoh untuk mode offline |
+| `public/fonts/` | Font tema nocturne (Plus Jakarta Sans, Fira Sans Condensed; lisensi OFL) |
 
 Semua file di `knowledge/` dibaca ulang setiap permintaan, jadi bisa diedit tanpa restart server.
 
@@ -53,7 +54,7 @@ Semua file di `knowledge/` dibaca ulang setiap permintaan, jadi bisa diedit tanp
 2. Isi profil, gaya bahasa, dan topik (dengan angka & studi kasus asli).
 3. Muat ulang halaman: brand langsung muncul di langkah 1. Kalau ada yang salah format, halaman menunjukkan file dan kolomnya.
 
-Catatan: Toko Rapi & Dapur Senja adalah brand contoh; angkanya bukan data asli. AI diinstruksikan untuk tidak mengarang angka, hanya memakai yang ada di knowledge brand.
+Catatan: Toko Rapi, Dapur Senja, dan Contoh Go adalah brand contoh; angkanya bukan data asli. AI diinstruksikan untuk tidak mengarang angka, hanya memakai yang ada di knowledge brand.
 
 ## Dokumen
 1. [Analisa video contoh](docs/01-analisa-video.md) — apa yang terjadi di video, transkrip, dan apa yang aku tangkap (+ pertanyaan konfirmasi)

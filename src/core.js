@@ -40,6 +40,15 @@ const BrandSchema = z.object({
   avoid: z.array(z.string()).default([]),
   hashtags: z.array(z.string()).default([]),
   topics: z.array(TopicSchema).min(1),
+  // Opsional: gaya desain slide. "nocturne" = tema gelap-ungu (lihat knowledge/brands/README.md).
+  design: z
+    .object({
+      theme: z.enum(["klasik", "nocturne"]).default("klasik"),
+      wordmark: z.string().optional(),
+      badge: z.string().optional(),
+      logo: z.string().optional(),
+    })
+    .optional(),
 });
 
 // Pesan validasi dalam bahasa Indonesia untuk orang yang mengedit file brand.

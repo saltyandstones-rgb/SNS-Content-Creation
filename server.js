@@ -32,6 +32,22 @@ const app = createApp({
   missingKeyHint: "Jalankan `ant auth login` atau isi ANTHROPIC_API_KEY di .env.",
 });
 
+// File statis dari public/ (index.html, font, logo brand). Path di luar public/ ditolak.
+const PUBLIC = path.join(here, "public");
+const TYPES = { ".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".md": "text/plain; charset=utf-8" };
+async function staticFile(pathname) {
+  const rel = decodeURIComponent(pathname === "/" ? "/index.html" : pathname);
+  const full = path.normalize(path.join(PUBLIC, rel));
+  if (!full.startsWith(PUBLIC + path.sep)) return null;
+  const type = TYPES[path.extname(full).toLowerCase()];
+  if (!type) return null;
+  try {
+    return { type, data: await fs.readFile(full) };
+  } catch {
+    return null;
+  }
+}
+
 async function readJson(req) {
   let size = 0;
   const chunks = [];
@@ -51,8 +67,12 @@ function send(res, status, body, type = "application/json; charset=utf-8") {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   try {
-    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
-      return send(res, 200, await fs.readFile(path.join(here, "index.html"), "utf8"), "text/html; charset=utf-8");
+    if (req.method === "GET" && !url.pathname.startsWith("/api/")) {
+      const file = await staticFile(url.pathname);
+      if (file) {
+        res.writeHead(200, { "content-type": file.type, "cache-control": "no-cache", "x-content-type-options": "nosniff" });
+        return res.end(file.data);
+      }
     }
     if (url.pathname.startsWith("/api/")) {
       const out = await app.handleApi(req.method, url.pathname, async () => {

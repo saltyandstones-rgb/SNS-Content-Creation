@@ -163,6 +163,121 @@
 @keyframes slPop{0%{transform:scale(.6);opacity:0}20%{transform:scale(1.06);opacity:1}30%,85%{transform:scale(1)}100%{opacity:0}}
 .sl.motion.cover-split .talent{animation-name:slUp}
 .sl.noanim *{animation:none !important}
+/* ===== Tema "nocturne": gelap-ungu, tipografi ringan + tebal (lihat design.theme di file brand) ===== */
+@font-face{font-family:NJ;font-weight:200;src:url(fonts/jakarta-200.woff2) format("woff2")}
+@font-face{font-family:NJ;font-weight:300;src:url(fonts/jakarta-300.woff2) format("woff2")}
+@font-face{font-family:NJ;font-weight:700;src:url(fonts/jakarta-700.woff2) format("woff2")}
+@font-face{font-family:NJ;font-weight:800;src:url(fonts/jakarta-800.woff2) format("woff2")}
+@font-face{font-family:NF;font-weight:500;src:url(fonts/firacond-500.woff2) format("woff2")}
+@font-face{font-family:NF;font-weight:600;src:url(fonts/firacond-600.woff2) format("woff2")}
+.sl.nx{--v:#ae90fb;--v2:#c4a6ff;--glow:#7c3aed;--bg:#110a1b;padding:0;display:block;background:var(--bg);color:#fff;font-family:NJ,Inter,system-ui,sans-serif;font-weight:300}
+.nx .stage{position:absolute;left:0;top:0;width:1080px;height:1350px}
+.nx.tall .stage{top:285px}
+.nx.tall .ft{top:1500px}
+.nx .abs{position:absolute}
+.nx .hl{color:var(--v);font-weight:800}
+.nx .st{font-weight:800;color:#fff}
+.nx .h{margin:0;font-weight:300;letter-spacing:-.04em;word-spacing:.1em;line-height:1.02;font-size:78px}
+.nx .lab{font:800 16px/1 NJ;letter-spacing:.22em;text-transform:uppercase}
+.nx .ft{font-size:14px;letter-spacing:.2em;position:absolute;left:88px;right:88px;top:1256px;display:flex;justify-content:space-between;color:#c3bad2}
+.nx .ft .pg{color:#a79fb5}
+.nx svg.flip{transform:scaleX(-1)}
+.nx svg.i{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+.nx .nsub{font:600 34px/1.2 NF;color:#ddd1f3;letter-spacing:.005em}
+.nx .wm{display:inline-flex;align-items:center;gap:12px;font:800 48px/1 NJ;letter-spacing:-.06em;color:#fff}
+.nx .wm b{font:800 30px/1 NJ;letter-spacing:-.04em;background:#fff;color:#110a1b;border-radius:999px;padding:7px 15px 8px}
+.nx .glow{position:absolute;border-radius:50%;pointer-events:none}
+/* checklist */
+.nx.n-check .bgl{left:-200px;right:-200px;top:700px;height:900px;background:radial-gradient(ellipse 50% 45% at 60% 55%,rgba(118,52,230,.55),rgba(80,30,170,.25) 45%,transparent 72%)}
+.nx.n-check .h{left:88px;top:196px}
+.nx .rows{left:88px;right:89px;top:331px;border-bottom:1px solid rgba(255,255,255,.075)}
+.nx .nrow{height:111px;border-top:1px solid rgba(255,255,255,.075);display:flex;align-items:center;gap:29px}
+.nx .cb{flex:none;width:32px;height:32px;border:1.5px solid rgba(190,165,245,.55);border-radius:8px}
+.nx .nrow span{flex:1;font:600 40px/1 NF;letter-spacing:.003em;margin-top:-3px}
+.nx .nrow svg{width:26px;height:26px;color:var(--v)}
+.nx .plus{left:88px;right:89px;top:945px;height:198px;border-radius:27px;border:1.5px solid rgba(255,255,255,.13);background:radial-gradient(ellipse 48% 115% at 70% 100%,rgba(135,72,240,.95),rgba(98,52,190,.6) 45%,transparent 80%),linear-gradient(90deg,#29222f,#33274a 55%,#4a3384);overflow:hidden}
+.nx .plus .cb{position:absolute;left:41px;top:83px;border-color:rgba(205,185,255,.7)}
+.nx .plus .lab{position:absolute;left:101px;top:38px;font-size:15px;color:#bd9dff}
+.nx .plus p{position:absolute;left:101px;top:70px;margin:0;font:600 40px/47px NF;width:640px;opacity:1;color:#fff}
+.nx .plus svg{position:absolute;right:42px;top:78px;width:36px;height:36px;color:#e3d7ff}
+/* orbit / stat */
+.nx.n-orbit .h{left:60px;right:60px;top:180px;text-align:center;font-size:72px}
+.nx.n-orbit .nsub{left:60px;right:60px;top:293px;text-align:center}
+.nx .orb{left:250px;top:415px;width:580px;height:580px;border-radius:50%;border:1.5px solid rgba(190,160,250,.5);background:radial-gradient(circle,#8a45f5 0,#6631d3 18%,#4a22a3 38%,#2c1462 62%,#1c0e3a 82%,#170b2c 100%)}
+.nx .orb-g{left:90px;top:255px;width:900px;height:900px;background:radial-gradient(circle,rgba(80,34,170,.7) 30%,rgba(50,22,110,.4) 46%,transparent 64%)}
+.nx .orb-d{left:179px;top:344px;width:722px;height:722px;border-radius:50%;border:1.5px dashed rgba(170,140,230,.22)}
+.nx .dots{left:250px;top:415px;width:580px;height:580px;border-radius:50%;background-image:radial-gradient(circle,rgba(255,255,255,.1) 1.3px,transparent 1.8px);background-size:27px 27px;background-position:4px 4px;-webkit-mask:radial-gradient(circle,transparent 0,#000 30%,#000 70%,transparent 72%);mask:radial-gradient(circle,transparent 0,#000 30%,#000 70%,transparent 72%)}
+.nx .bdg{left:692px;top:445px;width:74px;height:74px;border-radius:50%;background:#160e22;border:1.5px solid rgba(190,160,250,.45);box-shadow:0 0 34px rgba(140,80,255,.45);display:grid;place-items:center;color:#efe8ff}
+.nx .bdg svg{width:26px;height:26px}
+.nx .bdg-l{left:783px;top:474px;font-size:15px;color:var(--v2)}
+.nx .nnum{left:0;right:0;top:590px;display:flex;justify-content:center;align-items:flex-start;gap:16px;padding-left:20px}
+.nx .nnum i{font-style:normal;font:300 62px/1 NJ;color:#b394ff;margin-top:28px;letter-spacing:-.03em}
+.nx .nnum b{font:200 196px/1 NJ;letter-spacing:-.04em;color:#fff}
+.nx .unit{left:0;right:0;top:807px;text-align:center;font-size:19px;color:#cdbaf7;letter-spacing:.24em}
+.nx .div{left:351px;width:378px;top:1100px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent)}
+.nx .srcl{left:60px;right:60px;top:1129px;text-align:center;font:500 24px/1.2 NF;color:#bcb2cc}
+/* cover */
+.nx.n-cover .wm{position:absolute;left:0;right:0;top:92px;justify-content:center}
+.nx.n-cover .h{left:40px;right:40px;top:238px;text-align:center;font-size:78px;line-height:77px}
+.nx.n-cover .h.solo{top:400px}
+.nx .cv-g{left:-120px;top:520px;width:1320px;height:900px;background:radial-gradient(ellipse 45% 50% at 50% 60%,rgba(105,48,215,.75),rgba(70,30,160,.35) 50%,transparent 75%)}
+.nx .cv-o{left:196px;top:570px;width:770px;height:670px;border-radius:50%;border:1.5px solid rgba(190,160,250,.32)}
+.nx .cv-d{left:128px;top:534px;width:902px;height:760px;border-radius:50%;border:1.5px dashed rgba(170,140,230,.2)}
+.nx .scene{left:0;top:0;width:1080px;height:1350px;perspective:1500px;perspective-origin:540px 700px}
+.nx .plane{position:absolute;left:250px;top:560px;width:660px;height:580px;transform-style:preserve-3d;transform:rotateX(40deg) rotateZ(-17deg)}
+.nx .calc{position:absolute;left:0;top:0;width:410px;height:575px;border-radius:44px;background:linear-gradient(160deg,#3a2a64 0%,#1d1333 22%,#150d24 60%,#1a1030);border:2px solid rgba(190,160,250,.45);box-shadow:0 0 0 10px rgba(30,18,52,.85),0 40px 80px rgba(0,0,0,.5);padding:28px 26px}
+.nx .calc .ctop{display:flex;justify-content:space-between;align-items:flex-end;color:#b9adcf}
+.nx .calc .lab{font-size:12px;letter-spacing:.2em}
+.nx .calc .disp{font:200 64px/1 NJ;letter-spacing:-.03em;text-align:right;margin:8px 0 18px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.12);white-space:nowrap}
+.nx .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 14px}
+.nx .keys span{aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(255,255,255,.14);display:grid;place-items:center;font:300 30px/1 NJ;color:#e6e0f0}
+.nx .keys span.op{color:#c4a6ff}
+.nx .keys span.go{background:radial-gradient(circle at 40% 35%,#9a6bff,#6c32e6);border-color:rgba(230,215,255,.7);color:#fff;font-weight:700;box-shadow:0 0 30px rgba(140,80,255,.7)}
+.nx .tag{position:absolute;width:250px;height:62px;text-transform:uppercase;border-radius:18px;background:linear-gradient(100deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1.5px solid rgba(220,200,255,.25);display:flex;align-items:center;gap:14px;padding:0 24px;font:800 20px/1 NJ;letter-spacing:.14em;color:#fff;box-shadow:0 14px 30px rgba(10,0,30,.35)}
+.nx .tag em{font-style:normal;font-weight:300;color:#c4a6ff;font-size:24px}
+/* cta */
+.nx.n-cta .wm{position:absolute;left:88px;top:92px}
+.nx.n-cta .h{left:88px;top:212px;width:820px;font-size:68px;line-height:64px}
+.nx.n-cta .nsub{left:88px;top:445px;font-size:35px;color:#e7def8}
+.nx .ct-g{left:300px;top:330px;width:1100px;height:900px;background:radial-gradient(ellipse 40% 34% at 60% 40%,rgba(120,60,230,.5),transparent 70%)}
+.nx .ct-o{left:460px;top:460px;width:660px;height:660px;border-radius:50%;border:1.5px solid rgba(190,160,250,.22)}
+.nx .dash{position:absolute;left:331px;top:520px;width:860px;height:532px;transform-origin:0 50%;transform:perspective(1300px) rotateY(-13deg);border-radius:38px;border:2px solid rgba(190,160,250,.35);background:#140c20;padding:15px;box-shadow:0 0 90px rgba(120,60,230,.35)}
+.nx .dash .scr{position:relative;width:100%;height:100%;border-radius:26px;background:radial-gradient(ellipse 60% 55% at 12% 0%,#4a3482,transparent 70%),linear-gradient(180deg,#1c1230,#120b1f);overflow:hidden}
+.nx .dash .lab{position:absolute;left:52px;top:60px;color:#cfc3e6;font-size:15px}
+.nx .dash svg.ch{position:absolute;left:52px;top:120px;width:810px;height:240px}
+.nx .steps{position:absolute;left:52px;right:0;bottom:46px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:34px}
+.nx .steps .lab{position:static;color:#d9cdee;font-size:15px;display:block;margin-bottom:18px}
+.nx .steps i{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.12)}
+.nx .steps i b{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#7a45e6,#b18cff)}
+.nx .pill{left:88px;top:1146px;height:74px;padding:0 40px 0 38px;border-radius:40px;background:linear-gradient(90deg,#6a2cdc,#8649f2);border:2px solid rgba(225,205,255,.75);box-shadow:0 0 44px rgba(130,70,255,.55);display:flex;align-items:center;gap:22px;font:800 27px/1 NJ;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.nx .pill svg{width:24px;height:24px;stroke-width:2}
+.nx.n-cta .ft{top:1177px}
+.nx.n-cta .ft .nm{visibility:hidden}
+/* testimoni */
+.sl.nx.n-testi{background:radial-gradient(ellipse 85% 60% at 50% 48%,#2e0b50,#250840 55%,#1c0329)}
+.nx .chipx{left:71px;top:64px;height:49px;padding:0 22px;border-radius:25px;background:rgba(255,255,255,.1);display:flex;align-items:center;font:700 21px/1 NJ;letter-spacing:0;word-spacing:.06em;color:#dccbea}
+.nx .qt{left:71px;top:142px;width:760px;margin:0;font:700 52px/63.5px NJ;letter-spacing:-.025em;word-spacing:.06em}
+.nx .qt .hl{color:var(--v2);font-weight:700}
+.nx .qt.solo{top:300px;width:920px;font-size:68px;line-height:80px}
+.nx .att{left:71px;top:421px;font:300 23px/1 NJ;color:#b5a1c8;letter-spacing:.02em;word-spacing:.08em;-webkit-text-stroke:.3px currentColor}
+.nx .att.solo{top:auto;bottom:430px}
+.nx .ph{top:494px;width:458px;height:661px;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#3b2a50,#1d1328);background-size:cover;background-position:center}
+.nx .ph .empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;color:rgba(255,255,255,.35);font:500 22px/1.3 NF;text-align:center;padding:40px}
+.nx .ph .empty svg{width:56px;height:56px}
+.nx .ph .tg{position:absolute;left:19px;top:22px;height:48px;padding:0 20px;border-radius:24px;background:rgba(22,8,32,.82);display:flex;align-items:center;font:700 21px/1 NJ;letter-spacing:-.01em;color:#fff}
+.nx .ph.b .tg{background:#7b2ff0}
+.nx .bt{left:71px;top:1210px;width:760px;margin:0;font:300 27px/39px NJ;color:#ece3f6;letter-spacing:.015em;word-spacing:.08em;-webkit-text-stroke:.35px currentColor}
+.nx .bt.solo{top:1050px}
+.nx .wm.sm{position:absolute;right:75px;top:1252px;font-size:30px;gap:8px}
+.nx .wm.sm b{background:none;color:#fff;padding:0;font-size:24px;font-weight:700;letter-spacing:-.03em}
+/* point */
+.nx.n-point .bgl{left:-200px;right:-200px;top:600px;height:1000px;background:radial-gradient(ellipse 50% 40% at 50% 60%,rgba(118,52,230,.45),transparent 70%)}
+.nx.n-point .no{left:88px;top:300px;color:var(--v2);font-size:18px}
+.nx.n-point .h{left:88px;top:350px;width:900px;font-size:84px;line-height:84px}
+.nx.n-point .bd{left:88px;width:860px;margin:0;font:500 38px/1.3 NF;color:#ddd1f3}
+/* motion */
+.nx.motion .a1,.nx.motion .a2,.nx.motion .a3{animation:slUp 3.6s ease infinite both}
+.nx.motion .a2{animation-delay:.25s}.nx.motion .a3{animation-delay:.5s}
 </style>
 </head>
 <body>
@@ -174,6 +289,7 @@
     <h1 class="hero">Konten yang konsisten,<br><em>tanpa harus nulis prompt.</em></h1>
     <p class="sub">Jawab tiga pertanyaan. Sisanya diracik dari knowledge brand-mu.</p>
     <button class="btn" onclick="go(1)">Mulai →</button>
+    <button class="btn ghost" onclick="showDemo()">Lihat contoh desain</button>
     <div class="foot-note" id="refNote"></div>
     <div class="ai-pill" id="aiPill"><i></i>Memeriksa koneksi AI…</div>
     <form id="pwForm" class="hidden" onsubmit="unlock(event)" style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
@@ -243,6 +359,94 @@
 // Data contoh offline (dipakai kalau halaman dibuka tanpa server).
 // Saat lewat `npm start`, data diganti dengan isi knowledge/brands/*.json.
 let BRANDS = [
+  {
+    "id": "contohgo",
+    "name": "Contoh Go",
+    "handle": "@contohgo",
+    "color": "#8b5cf6",
+    "desc": "Brand demo tema nocturne (gelap-ungu): jasa advertiser tanpa rekrut",
+    "cta": "Ngobrol dulu lewat DM sama Contoh",
+    "audience": "Pemilik toko online & brand kecil yang mempertimbangkan merekrut advertiser in-house",
+    "tone": [
+      "tenang",
+      "lugas",
+      "berbasis angka"
+    ],
+    "avoid": [
+      "dijamin ROAS",
+      "pasti laku",
+      "tanpa biaya"
+    ],
+    "hashtags": [
+      "iklandigital",
+      "advertiser",
+      "tokoonline"
+    ],
+    "design": {
+      "theme": "nocturne",
+      "wordmark": "contoh",
+      "badge": "GO!"
+    },
+    "topics": [
+      {
+        "pillar": "Biaya tersembunyi",
+        "subject": "biaya advertiser in-house",
+        "pain": "Mengira biaya advertiser cuma gaji bulanan",
+        "stat": {
+          "v": "Rp 5,5–8 juta per bulan",
+          "label": "gaji advertiser rata-rata",
+          "src": ""
+        },
+        "tips": [
+          "BPJS",
+          "THR",
+          "Tools iklan",
+          "Waktu rekrut dan training",
+          "Risiko resign mendadak"
+        ],
+        "analogy": [
+          "Merekrut advertiser sendiri",
+          "beli mobil",
+          "Harga di brosur belum termasuk bensin dan servis"
+        ],
+        "caseStudy": {
+          "who": "Owner toko online fashion",
+          "before": "tiap malam cek iklan sendiri",
+          "after": "malam dipakai buat keluarga"
+        },
+        "trend": "Biaya iklan naik tiap kuartal, siapa yang mantengin dashboard-mu?",
+        "moment": "Awal tahun"
+      },
+      {
+        "pillar": "Cara kerja",
+        "subject": "alur kerja advertiser",
+        "pain": "Tidak tahu iklan sedang jalan atau tidak",
+        "stat": {
+          "v": "3 langkah",
+          "label": "setup, iklan jalan, pantau",
+          "src": ""
+        },
+        "tips": [
+          "Setup akun & pixel",
+          "Iklan jalan dengan budget harian",
+          "Pantau lewat dashboard",
+          "Laporan mingguan"
+        ],
+        "analogy": [
+          "Iklan tanpa dipantau",
+          "nyetir sambil merem",
+          "Jalan sih, tapi entah ke mana"
+        ],
+        "caseStudy": {
+          "who": "Brand skincare lokal",
+          "before": "iklan dimatikan-nyalakan tanpa data",
+          "after": "budget dipindah ke iklan yang terbukti jalan"
+        },
+        "trend": "Platform iklan makin otomatis, tapi tetap butuh yang mengarahkan",
+        "moment": "Harbolnas"
+      }
+    ]
+  },
   {
     "id": "tokorapi",
     "name": "Toko Rapi",
@@ -464,6 +668,9 @@ let BRANDS = [
   }
 ];
 
+// Disimpan supaya galeri contoh tetap jalan walau brand dari server tidak memuat contohgo.
+const OFFLINE_DEMO_BRAND = BRANDS.find(b=>b.id==='contohgo');
+
 const FORMATS = [
   {id:'carousel', name:'Carousel', plat:'Feed Instagram', slides:5, tall:false, motion:false, angles:['tips','relatable','studi']},
   {id:'single', name:'Single image', plat:'Feed Instagram', slides:1, tall:false, motion:false, angles:['tren','studi','relatable']},
@@ -612,8 +819,126 @@ function avatarSVG(talentId, poseN, color){
   </svg>`;
 }
 
+/* =========================================================
+   3b. TEMA "NOCTURNE" (brand dengan "design": {"theme": "nocturne"})
+   Meniru gaya carousel gelap-ungu: judul tipis + kata kunci tebal,
+   checklist ber-ikon, angka di dalam orbit, kalkulator 3D, dashboard + tombol CTA.
+   Ikon: Lucide (ISC). Font: Plus Jakarta Sans & Fira Sans Condensed (OFL), di public/fonts/.
+   ========================================================= */
+const NX_ICONS = {"shield":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"M9 12h6\" /> <path d=\"M12 9v6\" />","gift":"<path d=\"M12 7v14\" /> <path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" /> <path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\" /> <rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\" />","sliders":"<path d=\"M10 5H3\" /> <path d=\"M12 19H3\" /> <path d=\"M14 3v4\" /> <path d=\"M16 17v4\" /> <path d=\"M21 12h-9\" /> <path d=\"M21 19h-5\" /> <path d=\"M21 5h-7\" /> <path d=\"M8 10v4\" /> <path d=\"M8 12H3\" />","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />","logout":"<path d=\"m16 17 5-5-5-5\" /> <path d=\"M21 12H9\" /> <path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />","monitor":"<path d=\"M12 17v4\" /> <path d=\"M18 10h-2.315a1 1 0 0 0-.932.64l-.787 2.034a.5.5 0 0 1-.932 0l-2.068-5.348a.5.5 0 0 0-.932 0l-.787 2.035a1 1 0 0 1-.932.639H6\" /> <path d=\"M8 21h8\" /> <rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\" />","receipt":"<path d=\"M13 16H8\" /> <path d=\"M14 8H8\" /> <path d=\"M16 12H8\" /> <path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\" />","arrow":"<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />","plus":"<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","trend":"<path d=\"M16 7h6v6\" /> <path d=\"m22 7-8.5 8.5-5-5L2 17\" />","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />","calendar":"<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" />","percent":"<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76\" /> <path d=\"m15 9-6 6\" /> <path d=\"M9 9h.01\" /> <path d=\"M15 15h.01\" />","chart":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /> <path d=\"m19 9-5 5-4-4-3 3\" />","quote":"<path d=\"M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z\" /> <path d=\"M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z\" />"};
+const nxIcon = (k, cls='') => `<svg xmlns="http://www.w3.org/2000/svg" class="i ${cls}" viewBox="0 0 24 24">${NX_ICONS[k]||NX_ICONS.check}</svg>`;
+const NX_ICON_WORDS = [
+  [/bpjs|asuransi|aman|lindung|garansi/i,'shield'], [/thr|bonus|hadiah|gratis|promo/i,'gift'],
+  [/tool|alat|aplikasi|setting|atur/i,'sliders'], [/waktu|jam|training|lama|cepat/i,'clock'],
+  [/resign|keluar|risiko|hilang|kabur/i,'logout'], [/dashboard|pantau|laporan|monitor/i,'monitor'],
+  [/gaji|biaya|uang|bayar|harga|modal/i,'wallet'], [/tim|orang|pelanggan|admin|karyawan/i,'users'],
+  [/naik|tumbuh|omzet|penjualan|laris/i,'trend'], [/jadwal|tanggal|bulan|minggu/i,'calendar'],
+  [/diskon|persen|potong/i,'percent'], [/data|grafik|statistik|angka/i,'chart'],
+];
+const nxPick = (txt, i) => (NX_ICON_WORDS.find(([re])=>re.test(txt))||[0,['shield','gift','sliders','clock','logout'][i%5]])[1];
+
+// Teks judul: `strong` = tebal putih, `hl` = tebal ungu.
+function nxText(text, hl, strong){
+  let e = esc(text);
+  const wrap = (needle, cls) => { if(!needle) return; const n = esc(needle), i = e.indexOf(n); if(i>=0) e = e.slice(0,i)+`<span class="${cls}">${n}</span>`+e.slice(i+n.length); };
+  wrap(strong,'st'); wrap(hl,'hl');
+  return e.replace(/\n/g,'<br/>'); // <br/>: ekspor PNG memakai XHTML
+}
+// "Rp 5,5–8 juta per bulan" → {pre:'Rp', num:'5,5–8', unit:'juta per bulan'}
+function nxStat(str){
+  const m = String(str||'').match(/^\s*(Rp\.?|IDR|US\$|\$)?\s*([0-9][0-9.,\/x×%–\-]*)\s*(.*)$/i);
+  return m ? {pre:m[1]||'', num:m[2].replace(/-$/,''), unit:m[3]} : {pre:'', num:String(str||''), unit:''};
+}
+function nxWordmark(brand, small){
+  const d = brand.design||{};
+  const word = d.wordmark || brand.name.split(' ')[0].toLowerCase();
+  if(d.logo) return `<span class="wm ${small?'sm':''}"><img src="${esc(d.logo)}" alt="" style="height:${small?34:52}px"/></span>`;
+  return `<span class="wm ${small?'sm':''}">${esc(word)}${d.badge?`<b>${esc(small?d.badge.replace(/!$/,'').toLowerCase().replace(/^./,c=>c.toUpperCase()):d.badge)}</b>`:''}</span>`;
+}
+const nxFit = (txt, big, small, limit) => String(txt||'').length > limit ? small : big;
+
+function nocturneHTML(item, idx, still, brand, fmt){
+  const s = item.slides[idx], total = item.slides.length;
+  const role = s.role==='single' ? 'cover' : s.role;
+  const kind = {cover:'n-cover', stat:'n-orbit', list:'n-check', cta:'n-cta', quote:'n-testi', point:'n-point'}[role] || 'n-point';
+  const pg = total>1 ? `${String(idx+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}` : '';
+  const foot = `<div class="ft lab"><span class="nm">${esc(brand.name)}</span><span class="pg">${pg}</span></div>`;
+  const cls = ['sl','nx',kind, fmt.tall?'tall':'', fmt.motion?'motion':'', still?'noanim':''].join(' ');
+  let inner = '';
+  switch(kind){
+    case 'n-check': {
+      const items = (s.items||[]).slice(0,5);
+      inner = `<div class="glow bgl"></div>
+        <div class="abs h a1" style="font-size:${nxFit(s.headline,66,56,26)}px">${nxText(s.headline, s.hl, s.strong)}</div>
+        <div class="abs rows a2">${items.map((x,i)=>`<div class="nrow"><i class="cb"></i><span>${esc(x)}</span>${(k=>nxIcon(k, k==='logout'?'flip':''))(s.icons?.[i]||nxPick(x,i))}</div>`).join('')}</div>
+        ${s.body?`<div class="abs plus a3" style="top:${331+items.length*111+59}px"><i class="cb"></i><span class="lab">${esc(s.plusLabel||'Plus')}</span><p>${nxText(s.body)}</p>${nxIcon(s.plusIcon||'monitor')}</div>`:''}
+        ${foot}`;
+      break;
+    }
+    case 'n-orbit': {
+      const st = nxStat(s.stat), unit = s.unit || st.unit;
+      const nfs = st.num.length<=5 ? 180 : Math.round(180*5/st.num.length);
+      inner = `<div class="glow orb-g"></div><div class="abs orb-d"></div><div class="abs orb"></div><div class="abs dots"></div>
+        <div class="abs h a1" style="font-size:${nxFit(s.headline,67,56,30)}px">${nxText(s.headline, s.hl, s.strong)}</div>
+        ${s.body?`<div class="abs nsub a1">${esc(s.body)}</div>`:''}
+        ${s.tag?`<div class="abs bdg">${nxIcon(s.tagIcon||'receipt')}</div><div class="abs lab bdg-l">${esc(s.tag)}</div>`:''}
+        <div class="abs nnum a2">${st.pre?`<i>${esc(st.pre)}</i>`:''}<b style="font-size:${nfs}px">${esc(st.num)}</b></div>
+        ${unit?`<div class="abs lab unit a2">${esc(unit)}</div>`:''}
+        <div class="abs div"></div><div class="abs srcl a3">${esc(s.src||'')}</div>${foot}`;
+      break;
+    }
+    case 'n-cover': {
+      const calc = !!s.stat;
+      const keys = ['7','8','9','÷','4','5','6','×','1','2','3','−','0',',','=','+'];
+      inner = `${nxWordmark(brand)}<div class="glow cv-g"></div>
+        ${calc?`<div class="abs cv-d"></div><div class="abs cv-o"></div>`:''}
+        <div class="abs h a1 ${calc?'':'solo'}" style="font-size:${nxFit(s.headline,72,62,64)}px">${nxText(s.headline, s.hl, s.strong)}</div>
+        ${calc?`<div class="abs scene a2"><div class="plane">
+          <div class="calc"><div class="ctop"><span class="lab">${esc(s.statLabel||'Total')}</span><span class="lab">${esc(s.unit||'')}</span></div>
+            <div class="disp">${esc(s.stat)}</div>
+            <div class="keys">${keys.map((k,i)=>`<span class="${i===15?'go':(i%4===3||i===14)?'op':''}">${k}</span>`).join('')}</div></div>
+          ${(s.items||[]).slice(0,3).map((x,i)=>`<div class="tag" style="left:${450+i*42}px;top:${10+i*100}px"><em>+</em>${esc(x)}</div>`).join('')}
+        </div></div>`:(s.body?`<div class="abs nsub a2" style="left:120px;right:120px;top:${400+Math.ceil(s.headline.length/20)*77+40}px;text-align:center">${esc(s.body)}</div>`:'')}
+        ${foot}`;
+      break;
+    }
+    case 'n-cta': {
+      const steps = (s.items&&s.items.length?s.items:['Mulai','Berjalan','Pantau']).slice(0,3);
+      inner = `${nxWordmark(brand)}<div class="glow ct-g"></div><div class="abs ct-o"></div>
+        <div class="abs h a1" style="font-size:${nxFit(s.headline,64,56,80)}px">${nxText(s.headline, s.hl, s.strong)}</div>
+        ${s.body?`<div class="abs nsub a2">${esc(s.body)}</div>`:''}
+        <div class="dash a2"><div class="scr"><span class="lab">${esc(s.panel||'Dashboard')}</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="ch" viewBox="0 0 810 240" preserveAspectRatio="none"><g stroke="rgba(255,255,255,.06)" stroke-width="1.5"><path d="M0 40H810M0 115H810M0 190H810"/></g><path d="M0 225C60 215 110 190 180 186S280 180 330 168 420 120 490 122 590 140 640 132 720 100 760 80 790 66 810 66" fill="none" stroke="#a98bfa" stroke-width="2.4"/></svg>
+          <div class="steps">${steps.map((x,i)=>`<div><span class="lab">${esc(x)}</span><i><b style="width:${[100,72,78][i]}%"></b></i></div>`).join('')}</div></div></div>
+        <div class="abs pill a3">${esc(s.button||brand.cta)}${nxIcon('arrow')}</div>${foot}`;
+      break;
+    }
+    case 'n-testi': {
+      const photos = s.photos || null;
+      const panel = (p, i) => `<div class="abs ph ${i?'b':''}" style="left:${i?548:71}px;${p.src?`background-image:url('${esc(p.src)}')`:''}">${p.src?'':`<div class="empty">${nxIcon('users')}<span>Slot foto ${i+1}<br>${esc(p.hint||'')}</span></div>`}<span class="tg">${esc(p.label||'')}</span></div>`;
+      inner = `<div class="abs chipx a1">${esc(s.chip||('Cerita klien '+brand.name))}</div>
+        <div class="abs qt a1 ${photos?'':'solo'}">“${nxText(s.headline, s.hl)}”</div>
+        ${s.src?`<div class="abs att a2 ${photos?'':'solo'}">— ${esc(s.src)}</div>`:''}
+        ${photos?photos.slice(0,2).map(panel).join(''):''}
+        ${s.body?`<div class="abs bt a3 ${photos?'':'solo'}">${nxText(s.body)}</div>`:''}
+        ${nxWordmark(brand, true)}`;
+      break;
+    }
+    default: {
+      const lines = Math.ceil(String(s.headline).length/19);
+      inner = `<div class="glow bgl"></div>
+        <div class="abs lab no a1">${String(s.n||idx).padStart(2,'0')}</div>
+        <div class="abs h a2">${nxText(s.headline, s.hl, s.strong)}</div>
+        ${s.body?`<div class="abs bd a3" style="top:${350+lines*84+50}px">${esc(s.body)}</div>`:''}
+        ${foot}`;
+    }
+  }
+  return `<div class="${cls}"><div class="stage">${inner}</div></div>`;
+}
+
 function slideHTML(item, idx, still){
   const brand = BRANDS.find(b=>b.id===item.brand), fmt = FORMATS.find(f=>f.id===item.fmt);
+  if(brand.design?.theme==='nocturne') return nocturneHTML(item, idx, still, brand, fmt);
   const s = item.slides[idx], L = s.layout, total = item.slides.length;
   const dark = /-dark$/.test(L), base = L.replace(/-dark$/,'');
   const cls = ['sl', base, fmt.tall?'tall':'', dark?'dark':'', base==='cover-type'?'accent':'', fmt.motion?'motion':'', still?'noanim':''].join(' ');
@@ -852,7 +1177,7 @@ function renderModal(){
     ${fmt.motion?'<div class="note">Video MP4 belum dirender di prototipe ini: preview di atas adalah animasi CSS. Di sistem asli dirender dengan template Remotion.</div>':''}
     <div class="note ${it.exact?'':'warn'}">Ekspresi ideal: ${it.expr.join(', ')}. ${it.exact?`${esc(tal.name)} pose ${pose.n} cocok.`:`Belum ada pose yang pas di library, dipakai yang terdekat (${esc(tal.name)} pose ${pose.n}: ${pose.tags.join(', ')}).`}${usesTalent?'':' (Layout saat ini tidak memakai foto talent.)'}</div>
     <div class="box"><small>Hook</small><div>${esc(it.hook)}</div></div>
-    <ol class="script">${it.slides.map(s=>`<li><div><b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}<em>Layout: ${s.layout}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
+    <ol class="script">${it.slides.map(s=>`<li><div><b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}<em>Layout: ${layoutName(it,s)}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
     <div class="box"><small>Caption</small><div style="font-weight:400;white-space:pre-wrap;font-size:13px">${esc(it.caption)}</div></div>`;
 }
 
@@ -860,6 +1185,7 @@ function refresh(){ const it=cur(); renderModal(); renderCard(it,false); }
 function setPose(v){ const [t,p]=v.split('|'); const it=cur(); it.talent=t; it.pose=+p; const m=POSES.find(x=>x.n===+p); it.exact = m.tags.filter(x=>it.expr.includes(x)).length>=2; refresh(); }
 function shuffleLayout(){
   const it=cur(); let changed=false;
+  if(BRANDS.find(b=>b.id===it.brand)?.design?.theme==='nocturne') return toast('Tema nocturne punya satu layout per jenis slide.');
   for(let k=0;k<10 && !changed;k++) it.slides.forEach(s=>{ const nl=rnd(LAYOUTS[s.role]); if(nl!==s.layout) changed=true; s.layout=nl; });
   refresh(); toast('Layout diacak');
 }
@@ -888,10 +1214,22 @@ const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''
 function saveBlob(blob, name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 
 /* Ekspor PNG: slide HTML → SVG foreignObject → canvas. (Chrome/Edge/Firefox) */
-function slideToPNG(item, idx){
+const dataURLCache = {};
+async function toDataURL(url){
+  if(!dataURLCache[url]) dataURLCache[url] = fetch(url).then(r=>{ if(!r.ok) throw new Error(url); return r.blob(); })
+    .then(b=>new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.readAsDataURL(b); }));
+  return dataURLCache[url];
+}
+// Font & gambar harus disematkan sebagai data URL, karena gambar SVG tidak boleh memuat file luar.
+async function inlineURLs(text){
+  const urls = [...new Set([...text.matchAll(/url\((?:&#39;|'|")?([^)'"&]+)(?:&#39;|'|")?\)|<img src="([^"]+)"/g)].map(m=>m[1]||m[2]))].filter(u=>!u.startsWith('data:'));
+  for(const u of urls){ try{ text = text.split(u).join(await toDataURL(u)); }catch(e){ console.warn('tidak bisa disematkan:', u); } }
+  return text;
+}
+async function slideToPNG(item, idx){
   const fmt = FORMATS.find(f=>f.id===item.fmt), W=1080, H=fmt.tall?1920:1350;
-  const css = $('slide-css').textContent;
-  const html = slideHTML(item, idx, true);
+  const css = await inlineURLs($('slide-css').textContent);
+  const html = await inlineURLs(slideHTML(item, idx, true));
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css}</style>${html}</div></foreignObject></svg>`;
   return new Promise((res,rej)=>{
     const img = new Image();
@@ -906,6 +1244,36 @@ async function downloadAll(){
     for(let i=0;i<it.slides.length;i++){ const b = await slideToPNG(it,i); saveBlob(b, `${slug(it.title)}-${String(i+1).padStart(2,'0')}.png`); await sleep(250); }
     toast(`${it.slides.length} file diunduh`);
   }catch(e){ toast('Browser ini belum mendukung ekspor PNG: coba Chrome.'); console.error(e); }
+}
+
+/* =========================================================
+   7. CONTOH DESAIN (galeri tema nocturne, brand demo "Contoh Go")
+   ========================================================= */
+const NX_KIND = {cover:'n-cover', single:'n-cover', stat:'n-orbit', list:'n-check', cta:'n-cta', quote:'n-testi', point:'n-point'};
+function layoutName(it, s){ return BRANDS.find(b=>b.id===it.brand)?.design?.theme==='nocturne' ? 'nocturne/'+NX_KIND[s.role] : s.layout; }
+const DEMO_ITEMS = () => [
+  {fmt:'carousel', angle:'tips', pillar:'Biaya tersembunyi', title:'Biaya advertiser in-house ngga cuma gaji', summary:'Carousel 4 slide: kalkulator biaya, gaji rata-rata, checklist biaya tersembunyi, lalu CTA.',
+   hook:'Biaya advertiser in-house itu ngga berhenti cuma di gaji.', slides:[
+    {role:'cover', headline:'Biaya advertiser\nin-house itu ngga\nberhenti cuma di gaji.', hl:'cuma di gaji.', stat:'5.500.000', statLabel:'Gaji / bulan', unit:'IDR', items:['BPJS','THR','Tools']},
+    {role:'stat', headline:'Yang kelihatan:', strong:'kelihatan:', body:'gaji advertiser rata-rata', stat:'Rp 5,5–8', unit:'juta per bulan', tag:'Slip gaji', src:'Sumber: Indeed, Jobstreet, Glassdoor 2026'},
+    {role:'list', headline:'Yang sering kelewat:', hl:'kelewat:', items:['BPJS','THR','Tools iklan','Waktu rekrut dan training','Risiko resign mendadak'], plusLabel:'Plus', body:'Waktu kamu sendiri\nbuat mantengin dashboard.'},
+    {role:'cta', headline:'Contoh Go: advertiser\nyang setup dan jalankan\niklan, tanpa kamu rekrut.', strong:'Contoh Go:', hl:'tanpa kamu rekrut.', body:'Pantau lewat dashboard kapan saja.', panel:'Dashboard iklan', items:['Setup','Iklan jalan','Pantau']},
+   ], caption:'Gaji cuma bagian yang kelihatan. Geser untuk lihat biaya yang sering kelewat.\n\n#iklandigital #advertiser #tokoonline'},
+  {fmt:'single', angle:'studi', pillar:'Biaya tersembunyi', title:'Cerita klien: malam buat keluarga', summary:'Testimoni dengan 2 slot foto (dulu & sekarang). Foto diisi dari pustaka foto brand.',
+   hook:'Dulu tiap malam saya cek iklan sendiri.', slides:[
+    {role:'quote', chip:'Cerita klien Contoh Go', headline:'Dulu tiap malam saya\ncek iklan sendiri.\nSekarang malam saya\nbuat keluarga.', hl:'Sekarang malam saya\nbuat keluarga.', src:'Owner toko online, brand fashion',
+     photos:[{label:'Dulu · jam 23.00', hint:'begadang cek iklan di laptop'},{label:'Sekarang', hint:'santai bersama keluarga'}],
+     body:'Jalankan iklan seperti punya advertiser sendiri,\ntanpa harus merekrut karyawan baru.'},
+   ], caption:'Cerita klien kami.\n\n#iklandigital #tokoonline'},
+];
+function showDemo(){
+  if(!BRANDS.some(b=>b.id==='contohgo')) BRANDS.push(OFFLINE_DEMO_BRAND);
+  state.items = DEMO_ITEMS().map(d=>({...d, id:Math.random().toString(36).slice(2,8), brand:'contohgo', expr:POSES[0].tags, talent:TALENTS[0].id, pose:POSES[0].n, exact:true, source:'template',
+    slides:d.slides.map(s=>({...s, layout:NX_KIND[s.role]}))}));
+  go(4);
+  $('grid').innerHTML=''; $('progBlock').classList.add('hidden'); $('doneBar').classList.remove('hidden');
+  $('doneTitle').textContent = 'Contoh desain · tema nocturne';
+  state.items.forEach(it=>renderCard(it,false));
 }
 
 let tt; function toast(m, ms=2200){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='toast'; d.textContent=m; document.body.appendChild(d); clearTimeout(tt); tt=setTimeout(()=>d.remove(),ms); }

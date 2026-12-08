@@ -1,12 +1,13 @@
 // Cloudflare Worker: versi online dari server.js.
-// - index.html dan isi knowledge/ dikemas saat deploy (scripts/build-worker-data.mjs).
+// - File di public/ (index.html, font, logo) disajikan Cloudflare sebagai static assets.
+// - Isi knowledge/ dikemas saat deploy (scripts/build-worker-data.mjs).
 // - Secret yang wajib diatur di Cloudflare: ANTHROPIC_API_KEY dan APP_PASSWORD.
 // - Semua /api/* dikunci dengan APP_PASSWORD supaya kredit Claude tidak dipakai orang lain.
 //   Kalau APP_PASSWORD belum diatur, API menolak semua permintaan.
 
 import Anthropic from "@anthropic-ai/sdk";
 import { createApp, DEFAULT_MODEL } from "./src/core.js";
-import { knowledgeFiles, brandFiles, indexHtml } from "./build/worker-data.js";
+import { knowledgeFiles, brandFiles } from "./build/worker-data.js";
 
 let cached = null; // { key, model, app } per isolate
 
@@ -48,18 +49,6 @@ function json(status, body) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-
-    if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
-      return new Response(indexHtml, {
-        headers: {
-          "content-type": "text/html; charset=utf-8",
-          "cache-control": "no-store",
-          "x-frame-options": "DENY",
-          "referrer-policy": "no-referrer",
-          "x-content-type-options": "nosniff",
-        },
-      });
-    }
 
     if (url.pathname.startsWith("/api/")) {
       const isHealth = url.pathname === "/api/health";

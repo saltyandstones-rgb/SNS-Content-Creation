@@ -1,0 +1,40 @@
+{
+  "name": "Contoh Go",
+  "handle": "@contohgo",
+  "color": "#8b5cf6",
+  "desc": "Brand demo tema nocturne (gelap-ungu): jasa advertiser tanpa rekrut",
+  "cta": "Ngobrol dulu lewat DM sama Contoh",
+  "audience": "Pemilik toko online & brand kecil yang mempertimbangkan merekrut advertiser in-house",
+  "tone": ["tenang", "lugas", "berbasis angka"],
+  "avoid": ["dijamin ROAS", "pasti laku", "tanpa biaya"],
+  "hashtags": ["iklandigital", "advertiser", "tokoonline"],
+  "design": {
+    "theme": "nocturne",
+    "wordmark": "contoh",
+    "badge": "GO!"
+  },
+  "topics": [
+    {
+      "pillar": "Biaya tersembunyi",
+      "subject": "biaya advertiser in-house",
+      "pain": "Mengira biaya advertiser cuma gaji bulanan",
+      "stat": { "v": "Rp 5,5–8 juta per bulan", "label": "gaji advertiser rata-rata", "src": "" },
+      "tips": ["BPJS", "THR", "Tools iklan", "Waktu rekrut dan training", "Risiko resign mendadak"],
+      "analogy": ["Merekrut advertiser sendiri", "beli mobil", "Harga di brosur belum termasuk bensin dan servis"],
+      "caseStudy": { "who": "Owner toko online fashion", "before": "tiap malam cek iklan sendiri", "after": "malam dipakai buat keluarga" },
+      "trend": "Biaya iklan naik tiap kuartal, siapa yang mantengin dashboard-mu?",
+      "moment": "Awal tahun"
+    },
+    {
+      "pillar": "Cara kerja",
+      "subject": "alur kerja advertiser",
+      "pain": "Tidak tahu iklan sedang jalan atau tidak",
+      "stat": { "v": "3 langkah", "label": "setup, iklan jalan, pantau", "src": "" },
+      "tips": ["Setup akun & pixel", "Iklan jalan dengan budget harian", "Pantau lewat dashboard", "Laporan mingguan"],
+      "analogy": ["Iklan tanpa dipantau", "nyetir sambil merem", "Jalan sih, tapi entah ke mana"],
+      "caseStudy": { "who": "Brand skincare lokal", "before": "iklan dimatikan-nyalakan tanpa data", "after": "budget dipindah ke iklan yang terbukti jalan" },
+      "trend": "Platform iklan makin otomatis, tapi tetap butuh yang mengarahkan",
+      "moment": "Harbolnas"
+    }
+  ]
+}
