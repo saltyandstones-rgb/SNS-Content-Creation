@@ -34,6 +34,16 @@ Kalau `public/index.html` dibuka langsung sebagai file (tanpa server) atau krede
   - `ANTHROPIC_API_KEY` (opsional): API key Claude dari console.anthropic.com.
 - Deploy: `npm run deploy` (butuh `CLOUDFLARE_API_TOKEN` atau `npx wrangler login`).
 
+## Versi online (Vercel)
+Alternatif kalau domain `workers.dev` diblokir provider internet. `api/index.js` memakai logika yang sama (`src/core.js`, `src/gate.js`); halaman disajikan dari `public/` (lihat `vercel.json`).
+
+Environment Variables di Vercel (Project → Settings → Environment Variables):
+- `APP_PASSWORD` (wajib untuk AI): kata sandi tim.
+- `CLOUDFLARE_ACCOUNT_ID` dan `CLOUDFLARE_API_TOKEN`: untuk Workers AI gratis di akun Cloudflare. Token dibuat di Cloudflare → My Profile → API Tokens → template "Workers AI".
+- `ANTHROPIC_API_KEY` (opsional): kalau diisi, Claude yang dipakai.
+
+Project Vercel tersambung ke repo GitHub, jadi setiap push ke `main` otomatis ter-deploy.
+
 ## Cara kerjanya
 1. **Brief**: tim menjawab 3 pertanyaan (brand, pilar + catatan, jumlah per format).
 2. **Ide** (1 panggilan AI): Claude membuat judul + angle + ringkasan untuk semua slot sekaligus, supaya topiknya bervariasi.
