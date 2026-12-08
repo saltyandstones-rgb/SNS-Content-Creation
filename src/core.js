@@ -138,6 +138,39 @@ ${JSON.stringify(brand.topics, null, 2)}
 }
 
 // ---------------------------------------------------------------------------
+// Rapikan script dari AI (berlaku untuk Claude maupun Workers AI)
+// ---------------------------------------------------------------------------
+const numbersIn = (s) => (String(s).match(/\d+(?:[.,]\d+)*/g) || []).map((n) => n.replace(/[.,]/g, ""));
+
+/** Aturan agency yang dijaga di kode, bukan hanya di prompt. */
+export function polishScript(sc, brand, format) {
+  // Angka di slide stat harus ada di knowledge brand; kalau tidak, slide diubah jadi poin biasa.
+  const known = new Set(numbersIn(JSON.stringify(brand.topics)));
+  const sources = brand.topics.map((t) => t.stat.src.trim()).filter(Boolean);
+  const slides = sc.slides.slice(0, format.slides).map((s) => {
+    const out = { ...s, headline: s.headline.trim(), body: s.body.trim(), items: s.items.map((x) => x.trim()).filter(Boolean) };
+    if (out.role === "stat") {
+      const nums = numbersIn(out.stat);
+      if (!nums.length || !nums.every((n) => known.has(n))) Object.assign(out, { role: "point", stat: "", source: "" });
+    }
+    // Sumber hanya boleh yang tertulis di knowledge brand (halaman menampilkan pengingat kalau kosong).
+    if (out.source && !sources.some((src) => src.toLowerCase() === out.source.trim().toLowerCase())) out.source = "";
+    // Highlight harus potongan persis dari headline.
+    if (out.highlight && !out.headline.toLowerCase().includes(out.highlight.trim().toLowerCase())) out.highlight = "";
+    return out;
+  });
+  // Hashtag: tanpa #/spasi, tanpa duplikat, hashtag wajib brand selalu ikut, maksimal 10.
+  const seen = new Set();
+  const hashtags = [...brand.hashtags, ...sc.hashtags]
+    .map((h) => String(h).replace(/^#+/, "").replace(/\s+/g, ""))
+    .filter((h) => h && !seen.has(h.toLowerCase()) && seen.add(h.toLowerCase()))
+    .slice(0, 10);
+  // Caption tidak perlu memuat hashtag (ditambahkan dari daftar di atas).
+  const caption = sc.caption.replace(/(\s*#[\p{L}\p{N}_]+)+\s*$/u, "").trim();
+  return { ...sc, hook: sc.hook.trim(), slides, hashtags, caption };
+}
+
+// ---------------------------------------------------------------------------
 // Aplikasi: router API yang tidak bergantung pada platform
 // ---------------------------------------------------------------------------
 /**
@@ -227,6 +260,8 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
 
   // 1) Ide: satu panggilan untuk semua slot, supaya angle & topik bervariasi.
   async function generateIdeas({ brand, pillars = [], notes, slots, angles }) {
+    const brandPillars = [...new Set(brand.topics.map((t) => t.pillar))];
+    pillars = (Array.isArray(pillars) ? pillars : []).filter((p) => brandPillars.includes(p));
     const schema = z.object({
       ideas: z.array(
         z.object({
@@ -241,7 +276,7 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
     const userText = `${brandBlock(brand)}
 
 Fokus pilar: ${pillars.length ? pillars.join(", ") : "bebas, campur semua pilar"}
-Catatan dari tim: ${notes?.trim() ? notes.trim() : "(tidak ada)"}
+Catatan dari tim: ${typeof notes === "string" && notes.trim() ? notes.trim().slice(0, 500) : "(tidak ada)"}
 
 Buat tepat ${slots.length} ide konten, satu untuk setiap slot berikut. Untuk tiap slot, pilih angle HANYA dari daftar angle yang diizinkan di slot itu.
 ${slots.map((s) => `- slot ${s.slot}: ${s.formatName} (${s.platform}), ${s.slides} slide, angle yang diizinkan: ${s.angles.join(", ")}`).join("\n")}
@@ -253,17 +288,25 @@ Aturan:
 - pillar harus salah satu pilar dari knowledge brand.`;
     const allowed = new Map(slots.map((s) => [s.slot, s.angles]));
     const normalize = (d) => ({
-      ideas: (d?.ideas || []).map((x, i) => {
+      ideas: (Array.isArray(d?.ideas) ? d.ideas : []).map((x, i) => {
         const ok = allowed.get(x?.slot) || slots[i]?.angles || [];
-        return { ...x, slot: Number.isInteger(x?.slot) ? x.slot : i, angle: ok.includes(x?.angle) ? x.angle : ok[0], title: String(x?.title || ""), summary: String(x?.summary || "") };
+        return { ...x, slot: Number.isInteger(x?.slot) ? x.slot : i, pillar: String(x?.pillar || ""), angle: ok.includes(x?.angle) ? x.angle : ok[0], title: String(x?.title || ""), summary: String(x?.summary || "") };
       }),
     });
+    // Pilar harus persis salah satu pilar brand (dipakai juga untuk cadangan template di halaman).
+    const fixPillar = (p, i) => {
+      const hit = brandPillars.find((b) => b.toLowerCase() === String(p).trim().toLowerCase());
+      if (hit) return hit;
+      const pool = pillars.length ? pillars : brandPillars;
+      return pool[i % pool.length];
+    };
     const example = JSON.stringify({
       ideas: slots.map((sl) => ({ slot: sl.slot, pillar: "<pilar dari knowledge brand>", angle: sl.angles[0], title: "<judul, maks 12 kata>", summary: "<1 kalimat, maks 20 kata>" })),
     });
     const { data, usage } = await askClaude({ schema, userText, normalize, example });
-    if (!data.ideas.length) throw new HttpError(502, "AI tidak menghasilkan ide.");
-    return { ideas: data.ideas, usage };
+    const ideas = data.ideas.filter((x) => x.title.trim()).map((x, i) => ({ ...x, pillar: fixPillar(x.pillar, i) }));
+    if (!ideas.length) throw new HttpError(502, "AI tidak menghasilkan ide.");
+    return { ideas, usage };
   }
 
   // 2) Script per ide: hook, teks per slide, ekspresi talent, caption.
@@ -337,8 +380,9 @@ Ketentuan:
       hashtags: ["<hashtag tanpa #>"],
     });
     const { data, usage } = await askClaude({ schema, userText, normalize, example });
-    if (!data.slides.length) throw new HttpError(502, "AI tidak menghasilkan slide.");
-    return { script: data, usage };
+    const script = polishScript(data, brand, format);
+    if (!script.slides.length) throw new HttpError(502, "AI tidak menghasilkan slide.");
+    return { script, usage };
   }
 
   // Cek kredensial & akses model lewat Models API (tidak memakan token). Hasil disimpan 60 detik.
@@ -383,12 +427,20 @@ Ketentuan:
         requireFields(body, ["brandId", "slots", "angles"]);
         if (!Array.isArray(body.slots) || body.slots.length < 1 || body.slots.length > 20)
           throw new HttpError(400, "Jumlah konten harus 1-20.");
+        if (!Array.isArray(body.angles) || !body.angles.length || !body.angles.every((a) => typeof a?.id === "string" && a.id))
+          throw new HttpError(400, "Daftar angle tidak valid.");
+        if (!body.slots.every((s) => Number.isInteger(s?.slot) && Array.isArray(s.angles) && s.angles.length))
+          throw new HttpError(400, "Data slot tidak valid.");
         const brand = await getBrand(body.brandId);
         return { status: 200, json: await generateIdeas({ ...body, brand }) };
       }
       if (method === "POST" && pathname === "/api/script") {
         const body = await readBody();
         requireFields(body, ["brandId", "idea", "format", "expressionTags"]);
+        const n = body.format?.slides;
+        if (!Number.isInteger(n) || n < 1 || n > 10) throw new HttpError(400, "Jumlah slide harus 1-10.");
+        if (!Array.isArray(body.expressionTags) || !body.expressionTags.length || !body.expressionTags.every((t) => typeof t === "string"))
+          throw new HttpError(400, "Daftar ekspresi tidak valid.");
         const brand = await getBrand(body.brandId);
         return { status: 200, json: await generateScript({ ...body, brand }) };
       }

@@ -1,10 +1,19 @@
 # SNS-Content-Creation
 Tools Konten Agency: dari brief ke desain siap posting
 
-Status: **prototipe dengan AI** — ide & script ditulis Claude, desain dari template. Berjalan lokal saja, belum ada yang di-deploy.
+Status: **prototipe dengan AI** — ide & script ditulis AI (Claude, atau Workers AI gratis), desain dari template.
+Versi online: https://sns-content-creation.vercel.app (AI dikunci kata sandi tim).
 
-## Menjalankan
-Butuh Node.js 20+.
+## Mengubah tampilan atau brand
+Semua isi aplikasi ada di repo ini. Alurnya:
+1. Ubah file (atau minta Claude Code mengubahnya), lalu push ke branch kerja → Vercel membuat **link preview**.
+2. Cek di link preview.
+3. Gabungkan ke `main` → https://sns-content-creation.vercel.app ikut berubah dalam ±1 menit.
+
+Data brand ada di `knowledge/brands/*.json` (satu file per brand), aturan menulis di `knowledge/*.md`, tampilan & template desain di `public/index.html`.
+
+## Menjalankan lokal
+Butuh Node.js 22+.
 
 ```bash
 npm install
@@ -42,20 +51,26 @@ Environment Variables di Vercel (Project → Settings → Environment Variables)
 - `CLOUDFLARE_ACCOUNT_ID` dan `CLOUDFLARE_API_TOKEN`: untuk Workers AI gratis di akun Cloudflare. Token dibuat di Cloudflare → My Profile → API Tokens → template "Workers AI".
 - `ANTHROPIC_API_KEY` (opsional): kalau diisi, Claude yang dipakai.
 
-Project Vercel tersambung ke repo GitHub, jadi setiap push ke `main` otomatis ter-deploy.
+Project Vercel tersambung ke repo GitHub: push ke `main` = production, push ke branch lain = link preview.
 
 ## Cara kerjanya
 1. **Brief**: tim menjawab 3 pertanyaan (brand, pilar + catatan, jumlah per format).
 2. **Ide** (1 panggilan AI): Claude membuat judul + angle + ringkasan untuk semua slot sekaligus, supaya topiknya bervariasi.
 3. **Script** (1 panggilan AI per konten, 3 berjalan bersamaan): hook, teks per slide, ekspresi talent, caption & hashtag. Format JSON dikunci dengan structured outputs.
 4. **Desain**: teks dimasukkan ke template HTML; pose talent dipilih dari ekspresi yang diminta AI.
-5. **Review**: ganti pose, acak layout, tulis ulang (AI), unduh PNG, salin caption.
+5. **Pengaman di kode** (`polishScript` di `src/core.js`): angka di slide stat harus ada di knowledge brand (kalau tidak, slide diubah jadi poin biasa), sumber hanya yang tertulis di knowledge, highlight harus potongan persis dari headline, hashtag wajib brand selalu ikut.
+6. **Review**: edit teks langsung (preview ikut berubah), ganti pose, acak layout, tulis ulang (AI), unduh PNG, salin caption (satu atau semua sekaligus).
+
+Hasil racikan terakhir disimpan di browser, jadi kalau halaman tertutup atau dimuat ulang bisa dibuka lagi lewat tombol **Buka hasil terakhir**.
 
 | File | Isi |
 |------|-----|
-| `src/core.js` | Logika inti: prompt, panggilan ke Claude (`claude-opus-5-5`), validasi brand |
+| `src/core.js` | Logika inti: prompt, panggilan ke Claude (`claude-opus-5-5`) atau Workers AI, validasi brand, pengaman hasil AI |
+| `src/gate.js` | Kunci kata sandi untuk `/api/*` (dipakai Vercel & Cloudflare) |
 | `server.js` | Server lokal (127.0.0.1) |
+| `api/index.js`, `vercel.json` | Versi Vercel |
 | `worker.js`, `wrangler.toml` | Versi Cloudflare Worker |
+| `test/` | Tes otomatis (`npm test`), tanpa memanggil AI sungguhan |
 | `knowledge/brands/*.json` | **Data klien**, satu file per brand. Cara mengisi: [`knowledge/brands/README.md`](knowledge/brands/README.md) |
 | `knowledge/*.md` | Aturan copywriting & katalog angle yang dibaca AI tiap permintaan |
 | `public/index.html` | UI wizard, template desain slide (tema klasik & nocturne), library pose (`POSES`), galeri contoh desain, salinan data contoh untuk mode offline |

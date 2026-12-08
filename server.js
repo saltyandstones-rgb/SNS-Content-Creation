@@ -36,7 +36,12 @@ const app = createApp({
 const PUBLIC = path.join(here, "public");
 const TYPES = { ".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".md": "text/plain; charset=utf-8" };
 async function staticFile(pathname) {
-  const rel = decodeURIComponent(pathname === "/" ? "/index.html" : pathname);
+  let rel;
+  try {
+    rel = decodeURIComponent(pathname === "/" ? "/index.html" : pathname);
+  } catch {
+    return null; // URL dengan % yang tidak valid
+  }
   const full = path.normalize(path.join(PUBLIC, rel));
   if (!full.startsWith(PUBLIC + path.sep)) return null;
   const type = TYPES[path.extname(full).toLowerCase()];

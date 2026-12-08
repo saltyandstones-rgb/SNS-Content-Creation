@@ -53,6 +53,8 @@ export async function handleApiRequest(request, { appPassword, aiConfigured, get
     return isHealth ? json(200, { ai: false, reason }) : json(503, { error: reason });
   }
   if (!(await passwordOk(request, appPassword))) {
+    // Jeda kecil memperlambat tebak-tebakan kata sandi.
+    if (request.headers.get("x-app-password")) await new Promise((r) => setTimeout(r, 600));
     return isHealth
       ? json(200, { ai: false, locked: true, reason: "Masukkan kata sandi aplikasi untuk memakai AI." })
       : json(401, { error: "Kata sandi aplikasi salah atau belum dimasukkan." });

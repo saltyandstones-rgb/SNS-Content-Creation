@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>SNS Content Studio — Prototipe</title>
+<title>SNS Content Studio</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff5a36'/%3E%3Cpath d='M9 21l5-10 4 7 2-3 3 6z' fill='%23fff'/%3E%3C/svg%3E" />
 <!--
-  PROTOTIPE.
-  - Dibuka lewat `npm start` (http://localhost:3000): ide & script ditulis Claude lewat server.js.
+  SNS Content Studio (prototipe).
+  - Online (Vercel / Cloudflare) atau `npm start`: ide & script ditulis AI lewat /api (lihat src/core.js).
   - Dibuka langsung sebagai file: memakai generator template di file ini (lihat BRANDS & ANGLES).
-  - Talent memakai avatar placeholder (SVG). Ganti dengan foto asli di assets/talents/ (lihat docs/03).
+  - Talent memakai avatar placeholder (SVG). Ganti dengan foto asli (lihat docs/03).
   - Angka/statistik di data contoh BUKAN data asli: ganti dengan data bersumber.
+  - Hasil racikan terakhir disimpan di browser (localStorage), jadi tidak hilang saat halaman dimuat ulang.
 -->
 <style>
   :root{
@@ -102,7 +105,14 @@
   ol.script span{color:var(--muted);font-size:12.5px}
   ol.script em{display:block;color:#8a8794;font-size:11.5px;font-style:normal;margin-top:3px}
   .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:40;animation:pop .2s}
-  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:10px;flex-wrap:wrap}
+  .topbar .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .ed{display:block;width:100%;min-height:0;margin:4px 0;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px;resize:vertical;background:#fff}
+  .ed:focus,.ed-cap:focus{outline:2px solid var(--acc-soft);border-color:var(--acc)}
+  .ed-l{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:6px}
+  .ed-cap{width:100%;min-height:140px;border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;font-size:13px;resize:vertical;margin-top:4px}
+  .btn.on{background:var(--acc-soft);color:#a3341b}
+  @media (max-width:560px){ .modal{padding:16px} .modal h3{font-size:18px;padding-right:36px} }
 </style>
 <!-- CSS desain slide. Disimpan terpisah supaya bisa ikut disematkan saat ekspor PNG. -->
 <style id="slide-css">
@@ -130,7 +140,7 @@
 .sl .talent{position:absolute;right:-30px;bottom:0;width:640px;z-index:1}
 .sl.tall .talent{width:800px}
 .sl .talent svg{display:block;width:100%;height:auto}
-.sl.cover-talent .body{padding-right:330px;justify-content:flex-start;padding-top:60px}
+.sl.cover-talent .body{padding-right:380px;justify-content:flex-start;padding-top:60px}
 .sl.cover-talent h1{font-size:88px}
 .sl.cover-split .half{background:var(--dark);color:#fff;margin:-84px -84px 0;padding:84px 84px 70px;border-radius:0 0 60px 60px}
 .sl.tall.cover-split .half{margin-top:-160px;padding-top:160px}
@@ -148,7 +158,7 @@
 .sl ul{list-style:none;padding:0;margin:44px 0 0}
 .sl li{display:flex;gap:26px;align-items:flex-start;font-size:40px;line-height:1.3;font-weight:600;margin:0 0 30px}
 .sl li i{flex:none;width:52px;height:52px;border-radius:14px;background:var(--acc);color:#fff;font-style:normal;font-size:30px;display:flex;align-items:center;justify-content:center;margin-top:-2px}
-.sl .cta-pill{align-self:flex-start;margin-top:50px;background:var(--acc);color:#fff;font-size:36px;font-weight:750;padding:24px 40px;border-radius:999px}
+.sl .cta-pill{align-self:flex-start;margin-top:50px;background:var(--acc);color:#fff;font-size:32px;line-height:1.25;font-weight:750;padding:22px 38px;border-radius:44px}
 .sl.dark .cta-pill{background:#fff;color:var(--dark)}
 .sl.cta .talent{width:520px}
 .sl.cta .body{padding-right:300px}
@@ -189,7 +199,7 @@
 .nx .glow{position:absolute;border-radius:50%;pointer-events:none}
 /* checklist */
 .nx.n-check .bgl{left:-200px;right:-200px;top:700px;height:900px;background:radial-gradient(ellipse 50% 45% at 60% 55%,rgba(118,52,230,.55),rgba(80,30,170,.25) 45%,transparent 72%)}
-.nx.n-check .h{left:88px;top:196px}
+.nx.n-check .h{left:88px;right:88px;top:196px}
 .nx .rows{left:88px;right:89px;top:331px;border-bottom:1px solid rgba(255,255,255,.075)}
 .nx .nrow{height:111px;border-top:1px solid rgba(255,255,255,.075);display:flex;align-items:center;gap:29px}
 .nx .cb{flex:none;width:32px;height:32px;border:1.5px solid rgba(190,165,245,.55);border-radius:8px}
@@ -275,6 +285,11 @@
 .nx.n-point .no{left:88px;top:300px;color:var(--v2);font-size:18px}
 .nx.n-point .h{left:88px;top:350px;width:900px;font-size:84px;line-height:84px}
 .nx.n-point .bd{left:88px;width:860px;margin:0;font:500 38px/1.3 NF;color:#ddd1f3}
+.nx .pt{left:88px;right:88px;height:220px;border-radius:30px;border:1.5px solid rgba(255,255,255,.1);background:linear-gradient(100deg,rgba(255,255,255,.07),rgba(255,255,255,.015));display:flex;align-items:center;gap:40px;padding:0 50px;overflow:hidden}
+.nx .pt .ic{flex:none;width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#9a6bff,#5b26c9);box-shadow:0 0 50px rgba(140,80,255,.55);color:#fff}
+.nx .pt .ic svg{width:52px;height:52px}
+.nx .pt .lab{color:#cdbaf7;font-size:17px;display:block;margin-bottom:16px}
+.nx .pt b{font:600 40px/1.15 NF;color:#fff;display:block}
 /* motion */
 .nx.motion .a1,.nx.motion .a2,.nx.motion .a3{animation:slUp 3.6s ease infinite both}
 .nx.motion .a2{animation-delay:.25s}.nx.motion .a3{animation-delay:.5s}
@@ -290,6 +305,7 @@
     <p class="sub">Jawab tiga pertanyaan. Sisanya diracik dari knowledge brand-mu.</p>
     <button class="btn" onclick="go(1)">Mulai →</button>
     <button class="btn ghost" onclick="showDemo()">Lihat contoh desain</button>
+    <button class="btn ghost hidden" id="lastBtn" onclick="showLast()"></button>
     <div class="foot-note" id="refNote"></div>
     <div class="ai-pill" id="aiPill"><i></i>Memeriksa koneksi AI…</div>
     <form id="pwForm" class="hidden" onsubmit="unlock(event)" style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
@@ -342,7 +358,7 @@
     </div>
     <div class="topbar hidden" id="doneBar">
       <div><div class="kicker">Selesai</div><h2 style="margin:4px 0 0;letter-spacing:-.02em" id="doneTitle"></h2></div>
-      <button class="btn sm" onclick="resetAll()">Racik lagi</button>
+      <div class="acts"><button class="btn soft" id="copyAllBtn" onclick="copyAllCaptions()">Salin semua caption</button><button class="btn sm" onclick="resetAll()">Racik lagi</button></div>
     </div>
     <div class="grid" id="grid"></div>
   </section>
@@ -891,7 +907,7 @@ function nocturneHTML(item, idx, still, brand, fmt){
       const calc = !!s.stat;
       const keys = ['7','8','9','÷','4','5','6','×','1','2','3','−','0',',','=','+'];
       inner = `${nxWordmark(brand)}<div class="glow cv-g"></div>
-        ${calc?`<div class="abs cv-d"></div><div class="abs cv-o"></div>`:''}
+        <div class="abs cv-d" ${calc?'':'style="top:720px;height:640px"'}></div><div class="abs cv-o" ${calc?'':'style="top:760px;height:560px"'}></div>
         <div class="abs h a1 ${calc?'':'solo'}" style="font-size:${nxFit(s.headline,72,62,64)}px">${nxText(s.headline, s.hl, s.strong)}</div>
         ${calc?`<div class="abs scene a2"><div class="plane">
           <div class="calc"><div class="ctop"><span class="lab">${esc(s.statLabel||'Total')}</span><span class="lab">${esc(s.unit||'')}</span></div>
@@ -925,17 +941,24 @@ function nocturneHTML(item, idx, still, brand, fmt){
       break;
     }
     default: {
-      const lines = Math.ceil(String(s.headline).length/19);
+      const lines = Math.ceil(String(s.headline).length/19) + (String(s.headline).match(/\n/g)||[]).length;
+      const bodyTop = 350+lines*84+50, bodyEnd = bodyTop + (s.body ? Math.ceil(s.body.length/42)*50 : 0);
+      const cardTop = Math.max(bodyEnd+70, 900);
+      // Kartu penegas di bawah: ikon + kata kunci, supaya slide tidak kosong.
+      const key = s.hl || s.strong || '';
+      const card = cardTop+220 <= 1200 && key ? `<div class="abs pt a3" style="top:${cardTop}px"><span class="ic">${nxIcon(nxPick(s.headline+' '+s.body, idx))}</span><div><span class="lab">Intinya</span><b>${esc(cap(key.replace(/[.:,]$/,'').replace(/\n/g,' ')))}</b></div></div>` : '';
       inner = `<div class="glow bgl"></div>
         <div class="abs lab no a1">${String(s.n||idx).padStart(2,'0')}</div>
         <div class="abs h a2">${nxText(s.headline, s.hl, s.strong)}</div>
-        ${s.body?`<div class="abs bd a3" style="top:${350+lines*84+50}px">${esc(s.body)}</div>`:''}
-        ${foot}`;
+        ${s.body?`<div class="abs bd a3" style="top:${bodyTop}px">${esc(s.body)}</div>`:''}
+        ${card}${foot}`;
     }
   }
   return `<div class="${cls}"><div class="stage">${inner}</div></div>`;
 }
 
+// Judul panjang dikecilkan supaya tidak menabrak talent / keluar slide.
+const fitH = (txt, base) => { const n = String(txt||'').length; return n>95 ? Math.round(base*.66) : n>75 ? Math.round(base*.74) : n>55 ? Math.round(base*.84) : base; };
 function slideHTML(item, idx, still){
   const brand = BRANDS.find(b=>b.id===item.brand), fmt = FORMATS.find(f=>f.id===item.fmt);
   if(brand.design?.theme==='nocturne') return nocturneHTML(item, idx, still, brand, fmt);
@@ -947,15 +970,15 @@ function slideHTML(item, idx, still){
   const talent = `<div class="talent">${avatarSVG(item.talent, item.pose, brand.color)}</div>`;
   let inner='';
   switch(base){
-    case 'cover-talent': inner = `${top}<div class="body"><span class="chip a1">${esc(s.chip||'')}</span><h1 class="a2">${hlText(s.headline,s.hl)}</h1>${s.body?`<p class="a3">${esc(s.body)}</p>`:''}</div>${talent}${foot}`; break;
-    case 'cover-type': inner = `${top}<div class="body"><span class="chip a1">${esc(s.chip||'')}</span><h1 class="a2">${hlText(s.headline,s.hl)}</h1>${s.body?`<p class="a3">${esc(s.body)}</p>`:''}</div>${foot}`; break;
-    case 'cover-split': inner = `<div class="half">${top}<h2 class="a2">${hlText(s.headline,s.hl)}</h2>${s.body?`<p class="a3">${esc(s.body)}</p>`:''}</div><div class="circle"></div>${talent}${foot}`; break;
+    case 'cover-talent': inner = `${top}<div class="body"><span class="chip a1">${esc(s.chip||'')}</span><h1 class="a2" style="font-size:${fitH(s.headline,88)}px">${hlText(s.headline,s.hl)}</h1>${s.body?`<p class="a3">${esc(s.body)}</p>`:''}</div>${talent}${foot}`; break;
+    case 'cover-type': inner = `${top}<div class="body"><span class="chip a1">${esc(s.chip||'')}</span><h1 class="a2" style="font-size:${fitH(s.headline,118)}px">${hlText(s.headline,s.hl)}</h1>${s.body?`<p class="a3">${esc(s.body)}</p>`:''}</div>${foot}`; break;
+    case 'cover-split': inner = `<div class="half">${top}<h2 class="a2" style="font-size:${fitH(s.headline,76)}px">${hlText(s.headline,s.hl)}</h2>${s.body?`<p class="a3">${esc(s.body)}</p>`:''}</div><div class="circle"></div>${talent}${foot}`; break;
     case 'big-stat': inner = `${top}<div class="body"><div class="stat">${esc(s.stat)}</div><div class="stat-label a2">${esc(s.headline)}</div><div class="src a3">${esc(s.src||'')}</div></div>${foot}`; break;
-    case 'quote': inner = `${top}<div class="body"><div class="qm a1">“</div><h2 class="a2">${hlText(s.headline,s.hl)}</h2><p class="a3">${esc(s.body)}</p></div>${foot}`; break;
-    case 'plain': inner = `${top}<div class="body"><div class="badge-n a1">${s.n||idx}</div><h2 class="a2">${hlText(s.headline,s.hl)}</h2><p class="a3">${esc(s.body)}</p></div>${foot}`; break;
-    case 'numbered': inner = `${top}<div class="body"><div class="num a1">0${s.n||idx}</div><h2 class="a2">${hlText(s.headline,s.hl)}</h2><p class="a3">${esc(s.body)}</p></div>${foot}`; break;
-    case 'list': inner = `${top}<div class="body"><h2 class="a1">${hlText(s.headline,s.hl)}</h2><ul class="a2">${(s.items||[]).map(x=>`<li><i>✓</i><span>${esc(x)}</span></li>`).join('')}</ul></div>${foot}`; break;
-    case 'cta': inner = `${top}<div class="body"><h2 class="a1">${hlText(s.headline,s.hl)}</h2><p class="a2">${esc(s.body)}</p><span class="cta-pill a3">${esc(brand.cta)} →</span></div>${talent}${foot}`; break;
+    case 'quote': inner = `${top}<div class="body"><div class="qm a1">“</div><h2 class="a2" style="font-size:${fitH(s.headline,76)}px">${hlText(s.headline,s.hl)}</h2>${s.body?`<p class="a3">${esc(s.body)}</p>`:''}</div>${foot}`; break;
+    case 'plain': inner = `${top}<div class="body"><div class="badge-n a1">${s.n||idx}</div><h2 class="a2" style="font-size:${fitH(s.headline,76)}px">${hlText(s.headline,s.hl)}</h2>${s.body?`<p class="a3">${esc(s.body)}</p>`:''}</div>${foot}`; break;
+    case 'numbered': inner = `${top}<div class="body"><div class="num a1">0${s.n||idx}</div><h2 class="a2" style="font-size:${fitH(s.headline,76)}px">${hlText(s.headline,s.hl)}</h2>${s.body?`<p class="a3">${esc(s.body)}</p>`:''}</div>${foot}`; break;
+    case 'list': inner = `${top}<div class="body"><h2 class="a1" style="font-size:${fitH(s.headline,76)}px">${hlText(s.headline,s.hl)}</h2><ul class="a2">${(s.items||[]).map(x=>`<li><i>✓</i><span>${esc(x)}</span></li>`).join('')}</ul></div>${foot}`; break;
+    case 'cta': inner = `${top}<div class="body"><h2 class="a1" style="font-size:${fitH(s.headline,76)}px">${hlText(s.headline,s.hl)}</h2>${s.body?`<p class="a2">${esc(s.body)}</p>`:''}<span class="cta-pill a3">${esc(brand.cta)}\u00a0→</span></div>${talent}${foot}`; break;
   }
   return `<div class="${cls}" style="--acc:${brand.color}">${inner}</div>`;
 }
@@ -977,6 +1000,7 @@ const MAX = 20;
 function go(n){
   state.step = n;
   ['landing','step1','step2','step3','run'].forEach((id,i)=>$(id).classList.toggle('hidden', i!==n));
+  if(n===0) renderLastBtn();
   if(n===1) renderBrands();
   if(n===2) renderPillars();
   if(n===3) renderFormats();
@@ -990,14 +1014,14 @@ function renderBrands(){
   $('brandList').innerHTML = probs + empty + BRANDS.map(b=>`<div class="choice ${state.brand===b.id?'sel':''}" onclick="pickBrand('${b.id}')"><span class="dot"></span><div><b style="font-size:15px">${esc(b.name)}</b><small style="color:var(--muted);display:block">${esc(b.desc)} · ${b.topics.length} topik di knowledge base</small></div></div>`).join('');
   $('n1').disabled = !state.brand;
 }
-function pickBrand(id){ if(state.brand!==id) state.pillars=[]; state.brand=id; document.documentElement.style.setProperty('--acc', BRANDS.find(b=>b.id===id).color); renderBrands(); }
+function pickBrand(id){ if(state.brand!==id) state.pillars=[]; state.brand=id; document.documentElement.style.setProperty('--acc', BRANDS.find(b=>b.id===id).color); store('lastBrand', id); renderBrands(); }
 
 function renderPillars(){
   const b = BRANDS.find(x=>x.id===state.brand);
   const ps = [...new Set(b.topics.map(t=>t.pillar))];
-  $('pillarChips').innerHTML = ps.map(p=>`<button class="chip ${state.pillars.includes(p)?'sel':''}" onclick="togglePillar('${esc(p)}')">${esc(p)}</button>`).join('');
+  $('pillarChips').innerHTML = ps.map((p,i)=>`<button class="chip ${state.pillars.includes(p)?'sel':''}" onclick="togglePillar(${i})">${esc(p)}</button>`).join('');
 }
-function togglePillar(p){ const i=state.pillars.indexOf(p); i<0?state.pillars.push(p):state.pillars.splice(i,1); renderPillars(); }
+function togglePillar(n){ const b=BRANDS.find(x=>x.id===state.brand), p=[...new Set(b.topics.map(t=>t.pillar))][n]; const i=state.pillars.indexOf(p); i<0?state.pillars.push(p):state.pillars.splice(i,1); renderPillars(); }
 
 function renderFormats(){
   const total = Object.values(state.counts).reduce((a,b)=>a+b,0);
@@ -1015,7 +1039,7 @@ async function startRun(){
   go(4);
   const brand = BRANDS.find(b=>b.id===state.brand);
   const queue = []; FORMATS.forEach(f=>{ for(let i=0;i<state.counts[f.id];i++) queue.push(f); });
-  state.items=[]; state.stop=false; state.running=true;
+  state.items=[]; state.demo=false; $('copyAllBtn').classList.remove('hidden'); state.stop=false; state.running=true; state.ctrl = new AbortController();
   $('grid').innerHTML=''; $('progBlock').classList.remove('hidden'); $('doneBar').classList.add('hidden');
   const used = new Set(), total = queue.length;
   const upd = d => { $('progNum').innerHTML = `${d}<span>/${total}</span>`; $('progBar').style.width = (d/total*100)+'%'; };
@@ -1023,13 +1047,17 @@ async function startRun(){
   let done = 0;
   if(state.ai){
     try { done = await runAI(brand, queue, upd); }
-    catch(e){ toast('AI gagal: '+e.message+' Memakai template.', 6000); console.error(e); $('grid').innerHTML=''; state.items=[]; upd(0); done = await runTemplate(brand, queue, used, upd); }
+    catch(e){
+      if(state.stop){ done = state.items.length; }
+      else { toast('AI gagal: '+e.message+' Memakai template.', 6000); console.error(e); $('grid').innerHTML=''; state.items=[]; upd(0); done = await runTemplate(brand, queue, used, upd); }
+    }
   } else {
     done = await runTemplate(brand, queue, used, upd);
   }
   state.running=false;
   $('progBlock').classList.add('hidden'); $('doneBar').classList.remove('hidden');
   $('doneTitle').textContent = `${done} konten untuk ${brand.name}`;
+  saveResults();
 }
 
 /* Mode template (tanpa AI) */
@@ -1060,7 +1088,7 @@ const EXPR_TAGS = [...new Set(POSES.flatMap(p=>p.tags))];
 // Kata sandi aplikasi (hanya dipakai versi online di Cloudflare). Disimpan di browser ini saja.
 const authHeaders = () => { const p = localStorage.getItem('appPassword'); return p ? {'x-app-password':p} : {}; };
 async function api(url, body){
-  const r = await fetch(url, {method:'POST', headers:{'content-type':'application/json', ...authHeaders()}, body:JSON.stringify(body)});
+  const r = await fetch(url, {method:'POST', headers:{'content-type':'application/json', ...authHeaders()}, body:JSON.stringify(body), signal:state.ctrl?.signal});
   const j = await r.json().catch(()=>({error:`HTTP ${r.status}`}));
   if(!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
   return j;
@@ -1086,6 +1114,7 @@ async function runAI(brand, queue, upd){
           idea:{angle:item.angle, pillar:item.pillar, title:item.title, summary:item.summary}});
         applyAIScript(item, fmt, script);
       } catch(e){
+        if(state.stop) continue;
         failed++; console.error(e);
         // cadangan: isi dari template supaya kartu tetap jadi
         const t = brand.topics.find(x=>x.pillar===item.pillar) || brand.topics[0];
@@ -1132,8 +1161,8 @@ function applyAIScript(item, fmt, sc){
   const m = matchPose(item.expr); item.pose = m.pose; item.exact = m.exact;
   item.source = 'ai'; delete item.error;
 }
-function stopRun(){ state.stop=true; toast('Dihentikan, konten yang sudah jadi tetap tersimpan.'); }
-function resetAll(){ FORMATS.forEach(f=>state.counts[f.id]=0); state.items=[]; go(3); }
+function stopRun(){ state.stop=true; state.ctrl?.abort(); toast('Dihentikan, konten yang sudah jadi tetap tersimpan.'); }
+function resetAll(){ FORMATS.forEach(f=>state.counts[f.id]=0); state.items=[]; go(state.brand && BRANDS.some(b=>b.id===state.brand) ? 3 : 1); }
 
 function renderCard(item, pending){
   const fmt = FORMATS.find(f=>f.id===item.fmt);
@@ -1147,17 +1176,18 @@ function renderCard(item, pending){
 /* =========================================================
    6. DETAIL & KONTROL (ganti pose, acak layout, desain ulang, unduh)
    ========================================================= */
-function openModal(id){ state.open = id; renderModal(); $('overlay').classList.remove('hidden'); document.body.style.overflow='hidden'; }
-function closeModal(){ $('overlay').classList.add('hidden'); document.body.style.overflow=''; state.open=null; }
+function openModal(id){ state.open = id; state.editing = false; renderModal(); $('overlay').classList.remove('hidden'); document.body.style.overflow='hidden'; }
+function closeModal(){ const it=cur(); if(it && state.editing){ renderCard(it,false); saveResults(); } state.editing=false; $('overlay').classList.add('hidden'); document.body.style.overflow=''; state.open=null; }
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && state.open) closeModal(); });
 const cur = () => state.items.find(i=>i.id===state.open);
 
 function renderModal(){
   const it = cur(), fmt = FORMATS.find(f=>f.id===it.fmt);
-  const usesTalent = it.slides.some(s=>/cover-talent|cover-split|^cta(?!-dark)|cta-dark/.test(s.layout) && !/cover-type/.test(s.layout));
+  const usesTalent = it.slides.some(s=>/^(cover-talent|cover-split|cta)(-dark)?$/.test(s.layout));
   const opts = TALENTS.flatMap(t=>POSES.map(p=>`<option value="${t.id}|${p.n}" ${t.id===it.talent&&p.n===it.pose?'selected':''}>${esc(t.name)} · pose ${p.n} (${p.tags.join(', ')})</option>`)).join('');
   const pose = POSES.find(p=>p.n===it.pose), tal = TALENTS.find(t=>t.id===it.talent);
-  const unit = fmt.motion ? 'video' : 'slide';
+  const nocturne = isNocturne(it);
+  const ed = state.editing;
   $('modal').innerHTML = `
     <button class="x" onclick="closeModal()">✕</button>
     <span class="badge">${fmt.name} · ${fmt.plat} · ${ANGLE_NAMES[it.angle]}</span><span class="src-tag">${it.source==='ai'?'✦ Ditulis AI':'Template'}</span>
@@ -1165,9 +1195,10 @@ function renderModal(){
     <h3>${esc(it.title)}</h3>
     <div class="strip">${it.slides.map((_,i)=>frame(it,i,fmt.tall?190:240)).join('')}</div>
     <div class="controls">
-      <select onchange="setPose(this.value)">${opts}</select>
-      <button class="btn soft" onclick="shuffleLayout()">Acak layout</button>
+      ${nocturne?'':`<select onchange="setPose(this.value)" aria-label="Talent & pose">${opts}</select>
+      <button class="btn soft" onclick="shuffleLayout()">Acak layout</button>`}
       <button class="btn soft" id="redesignBtn" onclick="redesign()">${state.ai?'Tulis ulang (AI)':'Desain ulang'}</button>
+      <button class="btn soft ${ed?'on':''}" onclick="toggleEdit()">${ed?'✓ Selesai edit':'✎ Edit teks'}</button>
     </div>
     <div class="controls">
       <button class="btn green" onclick="downloadAll()">⤓ Unduh ${it.slides.length} ${fmt.motion?'poster':'slide'} (PNG)</button>
@@ -1175,17 +1206,56 @@ function renderModal(){
       <button class="btn soft" onclick="downloadJSON()">Unduh script (.json)</button>
     </div>
     ${fmt.motion?'<div class="note">Video MP4 belum dirender di prototipe ini: preview di atas adalah animasi CSS. Di sistem asli dirender dengan template Remotion.</div>':''}
-    <div class="note ${it.exact?'':'warn'}">Ekspresi ideal: ${it.expr.join(', ')}. ${it.exact?`${esc(tal.name)} pose ${pose.n} cocok.`:`Belum ada pose yang pas di library, dipakai yang terdekat (${esc(tal.name)} pose ${pose.n}: ${pose.tags.join(', ')}).`}${usesTalent?'':' (Layout saat ini tidak memakai foto talent.)'}</div>
+    ${nocturne?'':`<div class="note ${it.exact?'':'warn'}">Ekspresi ideal: ${esc(it.expr.join(', '))}. ${it.exact?`${esc(tal.name)} pose ${pose.n} cocok.`:`Belum ada pose yang pas di library, dipakai yang terdekat (${esc(tal.name)} pose ${pose.n}: ${pose.tags.join(', ')}).`}${usesTalent?'':' (Layout saat ini tidak memakai foto talent.)'}</div>`}
+    ${ed?'<div class="note">Ubah teks di bawah; preview ikut berubah. Highlight = potongan persis dari teks utama yang diberi warna.</div>':''}
     <div class="box"><small>Hook</small><div>${esc(it.hook)}</div></div>
-    <ol class="script">${it.slides.map(s=>`<li><div><b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}<em>Layout: ${layoutName(it,s)}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
-    <div class="box"><small>Caption</small><div style="font-weight:400;white-space:pre-wrap;font-size:13px">${esc(it.caption)}</div></div>`;
+    <ol class="script">${it.slides.map((s,i)=>`<li><div>${ed?editFields(s,i):`<b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}`}<em>Layout: ${layoutName(it,s)}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
+    <div class="box"><small>Caption</small>${ed?`<textarea class="ed-cap" oninput="editCaption(this.value)">${esc(it.caption)}</textarea>`:`<div style="font-weight:400;white-space:pre-wrap;font-size:13px">${esc(it.caption)}</div>`}</div>`;
 }
 
-function refresh(){ const it=cur(); renderModal(); renderCard(it,false); }
+/* Edit teks manual sebelum unduh */
+const isNocturne = it => BRANDS.find(b=>b.id===it.brand)?.design?.theme==='nocturne';
+function editFields(s, i){
+  const f = (k, label, v, rows=1) => `<label class="ed-l">${label}</label><textarea class="ed" rows="${rows}" oninput="editSlide(${i},'${k}',this.value)">${esc(v||'')}</textarea>`;
+  return (s.role==='stat'?f('stat','Angka',s.stat):'') + f('headline','Teks utama',s.headline,2)
+    + (s.role!=='stat'?f('hl','Highlight',s.hl):'')
+    + (s.items?f('items','Poin (satu per baris)',s.items.join('\n'),Math.max(2,s.items.length)):'')
+    + (s.role!=='list'||s.body?f('body','Teks pendukung',s.body,2):'')
+    + (s.role==='stat'?f('src','Sumber',s.src):'');
+}
+function toggleEdit(){ state.editing=!state.editing; renderModal(); if(!state.editing){ renderCard(cur(),false); saveResults(); } }
+let edT;
+function redrawStrip(){
+  clearTimeout(edT);
+  edT = setTimeout(()=>{ const it=cur(); if(!it) return; const fmt=FORMATS.find(f=>f.id===it.fmt); document.querySelector('#modal .strip').innerHTML = it.slides.map((_,i)=>frame(it,i,fmt.tall?190:240)).join(''); saveResults(); }, 250);
+}
+function editSlide(i, k, v){ const s=cur().slides[i]; s[k] = k==='items' ? v.split('\n').map(x=>x.trim()).filter(Boolean) : v; if(i===0 && k==='headline') cur().hook = v.replace(/\n/g,' '); redrawStrip(); }
+function editCaption(v){ cur().caption = v; saveResults(); }
+
+/* Simpan hasil terakhir di browser ini */
+function store(k, v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k, typeof v==='string'?v:JSON.stringify(v)); }catch(e){} }
+function saveResults(){ if(state.demo || !state.items.length) return; store('lastRun', {at:Date.now(), items:state.items}); }
+function loadLast(){ try{ const j = JSON.parse(localStorage.getItem('lastRun')||'null'); return j && Array.isArray(j.items) && j.items.length ? j : null; }catch(e){ return null; } }
+function showLast(){
+  const last = loadLast(); if(!last) return;
+  const items = last.items.filter(it=>BRANDS.some(b=>b.id===it.brand) && FORMATS.some(f=>f.id===it.fmt));
+  if(!items.length){ toast('Brand untuk hasil terakhir sudah tidak ada.'); return; }
+  state.items = items; state.demo = false; state.brand = items[0].brand;
+  go(4);
+  $('grid').innerHTML=''; $('progBlock').classList.add('hidden'); $('doneBar').classList.remove('hidden'); $('copyAllBtn').classList.remove('hidden');
+  $('doneTitle').textContent = `${items.length} konten terakhir · ${new Date(last.at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}`;
+  items.forEach(it=>renderCard(it,false));
+}
+function copyAllCaptions(){
+  const fmtName = id => FORMATS.find(f=>f.id===id)?.name || id;
+  const txt = state.items.map((it,i)=>`#${i+1} · ${fmtName(it.fmt)} · ${it.title}\n\n${it.caption}`).join('\n\n────────\n\n');
+  navigator.clipboard?.writeText(txt).then(()=>toast(`${state.items.length} caption disalin`)).catch(()=>toast('Gagal menyalin'));
+}
+
+function refresh(){ const it=cur(); renderModal(); renderCard(it,false); saveResults(); }
 function setPose(v){ const [t,p]=v.split('|'); const it=cur(); it.talent=t; it.pose=+p; const m=POSES.find(x=>x.n===+p); it.exact = m.tags.filter(x=>it.expr.includes(x)).length>=2; refresh(); }
 function shuffleLayout(){
   const it=cur(); let changed=false;
-  if(BRANDS.find(b=>b.id===it.brand)?.design?.theme==='nocturne') return toast('Tema nocturne punya satu layout per jenis slide.');
   for(let k=0;k<10 && !changed;k++) it.slides.forEach(s=>{ const nl=rnd(LAYOUTS[s.role]); if(nl!==s.layout) changed=true; s.layout=nl; });
   refresh(); toast('Layout diacak');
 }
@@ -1250,7 +1320,7 @@ async function downloadAll(){
    7. CONTOH DESAIN (galeri tema nocturne, brand demo "Contoh Go")
    ========================================================= */
 const NX_KIND = {cover:'n-cover', single:'n-cover', stat:'n-orbit', list:'n-check', cta:'n-cta', quote:'n-testi', point:'n-point'};
-function layoutName(it, s){ return BRANDS.find(b=>b.id===it.brand)?.design?.theme==='nocturne' ? 'nocturne/'+NX_KIND[s.role] : s.layout; }
+function layoutName(it, s){ return isNocturne(it) ? 'nocturne/'+NX_KIND[s.role] : s.layout; }
 const DEMO_ITEMS = () => [
   {fmt:'carousel', angle:'tips', pillar:'Biaya tersembunyi', title:'Biaya advertiser in-house ngga cuma gaji', summary:'Carousel 4 slide: kalkulator biaya, gaji rata-rata, checklist biaya tersembunyi, lalu CTA.',
    hook:'Biaya advertiser in-house itu ngga berhenti cuma di gaji.', slides:[
@@ -1270,8 +1340,9 @@ function showDemo(){
   if(!BRANDS.some(b=>b.id==='contohgo')) BRANDS.push(OFFLINE_DEMO_BRAND);
   state.items = DEMO_ITEMS().map(d=>({...d, id:Math.random().toString(36).slice(2,8), brand:'contohgo', expr:POSES[0].tags, talent:TALENTS[0].id, pose:POSES[0].n, exact:true, source:'template',
     slides:d.slides.map(s=>({...s, layout:NX_KIND[s.role]}))}));
+  state.demo = true;
   go(4);
-  $('grid').innerHTML=''; $('progBlock').classList.add('hidden'); $('doneBar').classList.remove('hidden');
+  $('grid').innerHTML=''; $('progBlock').classList.add('hidden'); $('doneBar').classList.remove('hidden'); $('copyAllBtn').classList.add('hidden');
   $('doneTitle').textContent = 'Contoh desain · tema nocturne';
   state.items.forEach(it=>renderCard(it,false));
 }
@@ -1305,8 +1376,16 @@ async function unlock(e){
   localStorage.setItem('appPassword', v); $('pwInput').value=''; $('pwMsg').textContent='';
   await init();
 }
+function renderLastBtn(){
+  const last = loadLast(), b = $('lastBtn');
+  b.classList.toggle('hidden', !last);
+  if(last) b.textContent = `Buka hasil terakhir (${last.items.length})`;
+}
 async function init(){
   await loadServerBrands();
+  const lb = localStorage.getItem('lastBrand');
+  if(!state.brand && lb && BRANDS.some(b=>b.id===lb)) pickBrand(lb);
+  renderLastBtn();
   $('refNote').textContent = `Diracik dari ${BRANDS.reduce((a,b)=>a+b.topics.length,0)} topik di ${state.brandSource==='server'?'knowledge base':'knowledge base contoh'}, ${Object.keys(ANGLE_NAMES).length} angle, dan ${POSES.length*TALENTS.length} pose talent.`;
   await checkAI();
 }

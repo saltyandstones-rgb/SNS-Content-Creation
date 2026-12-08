@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Prototipe tools konten agency: dari brief ke desain siap posting, isi ditulis oleh Claude.",
+  "description": "Tools konten agency: dari brief ke desain siap posting. Isi ditulis AI (Claude atau Workers AI gratis), desain dari template.",
   "scripts": {
     "start": "node server.js",
+    "test": "node --test",
     "dev:worker": "wrangler dev",
     "deploy": "wrangler deploy"
   },
