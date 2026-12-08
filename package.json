@@ -5,7 +5,9 @@
   "type": "module",
   "description": "Prototipe tools konten agency: dari brief ke desain siap posting, isi ditulis oleh Claude.",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev:worker": "wrangler dev",
+    "deploy": "wrangler deploy"
   },
   "engines": {
     "node": ">=20"
@@ -13,5 +15,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
     "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.1"
   }
 }

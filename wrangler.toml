@@ -1,0 +1,16 @@
+# Konfigurasi Cloudflare Worker. Deploy: npm run deploy
+name = "sns-content-studio"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Mengemas index.html + knowledge/ sebelum setiap deploy/dev.
+[build]
+command = "node scripts/build-worker-data.mjs"
+
+[vars]
+CLAUDE_MODEL = "claude-opus-5-5"
+
+# Secret (JANGAN ditulis di file ini). Atur sekali dengan:
+#   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put APP_PASSWORD

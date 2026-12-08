@@ -176,6 +176,11 @@
     <button class="btn" onclick="go(1)">Mulai →</button>
     <div class="foot-note" id="refNote"></div>
     <div class="ai-pill" id="aiPill"><i></i>Memeriksa koneksi AI…</div>
+    <form id="pwForm" class="hidden" onsubmit="unlock(event)" style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <input id="pwInput" type="password" autocomplete="current-password" placeholder="Kata sandi aplikasi" style="font:inherit;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-width:220px">
+      <button class="btn sm" type="submit">Buka AI</button>
+      <div id="pwMsg" style="width:100%;font-size:12px;color:#b3261e;text-align:center"></div>
+    </form>
   </section>
 
   <!-- STEP 1 -->
@@ -727,8 +732,10 @@ async function runTemplate(brand, queue, used, upd){
 /* Mode AI: 1 panggilan untuk semua ide, lalu script per ide (paralel, maks 3 sekaligus) */
 const ANGLE_LIST = Object.entries(ANGLE_NAMES).map(([id,name])=>({id,name}));
 const EXPR_TAGS = [...new Set(POSES.flatMap(p=>p.tags))];
+// Kata sandi aplikasi (hanya dipakai versi online di Cloudflare). Disimpan di browser ini saja.
+const authHeaders = () => { const p = localStorage.getItem('appPassword'); return p ? {'x-app-password':p} : {}; };
 async function api(url, body){
-  const r = await fetch(url, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
+  const r = await fetch(url, {method:'POST', headers:{'content-type':'application/json', ...authHeaders()}, body:JSON.stringify(body)});
   const j = await r.json().catch(()=>({error:`HTTP ${r.status}`}));
   if(!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
   return j;
@@ -906,7 +913,7 @@ let tt; function toast(m, ms=2200){ document.querySelectorAll('.toast').forEach(
 async function loadServerBrands(){
   if(!location.protocol.startsWith('http')) return;
   try {
-    const r = await fetch('/api/brands'); if(!r.ok) return;
+    const r = await fetch('/api/brands', {headers:authHeaders()}); if(!r.ok) return;
     const j = await r.json();
     BRANDS = j.brands; state.brandSource = 'server'; state.brandProblems = j.problems || [];
   } catch(e){}
@@ -915,18 +922,27 @@ async function checkAI(){
   const pill = $('aiPill');
   if(location.protocol.startsWith('http')){
     try {
-      const r = await fetch('/api/health'); const j = await r.json();
+      const r = await fetch('/api/health', {headers:authHeaders()}); const j = await r.json();
+      $('pwForm').classList.toggle('hidden', !j.locked);
+      if(j.locked && localStorage.getItem('appPassword')){ $('pwMsg').textContent = 'Kata sandi salah, coba lagi.'; localStorage.removeItem('appPassword'); }
       if(j.ai){ state.ai = true; state.model = j.model; pill.className='ai-pill on'; pill.innerHTML = `<i></i>Isi ditulis AI · ${esc(j.model)}`; return; }
       pill.className='ai-pill'; pill.innerHTML = `<i></i>AI belum tersambung: ${esc(j.reason||'')} Sementara memakai template.`; return;
     } catch(e){}
   }
   pill.className='ai-pill'; pill.innerHTML = '<i></i>Mode contoh: isi dari template. Jalankan <code>npm start</code> untuk menyambung ke AI.';
 }
-(async()=>{
+async function unlock(e){
+  e.preventDefault();
+  const v = $('pwInput').value; if(!v) return;
+  localStorage.setItem('appPassword', v); $('pwInput').value=''; $('pwMsg').textContent='';
+  await init();
+}
+async function init(){
   await loadServerBrands();
   $('refNote').textContent = `Diracik dari ${BRANDS.reduce((a,b)=>a+b.topics.length,0)} topik di ${state.brandSource==='server'?'knowledge base':'knowledge base contoh'}, ${Object.keys(ANGLE_NAMES).length} angle, dan ${POSES.length*TALENTS.length} pose talent.`;
-  checkAI();
-})();
+  await checkAI();
+}
+init();
 </script>
 </body>
 </html>

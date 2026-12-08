@@ -21,6 +21,15 @@ npm start
 Lalu buka http://localhost:3000. Label hijau "Isi ditulis AI" di halaman awal berarti AI sudah tersambung.
 Kalau `index.html` dibuka langsung sebagai file (tanpa server) atau kredensial belum ada, isi diambil dari generator template.
 
+## Versi online (Cloudflare Worker)
+`worker.js` menjalankan aplikasi yang sama di Cloudflare. Logikanya sama dengan server lokal (`src/core.js`).
+
+- `index.html` dan isi `knowledge/` dikemas saat deploy. Setelah mengedit brand atau aturan, jalankan deploy ulang supaya versi online ikut berubah.
+- Secret yang wajib diatur (di dashboard Cloudflare: Workers & Pages → sns-content-studio → Settings → Variables and Secrets):
+  - `ANTHROPIC_API_KEY`: API key Claude dari console.anthropic.com
+  - `APP_PASSWORD`: kata sandi untuk tim. Tanpa ini AI dikunci, supaya kredit Claude tidak dipakai orang lain.
+- Deploy: `npm run deploy` (butuh `CLOUDFLARE_API_TOKEN` atau `npx wrangler login`).
+
 ## Cara kerjanya
 1. **Brief**: tim menjawab 3 pertanyaan (brand, pilar + catatan, jumlah per format).
 2. **Ide** (1 panggilan AI): Claude membuat judul + angle + ringkasan untuk semua slot sekaligus, supaya topiknya bervariasi.
@@ -30,7 +39,9 @@ Kalau `index.html` dibuka langsung sebagai file (tanpa server) atau kredensial b
 
 | File | Isi |
 |------|-----|
-| `server.js` | Server lokal (127.0.0.1) + panggilan ke Claude (`claude-opus-5-5`) |
+| `src/core.js` | Logika inti: prompt, panggilan ke Claude (`claude-opus-5-5`), validasi brand |
+| `server.js` | Server lokal (127.0.0.1) |
+| `worker.js`, `wrangler.toml` | Versi Cloudflare Worker |
 | `knowledge/brands/*.json` | **Data klien**, satu file per brand. Cara mengisi: [`knowledge/brands/README.md`](knowledge/brands/README.md) |
 | `knowledge/*.md` | Aturan copywriting & katalog angle yang dibaca AI tiap permintaan |
 | `index.html` | UI wizard, template desain slide, library pose (`POSES`), salinan data contoh untuk mode offline |
