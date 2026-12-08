@@ -1,0 +1,17 @@
+{
+  "name": "sns-content-creation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prototipe tools konten agency: dari brief ke desain siap posting, isi ditulis oleh Claude.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "zod": "^4.0.0"
+  }
+}

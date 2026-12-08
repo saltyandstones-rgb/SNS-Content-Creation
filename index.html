@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>SNS Content Studio — Prototipe</title>
 <!--
-  PROTOTIPE (tanpa backend).
-  - Isi konten dibuat oleh generator template di file ini (lihat BRANDS & ANGLES).
-  - Titik sambung ke AI asli: fungsi generateIdea() & buildScript() — ganti dengan panggilan API.
+  PROTOTIPE.
+  - Dibuka lewat `npm start` (http://localhost:3000): ide & script ditulis Claude lewat server.js.
+  - Dibuka langsung sebagai file: memakai generator template di file ini (lihat BRANDS & ANGLES).
   - Talent memakai avatar placeholder (SVG). Ganti dengan foto asli di assets/talents/ (lihat docs/03).
   - Angka/statistik di data contoh BUKAN data asli: ganti dengan data bersumber.
 -->
@@ -37,6 +37,10 @@
   /* landing */
   #landing{min-height:78vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
   .foot-note{font-size:12px;color:var(--muted);margin-top:16px}
+  .ai-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:6px 12px;margin-top:18px;background:#efedf3;color:var(--muted)}
+  .ai-pill.on{background:#e3f6ea;color:#11753c}
+  .ai-pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .src-tag{font-size:10.5px;font-weight:600;color:var(--muted);margin-left:6px}
   /* steps */
   .steps-bar{display:flex;gap:6px;justify-content:center;margin:8px 0 14px}
   .steps-bar i{width:26px;height:3px;border-radius:2px;background:var(--line)}
@@ -171,6 +175,7 @@
     <p class="sub">Jawab tiga pertanyaan. Sisanya diracik dari knowledge brand-mu.</p>
     <button class="btn" onclick="go(1)">Mulai →</button>
     <div class="foot-note" id="refNote"></div>
+    <div class="ai-pill" id="aiPill"><i></i>Memeriksa koneksi AI…</div>
   </section>
 
   <!-- STEP 1 -->
@@ -189,7 +194,7 @@
     <h2 class="q">Mau fokus <em>bahas apa?</em></h2>
     <div class="panel">
       <div class="chips" id="pillarChips"></div>
-      <textarea id="notes" placeholder="Catatan opsional, mis. 'lagi ada promo ongkir' (belum dipakai generator contoh)"></textarea>
+      <textarea id="notes" placeholder="Catatan opsional untuk AI, mis. 'lagi ada promo gratis ongkir minggu ini'"></textarea>
     </div>
     <div class="meta">Tidak memilih apa pun = semua pilar dicampur.</div>
     <div class="nav"><button class="btn ghost" onclick="go(1)">Kembali</button><button class="btn" onclick="go(3)">Lanjut →</button></div>
@@ -462,7 +467,7 @@ function frame(item, idx, width){
 /* =========================================================
    4. WIZARD STATE
    ========================================================= */
-const state = { step:0, brand:null, pillars:[], counts:{}, items:[], running:false, stop:false, open:null };
+const state = { ai:false, model:'', step:0, brand:null, pillars:[], counts:{}, items:[], running:false, stop:false, open:null };
 FORMATS.forEach(f=>state.counts[f.id]=0);
 const $ = id => document.getElementById(id);
 const MAX = 20;
@@ -510,13 +515,27 @@ async function startRun(){
   const used = new Set(), total = queue.length;
   const upd = d => { $('progNum').innerHTML = `${d}<span>/${total}</span>`; $('progBar').style.width = (d/total*100)+'%'; };
   upd(0);
+  let done = 0;
+  if(state.ai){
+    try { done = await runAI(brand, queue, upd); }
+    catch(e){ toast('AI gagal: '+e.message+' Memakai template.', 6000); console.error(e); $('grid').innerHTML=''; state.items=[]; upd(0); done = await runTemplate(brand, queue, used, upd); }
+  } else {
+    done = await runTemplate(brand, queue, used, upd);
+  }
+  state.running=false;
+  $('progBlock').classList.add('hidden'); $('doneBar').classList.remove('hidden');
+  $('doneTitle').textContent = `${done} konten untuk ${brand.name}`;
+}
+
+/* Mode template (tanpa AI) */
+async function runTemplate(brand, queue, used, upd){
   // tahap 1: tulis ide (kartu muncul dengan judul)
   $('progLabel').textContent = 'Menulis ide & script…';
   for(const fmt of queue){
     if(state.stop) break;
     const {topic, angle} = generateIdea(brand, fmt, state.pillars, used);
     const item = buildScript(brand, fmt, topic, angle);
-    item.talent = rnd(TALENTS).id; const m = matchPose(item.expr); item.pose = m.pose; item.exact = m.exact;
+    item.talent = rnd(TALENTS).id; const m = matchPose(item.expr); item.pose = m.pose; item.exact = m.exact; item.source = 'template';
     state.items.push(item); renderCard(item, true);
     await sleep(450);
   }
@@ -527,9 +546,84 @@ async function startRun(){
     if(state.stop) break;
     await sleep(650); renderCard(item, false); upd(++done);
   }
-  state.running=false;
-  $('progBlock').classList.add('hidden'); $('doneBar').classList.remove('hidden');
-  $('doneTitle').textContent = `${done} konten untuk ${brand.name}`;
+  return done;
+}
+
+/* Mode AI: 1 panggilan untuk semua ide, lalu script per ide (paralel, maks 3 sekaligus) */
+const ANGLE_LIST = Object.entries(ANGLE_NAMES).map(([id,name])=>({id,name}));
+const EXPR_TAGS = [...new Set(POSES.flatMap(p=>p.tags))];
+async function api(url, body){
+  const r = await fetch(url, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>({error:`HTTP ${r.status}`}));
+  if(!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+async function runAI(brand, queue, upd){
+  $('progLabel').textContent = 'AI menyusun ide dari knowledge brand…';
+  const slots = queue.map((f,i)=>({slot:i, formatName:f.name, platform:f.plat, slides:f.slides, angles:f.angles}));
+  const {ideas} = await api('/api/ideas', {brand, pillars:state.pillars, notes:$('notes').value, slots, angles:ANGLE_LIST});
+  queue.forEach((fmt,i)=>{
+    const idea = ideas.find(x=>x.slot===i) || ideas[i];
+    if(!idea) return;
+    const item = {id:Math.random().toString(36).slice(2,8), brand:brand.id, fmt:fmt.id, angle:idea.angle, pillar:idea.pillar,
+      title:idea.title, summary:idea.summary, hook:'', expr:[], slides:[], caption:'', talent:rnd(TALENTS).id, pose:1, source:'ai'};
+    state.items.push(item); renderCard(item, true);
+  });
+  $('progLabel').textContent = 'AI menulis script, lalu mendesain…';
+  let done = 0, failed = 0, next = 0;
+  const work = async () => {
+    while(next < state.items.length && !state.stop){
+      const item = state.items[next++], fmt = FORMATS.find(f=>f.id===item.fmt);
+      try {
+        const {script} = await api('/api/script', {brand, format:fmt, expressionTags:EXPR_TAGS,
+          idea:{angle:item.angle, pillar:item.pillar, title:item.title, summary:item.summary}});
+        applyAIScript(item, fmt, script);
+      } catch(e){
+        failed++; console.error(e);
+        // cadangan: isi dari template supaya kartu tetap jadi
+        const t = brand.topics.find(x=>x.pillar===item.pillar) || brand.topics[0];
+        const fb = buildScript(brand, fmt, t, item.angle);
+        Object.assign(item, {hook:fb.hook, expr:fb.expr, slides:fb.slides, caption:fb.caption, source:'template', error:e.message});
+        const m = matchPose(item.expr); item.pose = m.pose; item.exact = m.exact;
+      }
+      if(state.stop && !item.slides.length) continue;
+      renderCard(item, false); upd(++done);
+    }
+  };
+  await Promise.all([work(), work(), work()]);
+  // buang kartu yang belum selesai saat dihentikan
+  state.items = state.items.filter(it=>{ if(it.slides.length) return true; document.getElementById('c_'+it.id)?.remove(); return false; });
+  if(failed) toast(`${failed} konten gagal ditulis AI dan diisi dari template.`, 5000);
+  return done;
+}
+
+/* Ubah jawaban AI menjadi item yang siap dirender template */
+function applyAIScript(item, fmt, sc){
+  let slides = sc.slides.slice(0, fmt.slides).map(s=>({...s}));
+  if(fmt.slides===1){ slides = [slides[0]]; slides[0].role = 'single'; }
+  else {
+    if(slides[0]) slides[0].role = 'cover';
+    if(slides.length===fmt.slides) slides[slides.length-1].role = 'cta';
+  }
+  let n = 0;
+  item.slides = slides.map(s=>{
+    let role = s.role;
+    if(role==='stat' && !s.stat.trim()) role = 'point';
+    if(role==='list' && !(s.items||[]).length) role = 'point';
+    if((role==='cover'||role==='single') && slides.indexOf(s)>0) role = 'point';
+    const out = {role, headline:s.headline, hl:s.highlight, body:s.body, layout:rnd(LAYOUTS[role])};
+    if(role==='cover'||role==='single') out.chip = ANGLE_NAMES[item.angle];
+    if(role==='stat'){ out.stat = s.stat; out.src = s.source || 'Sumber: (isi sumber data asli)'; out.hl=''; }
+    if(role==='point') out.n = ++n;
+    if(role==='list') out.items = s.items.slice(0,4);
+    if(fmt.motion && s.motion) out.motion = s.motion;
+    return out;
+  });
+  item.hook = sc.hook;
+  item.expr = sc.expression.length ? sc.expression : ['senang'];
+  item.caption = sc.caption.trim() + (sc.hashtags.length ? '\n\n' + sc.hashtags.map(h=>'#'+h.replace(/^#/,'')).join(' ') : '');
+  const m = matchPose(item.expr); item.pose = m.pose; item.exact = m.exact;
+  item.source = 'ai'; delete item.error;
 }
 function stopRun(){ state.stop=true; toast('Dihentikan, konten yang sudah jadi tetap tersimpan.'); }
 function resetAll(){ FORMATS.forEach(f=>state.counts[f.id]=0); state.items=[]; go(3); }
@@ -559,13 +653,14 @@ function renderModal(){
   const unit = fmt.motion ? 'video' : 'slide';
   $('modal').innerHTML = `
     <button class="x" onclick="closeModal()">✕</button>
-    <span class="badge">${fmt.name} · ${fmt.plat} · ${ANGLE_NAMES[it.angle]}</span>
+    <span class="badge">${fmt.name} · ${fmt.plat} · ${ANGLE_NAMES[it.angle]}</span><span class="src-tag">${it.source==='ai'?'✦ Ditulis AI':'Template'}</span>
+    ${it.error?`<div class="note warn">AI gagal untuk konten ini (${esc(it.error)}), isinya diambil dari template.</div>`:''}
     <h3>${esc(it.title)}</h3>
     <div class="strip">${it.slides.map((_,i)=>frame(it,i,fmt.tall?190:240)).join('')}</div>
     <div class="controls">
       <select onchange="setPose(this.value)">${opts}</select>
       <button class="btn soft" onclick="shuffleLayout()">Acak layout</button>
-      <button class="btn soft" onclick="redesign()">Desain ulang</button>
+      <button class="btn soft" id="redesignBtn" onclick="redesign()">${state.ai?'Tulis ulang (AI)':'Desain ulang'}</button>
     </div>
     <div class="controls">
       <button class="btn green" onclick="downloadAll()">⤓ Unduh ${it.slides.length} ${fmt.motion?'poster':'slide'} (PNG)</button>
@@ -586,12 +681,23 @@ function shuffleLayout(){
   for(let k=0;k<10 && !changed;k++) it.slides.forEach(s=>{ const nl=rnd(LAYOUTS[s.role]); if(nl!==s.layout) changed=true; s.layout=nl; });
   refresh(); toast('Layout diacak');
 }
-function redesign(){
+async function redesign(){
   const it=cur(), brand=BRANDS.find(b=>b.id===it.brand), fmt=FORMATS.find(f=>f.id===it.fmt);
+  if(state.ai){
+    const btn = document.getElementById('redesignBtn'); if(btn){ btn.disabled=true; btn.textContent='AI menulis ulang…'; }
+    try {
+      const {script} = await api('/api/script', {brand, format:fmt, expressionTags:EXPR_TAGS, previous:it.hook,
+        idea:{angle:it.angle, pillar:it.pillar, title:it.title, summary:it.summary}});
+      applyAIScript(it, fmt, script);
+      if(state.open===it.id) refresh(); else renderCard(it,false);
+      toast('Ditulis ulang oleh AI');
+    } catch(e){ toast('AI gagal: '+e.message, 5000); if(btn){ btn.disabled=false; btn.textContent='Tulis ulang (AI)'; } }
+    return;
+  }
   const used = new Set(state.items.map(x=>BRANDS.find(b=>b.id===x.brand).topics.find(t=>t.pillar===x.pillar)?.subject+'|'+x.angle));
   const {topic, angle} = generateIdea(brand, fmt, state.pillars, used);
   const n = buildScript(brand, fmt, topic, angle);
-  Object.assign(n, {id:it.id, talent:it.talent}); const m=matchPose(n.expr); n.pose=m.pose; n.exact=m.exact;
+  Object.assign(n, {id:it.id, talent:it.talent, source:'template'}); const m=matchPose(n.expr); n.pose=m.pose; n.exact=m.exact;
   state.items[state.items.indexOf(it)] = n; refresh(); toast('Didesain ulang');
 }
 function copyCaption(){ navigator.clipboard?.writeText(cur().caption).then(()=>toast('Caption disalin')).catch(()=>toast('Gagal menyalin')); }
@@ -620,8 +726,20 @@ async function downloadAll(){
   }catch(e){ toast('Browser ini belum mendukung ekspor PNG: coba Chrome.'); console.error(e); }
 }
 
-let tt; function toast(m){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='toast'; d.textContent=m; document.body.appendChild(d); clearTimeout(tt); tt=setTimeout(()=>d.remove(),2200); }
+let tt; function toast(m, ms=2200){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='toast'; d.textContent=m; document.body.appendChild(d); clearTimeout(tt); tt=setTimeout(()=>d.remove(),ms); }
 
+async function checkAI(){
+  const pill = $('aiPill');
+  if(location.protocol.startsWith('http')){
+    try {
+      const r = await fetch('/api/health'); const j = await r.json();
+      if(j.ai){ state.ai = true; state.model = j.model; pill.className='ai-pill on'; pill.innerHTML = `<i></i>Isi ditulis AI · ${esc(j.model)}`; return; }
+      pill.className='ai-pill'; pill.innerHTML = `<i></i>AI belum tersambung: ${esc(j.reason||'')} Sementara memakai template.`; return;
+    } catch(e){}
+  }
+  pill.className='ai-pill'; pill.innerHTML = '<i></i>Mode contoh: isi dari template. Jalankan <code>npm start</code> untuk menyambung ke AI.';
+}
+checkAI();
 $('refNote').textContent = `Diracik dari ${BRANDS.reduce((a,b)=>a+b.topics.length,0)} topik di knowledge base contoh, ${Object.keys(ANGLE_NAMES).length} angle, dan ${POSES.length*TALENTS.length} pose talent.`;
 </script>
 </body>
