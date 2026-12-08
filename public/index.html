@@ -783,8 +783,8 @@ function matchPose(expr){
 const esc = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function hlText(text, hl){
   const e = esc(text); if(!hl) return e;
-  const h = esc(hl), i = e.indexOf(h);
-  return i<0 ? e : e.slice(0,i)+`<span class="hl">${h}</span>`+e.slice(i+h.length);
+  const h = esc(hl), i = e.toLowerCase().indexOf(h.toLowerCase());
+  return i<0 ? e : e.slice(0,i)+`<span class="hl">${e.slice(i,i+h.length)}</span>`+e.slice(i+h.length);
 }
 
 function avatarSVG(talentId, poseN, color){
@@ -840,7 +840,7 @@ const nxPick = (txt, i) => (NX_ICON_WORDS.find(([re])=>re.test(txt))||[0,['shiel
 // Teks judul: `strong` = tebal putih, `hl` = tebal ungu.
 function nxText(text, hl, strong){
   let e = esc(text);
-  const wrap = (needle, cls) => { if(!needle) return; const n = esc(needle), i = e.indexOf(n); if(i>=0) e = e.slice(0,i)+`<span class="${cls}">${n}</span>`+e.slice(i+n.length); };
+  const wrap = (needle, cls) => { if(!needle) return; const n = esc(needle), i = e.toLowerCase().indexOf(n.toLowerCase()); if(i>=0) e = e.slice(0,i)+`<span class="${cls}">${e.slice(i,i+n.length)}</span>`+e.slice(i+n.length); };
   wrap(strong,'st'); wrap(hl,'hl');
   return e.replace(/\n/g,'<br/>'); // <br/>: ekspor PNG memakai XHTML
 }

@@ -7,7 +7,7 @@ import { z } from "zod";
 
 export const DEFAULT_MODEL = "claude-opus-5-5";
 // Model gratis (kuota harian) di Cloudflare Workers AI, dipakai kalau tidak ada kredensial Claude.
-export const DEFAULT_WORKERS_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+export const DEFAULT_WORKERS_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -164,8 +164,9 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
     return brand;
   }
 
-  // Workers AI (Llama): JSON mode + validasi zod. Field yang kosong/hilang dirapikan dulu oleh `normalize`.
-  async function askWorkersAI({ schema, userText, normalize }) {
+  // Workers AI: mode JSON bebas + contoh format di prompt, lalu dirapikan (`normalize`) dan divalidasi zod.
+  // (Mode json_schema yang ketat membuat model kecil menjawab array kosong atau mengulang tanpa henti.)
+  async function askWorkersAI({ schema, userText, normalize, example }) {
     const system = systemPrompt(await knowledgeFiles())
       .map((b) => b.text)
       .join("\n");
@@ -174,11 +175,13 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
       out = await workersAI.run(model, {
         messages: [
           { role: "system", content: `${system}\n\nSelalu tulis dalam bahasa Indonesia yang natural. Jawab HANYA dengan JSON sesuai skema.` },
-          { role: "user", content: userText },
+          { role: "user", content: `${userText}\n\nJawab dengan SATU objek JSON persis berformat seperti contoh ini (ganti isinya, jangan ada teks lain):\n${example}` },
         ],
-        response_format: { type: "json_schema", json_schema: z.toJSONSchema(schema) },
-        max_tokens: 4096,
-        temperature: 0.7,
+        response_format: { type: "json_object" },
+        max_tokens: 1800, // batasi supaya jawaban yang macet mengulang tidak menghabiskan kuota
+        temperature: 0.6,
+        // Gemma/Qwen: matikan mode "berpikir" supaya cepat & hemat kuota.
+        ...(/gemma|qwen/i.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {}),
       });
     } catch (err) {
       const msg = String(err?.message || err);
@@ -187,7 +190,8 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
       if (/JSON Mode couldn't be met/i.test(msg)) throw new HttpError(502, "Jawaban AI tidak sesuai format.");
       throw new HttpError(502, `Workers AI error: ${msg.slice(0, 160)}`);
     }
-    let data = out?.response;
+    // Llama mengembalikan `response`; model lain memakai format OpenAI (`choices[0].message.content`).
+    let data = out?.response ?? out?.choices?.[0]?.message?.content;
     if (typeof data === "string") {
       try {
         data = JSON.parse(data.slice(data.indexOf("{"), data.lastIndexOf("}") + 1));
@@ -200,8 +204,8 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
     return { data: parsed.data, usage: out?.usage };
   }
 
-  async function askClaude({ schema, userText, effort = "medium", normalize }) {
-    if (useWorkersAI) return askWorkersAI({ schema, userText, normalize });
+  async function askClaude({ schema, userText, effort = "medium", normalize, example }) {
+    if (useWorkersAI) return askWorkersAI({ schema, userText, normalize, example });
     const response = await client.beta.messages.parse({
       model,
       max_tokens: 16000,
@@ -254,7 +258,11 @@ Aturan:
         return { ...x, slot: Number.isInteger(x?.slot) ? x.slot : i, angle: ok.includes(x?.angle) ? x.angle : ok[0], title: String(x?.title || ""), summary: String(x?.summary || "") };
       }),
     });
-    const { data, usage } = await askClaude({ schema, userText, normalize });
+    const example = JSON.stringify({
+      ideas: slots.map((sl) => ({ slot: sl.slot, pillar: "<pilar dari knowledge brand>", angle: sl.angles[0], title: "<judul, maks 12 kata>", summary: "<1 kalimat, maks 20 kata>" })),
+    });
+    const { data, usage } = await askClaude({ schema, userText, normalize, example });
+    if (!data.ideas.length) throw new HttpError(502, "AI tidak menghasilkan ide.");
     return { ideas: data.ideas, usage };
   }
 
@@ -312,7 +320,24 @@ Ketentuan:
       caption: str(d?.caption),
       hashtags: Array.isArray(d?.hashtags) ? d.hashtags.map(str) : [],
     });
-    const { data, usage } = await askClaude({ schema, userText, normalize });
+    const example = JSON.stringify({
+      hook: "<hook, maks 15 kata>",
+      expression: expressionTags.slice(0, 2),
+      slides: Array.from({ length: format.slides }, (_, i) => ({
+        role: format.slides === 1 ? "single" : i === 0 ? "cover" : i === format.slides - 1 ? "cta" : ["stat", "point", "list", "quote"][(i - 1) % 4],
+        headline: "<teks utama, maks 12 kata>",
+        highlight: "<2-4 kata persis dari headline>",
+        body: "<maks 20 kata, atau kosong>",
+        stat: "",
+        source: "",
+        items: [],
+        motion: "",
+      })),
+      caption: "<caption, 3-5 kalimat pendek>",
+      hashtags: ["<hashtag tanpa #>"],
+    });
+    const { data, usage } = await askClaude({ schema, userText, normalize, example });
+    if (!data.slides.length) throw new HttpError(502, "AI tidak menghasilkan slide.");
     return { script: data, usage };
   }
 

@@ -14,7 +14,7 @@ binding = "AI"
 
 [vars]
 CLAUDE_MODEL = "claude-opus-5-5"
-WORKERS_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+WORKERS_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 
 # Secret (JANGAN ditulis di file ini). Atur sekali dengan:
 #   npx wrangler secret put ANTHROPIC_API_KEY   (opsional; tanpa ini dipakai Workers AI gratis)

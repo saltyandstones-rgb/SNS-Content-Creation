@@ -27,7 +27,7 @@ Kalau `public/index.html` dibuka langsung sebagai file (tanpa server) atau krede
 - Isi `public/` dan `knowledge/` dikemas ke dalam Worker saat deploy. Setelah mengedit brand atau aturan, jalankan deploy ulang supaya versi online ikut berubah.
 - Penulis teks, urut prioritas:
   1. **Claude**, kalau secret `ANTHROPIC_API_KEY` diatur (berbayar, kualitas terbaik).
-  2. **Workers AI** (Llama 3.3 70B) lewat binding `AI` di `wrangler.toml`. Gratis dengan kuota 10.000 neuron/hari (reset 07.00 WIB), kira-kira belasan konten per hari. Bahasa Indonesianya di bawah Claude.
+  2. **Workers AI** (Gemma 4 26B) lewat binding `AI` di `wrangler.toml`. Gratis dengan kuota 10.000 neuron/hari (reset 07.00 WIB), cukup untuk ratusan konten per hari. Bahasa Indonesianya di bawah Claude.
   3. **Template**: dipakai otomatis kalau AI gagal atau kuota habis.
 - Secret (dashboard Cloudflare: Workers & Pages → sns-content-studio → Settings → Variables and Secrets):
   - `APP_PASSWORD` (wajib untuk AI): kata sandi tim, supaya kuota/kredit AI tidak dipakai orang lain. Tanpa ini halaman tetap jalan dengan template.
