@@ -2,6 +2,7 @@
 // - File public/ (index.html, font, logo) dan isi knowledge/ dikemas saat deploy (scripts/build-worker-data.mjs).
 // - Penulis teks: Claude kalau secret ANTHROPIC_API_KEY ada; kalau tidak, Workers AI gratis
 //   (binding "AI", kuota 10.000 neuron/hari). Kalau dua-duanya gagal, halaman memakai template.
+// - Gambar cover: Workers AI (FLUX schnell) sesuai arahan konten.
 // - /api/brands dan /api/health terbuka. /api/ideas & /api/script (yang memakai kuota AI)
 //   dikunci dengan secret APP_PASSWORD. Tanpa APP_PASSWORD, AI dimatikan dan halaman memakai template.
 
@@ -32,6 +33,7 @@ function getApp(env) {
       app: createApp({
         client: useClaude ? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined }) : null,
         workersAI: env.AI,
+        imageAI: env.AI, // gambar cover selalu dari Workers AI (gratis), juga saat teks memakai Claude
         model: model || undefined,
         knowledgeFiles: async () => knowledgeFiles,
         brandFiles: async () => brandFiles,

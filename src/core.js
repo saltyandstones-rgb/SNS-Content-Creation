@@ -8,6 +8,8 @@ import { z } from "zod";
 export const DEFAULT_MODEL = "claude-opus-5-5";
 // Model gratis (kuota harian) di Cloudflare Workers AI, dipakai kalau tidak ada kredensial Claude.
 export const DEFAULT_WORKERS_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it";
+// Model gambar gratis di Workers AI (±60 neuron per gambar 1024×1024).
+export const DEFAULT_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -132,12 +134,47 @@ Gaya bahasa: ${brand.tone.length ? brand.tone.join(", ") : "(ikuti aturan umum)"
 Kata/klaim yang dilarang: ${brand.avoid.length ? brand.avoid.join(", ") : "(tidak ada tambahan)"}
 Hashtag wajib: ${brand.hashtags.length ? brand.hashtags.join(", ") : "(tidak ada)"}
 CTA standar: ${brand.cta}
-Topik & bahan di knowledge brand (satu-satunya sumber fakta, angka, studi kasus, tren, dan momen yang boleh dipakai):
+Topik & bahan di knowledge brand (satu-satunya sumber fakta, angka, dan studi kasus yang boleh dipakai; tema, momen, dan promo boleh juga dari arahan konten tim):
 ${JSON.stringify(brand.topics, null, 2)}
 </brand>`;
 }
 
 const cleanNotes = (n) => (typeof n === "string" ? n.trim().slice(0, 500) : "");
+const arahanBlock = (notes) =>
+  cleanNotes(notes)
+    ? `<arahan_konten>\n${cleanNotes(notes)}\n</arahan_konten>\nARAHAN KONTEN dari tim adalah KUNCI UTAMA: tema, pesan, promo, dan suasana konten mengikuti arahan ini. Knowledge brand dipakai sebagai bahan fakta pendukung (angka tetap hanya boleh dari knowledge brand).`
+    : "Arahan konten: (tidak ada, bebas sesuai knowledge brand)";
+
+// Arahan diulang di AKHIR prompt (model kecil paling patuh pada instruksi terakhir).
+function arahanEnd(notes, kind, format) {
+  const n = cleanNotes(notes);
+  if (!n) return "";
+  if (kind === "ide")
+    return `\nWAJIB, ARAHAN KONTEN DARI TIM (kunci utama, lebih penting dari angle & momen di knowledge brand):\n"${n}"\nSetiap ide harus jelas menjalankan arahan ini (tema, sasaran, pesan, promo/ajakan). Ide yang tidak nyambung dengan arahan = salah.`;
+  const where = format?.slides === 1 ? "headline atau body slide itu" : "slide terakhir (cta)";
+  return `\nWAJIB, ARAHAN KONTEN DARI TIM (kunci utama):\n"${n}"\n- Hook dan isi slide membahas arahan ini.\n- Promo/penawaran/ajakan yang disebut di arahan WAJIB tertulis jelas di ${where} dan di caption.\n- Nada & suasana mengikuti arahan.\n- imagePrompt memvisualkan arahan ini.`;
+}
+
+const STOP = new Set("yang untuk dengan dalam pada dari akan juga atau agar supaya tapi tetapi karena kalau jika sudah belum masih lagi bisa mau ingin harus sangat lebih paling buat bikin kasih tolong konten tema nada suasana tekankan fokus ajak arahan tentang seperti para semua setiap kami kamu mereka saya kita ini itu sini sana jadi biar banget aja saja lewat via oleh secara".split(" "));
+/** Kata khas dari arahan (bukan kata umum dan bukan kata yang sudah ada di knowledge brand). */
+export function arahanKeywords(notes, brand) {
+  const known = JSON.stringify(brand?.topics || []).toLowerCase() + " " + String(brand?.desc || "").toLowerCase();
+  const words = cleanNotes(notes).toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  return [...new Set(words.filter((w) => (w.length >= 4 || /\d/.test(w)) && !STOP.has(w) && !known.includes(w)))];
+}
+const countHits = (text, keys) => {
+  const t = String(text).toLowerCase();
+  // cocok juga untuk bentuk berimbuhan sederhana (konsultasi ↔ berkonsultasi)
+  return keys.filter((k) => t.includes(k) || (k.length > 6 && t.includes(k.slice(0, -2)))).length;
+};
+export const hitsArahan = (text, keys, min = 1) => countHits(text, keys) >= Math.min(min, keys.length);
+
+/** Prompt gambar akhir: deskripsi dari AI + gaya agency yang konsisten. */
+export function imagePromptFor(desc, brand) {
+  const dark = brand.design?.theme === "nocturne";
+  const tone = dark ? "moody low-key lighting, deep purple and violet color palette" : "bright soft natural light, clean background";
+  return `${String(desc).trim().slice(0, 400)}. Professional editorial photography for an Instagram post, ${tone}, clean minimal composition, high detail. No text, no letters, no words, no numbers, no logos, no watermark, no cartoon.`;
+}
 
 // ---------------------------------------------------------------------------
 // Rapikan script dari AI (berlaku untuk Claude maupun Workers AI)
@@ -184,7 +221,7 @@ export function polishScript(sc, brand, format) {
  * @param {string} [opts.missingKeyHint]  pesan saat kredensial Claude belum ada
  * @param {object} [opts.workersAI]  binding env.AI Cloudflare; kalau diisi (dan `client` kosong) teks ditulis Workers AI
  */
-export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brandFiles, missingKeyHint, workersAI }) {
+export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brandFiles, missingKeyHint, workersAI, imageAI, imageModel = DEFAULT_IMAGE_MODEL }) {
   const keyHint = missingKeyHint || "Kredensial Claude belum diatur.";
   const useWorkersAI = !client && !!workersAI;
   if (useWorkersAI && !model.startsWith("@")) model = DEFAULT_WORKERS_AI_MODEL;
@@ -277,17 +314,18 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
     });
     const userText = `${brandBlock(brand)}
 
-Fokus pilar: ${pillars.length ? pillars.join(", ") : "bebas, campur semua pilar"}
-Catatan dari tim: ${cleanNotes(notes) || "(tidak ada)"}${cleanNotes(notes) ? "\n(Catatan tim WAJIB tercermin di ide yang relevan, terutama promo/momen yang disebut.)" : ""}
+Bahan pendukung (pilar knowledge brand): ${pillars.length ? pillars.join(", ") : "bebas, pilih yang paling cocok dengan arahan"}
 
-Buat tepat ${slots.length} ide konten, satu untuk setiap slot berikut. Untuk tiap slot, pilih angle HANYA dari daftar angle yang diizinkan di slot itu.
+Buat tepat ${slots.length} ide konten, satu untuk setiap slot berikut. Untuk tiap slot, pilih angle HANYA dari daftar angle yang diizinkan di slot itu.${cleanNotes(notes) ? "\nAngle hanyalah GAYA penyampaian (checklist, relatable, studi kasus, dst.). TOPIK setiap ide WAJIB diambil dari arahan konten tim, bukan dari topik lain di knowledge brand." : ""}
 ${slots.map((s) => `- slot ${s.slot}: ${s.formatName} (${s.platform}), ${s.slides} slide, angle yang diizinkan: ${s.angles.join(", ")}`).join("\n")}
 
 Aturan:
 - Judul maksimal 90 karakter, tajam, spesifik, tidak clickbait murahan.
 - summary 1 kalimat (maks 120 karakter).
-- Jangan ada dua ide dengan topik DAN angle yang sama.
-- pillar harus ${pillars.length ? `salah satu dari: ${pillars.join(", ")}` : "salah satu pilar dari knowledge brand"}.`;
+- ${cleanNotes(notes) ? "SETIAP ide harus menjalankan ARAHAN KONTEN di atas (tema, promo, momen, atau pesan yang diminta). Ide yang tidak nyambung dengan arahan = salah." : "Jangan ada dua ide dengan topik DAN angle yang sama."}
+- Variasikan sudut pandang antar-ide (angle berbeda, sisi arahan yang berbeda).
+- pillar harus ${pillars.length ? `salah satu dari: ${pillars.join(", ")}` : "salah satu pilar dari knowledge brand"}.
+${arahanEnd(notes, "ide")}`;
     const allowed = new Map(slots.map((s) => [s.slot, s.angles]));
     const normalize = (d) => ({
       ideas: (Array.isArray(d?.ideas) ? d.ideas : []).map((x, i) => {
@@ -301,7 +339,15 @@ Aturan:
     const example = JSON.stringify({
       ideas: slots.map((sl) => ({ slot: sl.slot, pillar: "<pilar dari knowledge brand>", angle: sl.angles[0], title: "<judul, maks 12 kata>", summary: "<1 kalimat, maks 20 kata>" })),
     });
-    const { data, usage } = await askClaude({ schema, userText, normalize, example });
+    let { data, usage } = await askClaude({ schema, userText, normalize, example });
+    // Pemeriksaan: mayoritas ide harus memuat kata kunci khas arahan. Kalau tidak, minta ulang sekali.
+    const keys = arahanKeywords(notes, brand);
+    const offIdeas = (d) => d.ideas.filter((x) => !hitsArahan(`${x.title} ${x.summary}`, keys, 2));
+    if (keys.length && offIdeas(data).length) {
+      const off = offIdeas(data).map((x) => `"${x.title}"`).join(", ");
+      const retry = await askClaude({ schema, normalize, example, userText: `${userText}\n\nTEGURAN: ide ini tidak menjalankan arahan konten: ${off}. Ulangi semua ide; tiap judul/ringkasan harus jelas membahas arahan (mis. menyebut: ${keys.slice(0, 6).join(", ")}).` }).catch(() => null);
+      if (retry && offIdeas(retry.data).length < offIdeas(data).length) ({ data, usage } = retry);
+    }
     // Satu ide per slot: slot kembar/salah dipindah ke slot yang masih kosong. Slot yang tetap kosong
     // dikembalikan di `missing` supaya halaman mengisinya dari template (jumlah konten tetap sesuai brief).
     const good = data.ideas.filter((x) => x.title.trim());
@@ -321,10 +367,10 @@ Aturan:
   }
 
   // 2) Script per ide: hook, teks per slide, ekspresi talent, caption.
-  async function generateScript({ brand, idea, format, expressionTags, previous, notes }) {
+  async function generateScript({ brand, idea, format, previous, notes }) {
     const schema = z.object({
       hook: z.string(),
-      expression: z.array(z.enum(expressionTags)),
+      imagePrompt: z.string(),
       slides: z.array(
         z.object({
           role: z.enum(["cover", "single", "stat", "quote", "point", "list", "cta"]),
@@ -348,19 +394,20 @@ Tulis script lengkap untuk konten ini:
 - Pilar: ${idea.pillar} (ambil fakta, angka, dan contoh dari topik dengan pilar ini)
 - Judul: ${idea.title}
 - Ringkasan: ${idea.summary}
-${cleanNotes(notes) ? `- Catatan dari tim: ${cleanNotes(notes)}\n  (Kalau relevan dengan konten ini, catatan tim wajib muncul di slide terakhir/CTA dan caption.)\n` : ""}${previous ? `\nIni permintaan DESAIN ULANG. Versi sebelumnya memakai hook: "${previous}". Buat versi yang jelas berbeda (hook, sudut, dan struktur).` : ""}
+${previous ? `\nIni permintaan DESAIN ULANG. Versi sebelumnya memakai hook: "${previous}". Buat versi yang jelas berbeda (hook, sudut, dan struktur).` : ""}
 
 Ketentuan:
 - slides harus berisi tepat ${format.slides} item dan mengikuti struktur di aturan copywriting.
 - highlight harus potongan persis dari headline slide yang sama (kosongkan untuk slide stat).
-- expression: 1-3 tag ekspresi wajah/gestur talent yang paling cocok untuk slide cover, dipilih dari daftar yang tersedia.
-- motion: ${format.motion ? "arahan animasi singkat per slide (contoh: 'headline masuk dari bawah, talent slide dari kanan')." : 'isi "" (bukan konten motion).'}
-- hashtags tanpa tanda #.`;
+- imagePrompt: deskripsi gambar untuk cover dalam BAHASA INGGRIS (maks 60 kata) yang memvisualkan ${cleanNotes(notes) ? "arahan konten" : "isi konten"}: objek, suasana, setting, cahaya, gaya foto. Gambar adalah foto/ilustrasi realistis yang rapi, BUKAN kartun. Jangan sebut kata/tulisan/angka/logo yang harus muncul di gambar, dan hindari layar berisi tulisan.
+- motion: ${format.motion ? "arahan animasi singkat per slide (contoh: 'headline masuk dari bawah, gambar membesar pelan')." : 'isi "" (bukan konten motion).'}
+- hashtags tanpa tanda #.
+${arahanEnd(notes, "script", format)}`;
     const str = (v) => (typeof v === "string" ? v : v == null ? "" : String(v));
     const roles = ["cover", "single", "stat", "quote", "point", "list", "cta"];
     const normalize = (d) => ({
       hook: str(d?.hook),
-      expression: (Array.isArray(d?.expression) ? d.expression : []).filter((t) => expressionTags.includes(t)),
+      imagePrompt: str(d?.imagePrompt),
       slides: (Array.isArray(d?.slides) ? d.slides : []).map((x) => ({
         role: roles.includes(x?.role) ? x.role : "point",
         headline: str(x?.headline),
@@ -376,7 +423,7 @@ Ketentuan:
     });
     const example = JSON.stringify({
       hook: "<hook, maks 15 kata>",
-      expression: expressionTags.slice(0, 2),
+      imagePrompt: "<English scene description for the cover photo, max 60 words, no text in image>",
       slides: Array.from({ length: format.slides }, (_, i) => ({
         role: format.slides === 1 ? "single" : i === 0 ? "cover" : i === format.slides - 1 ? "cta" : ["stat", "point", "list", "quote"][(i - 1) % 4],
         headline: "<teks utama, maks 12 kata>",
@@ -403,19 +450,48 @@ Ketentuan:
     }
     if (data.slides.length < format.slides)
       throw new HttpError(502, `AI hanya menulis ${data.slides.length} dari ${format.slides} slide.`);
+    // Pemeriksaan arahan: slide & caption harus memuat kata kunci khas arahan. Kalau tidak, tulis ulang sekali.
+    const keys = arahanKeywords(notes, brand);
+    const scriptText = (d) => [d.hook, ...d.slides.flatMap((x) => [x.headline, x.body, ...x.items]), d.caption].join(" ");
+    if (keys.length && !hitsArahan(scriptText(data), keys, 2)) {
+      const retry = await askClaude({
+        schema,
+        normalize,
+        example,
+        userText: `${userText}\n\nTEGURAN: jawaban sebelumnya tidak menjalankan arahan konten (tidak menyebut: ${keys.slice(0, 5).join(", ")}). Tulis ulang supaya isi slide dan caption jelas mengikuti arahan.`,
+      }).catch(() => null);
+      if (retry && retry.data.slides.length >= format.slides && countHits(scriptText(retry.data), keys) > countHits(scriptText(data), keys)) ({ data, usage } = retry);
+    }
     const script = polishScript(data, brand, format);
     return { script, usage };
+  }
+
+  // 3) Gambar cover dari deskripsi AI (Workers AI FLUX, gratis dengan kuota harian).
+  async function generateImage({ brand, prompt }) {
+    if (!imageAI) throw new HttpError(501, "Pembuat gambar belum tersambung (butuh Workers AI).");
+    if (typeof prompt !== "string" || !prompt.trim()) throw new HttpError(400, "Deskripsi gambar kosong.");
+    let out;
+    try {
+      out = await imageAI.run(imageModel, { prompt: imagePromptFor(prompt, brand), steps: 6 });
+    } catch (err) {
+      const msg = String(err?.message || err);
+      if (/3036|daily|allocation|neuron/i.test(msg)) throw new HttpError(429, "Kuota AI gratis hari ini habis (reset jam 07.00 WIB).");
+      throw new HttpError(502, `Gagal membuat gambar: ${msg.slice(0, 120)}`);
+    }
+    const b64 = out?.image;
+    if (typeof b64 !== "string" || b64.length < 100) throw new HttpError(502, "Gambar dari AI kosong.");
+    return { image: `data:image/jpeg;base64,${b64}` };
   }
 
   // Cek kredensial & akses model lewat Models API (tidak memakan token). Hasil disimpan 60 detik.
   let accessCache = null;
   async function checkAccess() {
-    if (useWorkersAI) return { ai: true, model: `Workers AI (${model.split("/").pop()}, gratis)`, provider: "workers-ai" };
+    if (useWorkersAI) return { ai: true, images: !!imageAI, model: `Workers AI (${model.split("/").pop()}, gratis)`, provider: "workers-ai" };
     if (accessCache && Date.now() - accessCache.at < 60_000) return accessCache.result;
     let result;
     try {
       await client.models.retrieve(model);
-      result = { ai: true, model };
+      result = { ai: true, images: !!imageAI, model };
     } catch (err) {
       result = { ai: false, model, reason: describeError(err).message };
     }
@@ -458,13 +534,17 @@ Ketentuan:
       }
       if (method === "POST" && pathname === "/api/script") {
         const body = await readBody();
-        requireFields(body, ["brandId", "idea", "format", "expressionTags"]);
+        requireFields(body, ["brandId", "idea", "format"]);
         const n = body.format?.slides;
         if (!Number.isInteger(n) || n < 1 || n > 10) throw new HttpError(400, "Jumlah slide harus 1-10.");
-        if (!Array.isArray(body.expressionTags) || !body.expressionTags.length || !body.expressionTags.every((t) => typeof t === "string"))
-          throw new HttpError(400, "Daftar ekspresi tidak valid.");
         const brand = await getBrand(body.brandId);
         return { status: 200, json: await generateScript({ ...body, brand }) };
+      }
+      if (method === "POST" && pathname === "/api/image") {
+        const body = await readBody();
+        requireFields(body, ["brandId", "prompt"]);
+        const brand = await getBrand(body.brandId);
+        return { status: 200, json: await generateImage({ brand, prompt: body.prompt }) };
       }
       return null;
     } catch (err) {

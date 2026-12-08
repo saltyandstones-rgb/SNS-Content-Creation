@@ -24,11 +24,13 @@ function getApp() {
   const model = useClaude ? env.CLAUDE_MODEL || DEFAULT_MODEL : env.WORKERS_AI_MODEL || "";
   const sig = `${useClaude}|${model}|${env.CLOUDFLARE_ACCOUNT_ID}`;
   if (!cached || cached.sig !== sig) {
+    const cf = env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN ? workersAIRest(env.CLOUDFLARE_ACCOUNT_ID, env.CLOUDFLARE_API_TOKEN) : null;
     cached = {
       sig,
       app: createApp({
         client: useClaude ? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }) : null,
-        workersAI: env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN ? workersAIRest(env.CLOUDFLARE_ACCOUNT_ID, env.CLOUDFLARE_API_TOKEN) : null,
+        workersAI: cf,
+        imageAI: cf, // gambar cover dari Workers AI, juga saat teks memakai Claude
         model: model || undefined,
         knowledgeFiles: () => readDir(KNOWLEDGE, ".md"),
         brandFiles: () => readDir(path.join(KNOWLEDGE, "brands"), ".json"),

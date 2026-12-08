@@ -137,7 +137,7 @@ test("script: catatan tim masuk prompt, slide kurang diminta ulang lalu ditolak"
   const ai = { async run(_m, input) { prompts.push(input.messages[1].content); return { response: short }; } };
   const app = createApp({ client: null, workersAI: ai, knowledgeFiles, brandFiles });
   const out = await app.handleApi("POST", "/api/script", async () => ({
-    brandId: "tokorapi", notes: "promo gratis ongkir", expressionTags: ["senang"],
+    brandId: "tokorapi", notes: "promo gratis ongkir",
     format: { name: "Carousel", plat: "IG", slides: 5 }, idea: { angle: "tips", pillar: "Affiliate & KOL", title: "T", summary: "S" },
   }));
   assert.equal(prompts.length, 2);
@@ -145,4 +145,20 @@ test("script: catatan tim masuk prompt, slide kurang diminta ulang lalu ditolak"
   assert.match(prompts[1], /WAJIB berisi tepat 5/);
   assert.equal(out.status, 502);
   assert.match(out.json.error, /1 dari 5 slide/);
+});
+
+test("gambar: prompt diberi gaya agency + larangan teks, error kuota jelas", async () => {
+  let sent;
+  const img = { async run(model, input) { sent = { model, input }; return { image: "A".repeat(200) }; } };
+  const app = createApp({ client: null, workersAI: fakeAI({}), imageAI: img, knowledgeFiles, brandFiles });
+  const ok = await app.handleApi("POST", "/api/image", async () => ({ brandId: "contohgo", prompt: "a calm desk at night" }));
+  assert.equal(ok.status, 200);
+  assert.match(ok.json.image, /^data:image\/jpeg;base64,/);
+  assert.match(sent.model, /flux/);
+  assert.match(sent.input.prompt, /a calm desk at night.*purple.*No text/s);
+  const noImg = createApp({ client: null, workersAI: fakeAI({}), knowledgeFiles, brandFiles });
+  assert.equal((await noImg.handleApi("POST", "/api/image", async () => ({ brandId: "contohgo", prompt: "x" }))).status, 501);
+  const quota = createApp({ client: null, workersAI: fakeAI({}), imageAI: { async run() { throw new Error("3036: daily free allocation exceeded"); } }, knowledgeFiles, brandFiles });
+  const q = await quota.handleApi("POST", "/api/image", async () => ({ brandId: "contohgo", prompt: "x" }));
+  assert.equal(q.status, 429);
 });

@@ -45,7 +45,7 @@ AI hanya boleh memakai angka, studi kasus, tren, dan momen yang tertulis di sini
 "design": { "theme": "nocturne", "wordmark": "contoh", "badge": "GO!", "logo": "logos/contoh.png" }
 ```
 
-- `theme`: `klasik` (bawaan: latar terang, talent ilustrasi) atau `nocturne` (gelap-ungu: judul tipis + kata kunci tebal, checklist ber-ikon, angka di dalam orbit, kalkulator 3D, dashboard + tombol CTA).
+- `theme`: `klasik` (bawaan: latar terang, tipografi tebal, foto cover dari AI) atau `nocturne` (gelap-ungu: judul tipis + kata kunci tebal, checklist ber-ikon, angka di dalam orbit, kalkulator 3D, dashboard + tombol CTA).
 - `wordmark`: teks logo kalau belum punya file logo. `badge`: label kecil di samping logo (mis. `GO!`).
 - `logo`: file logo di folder `public/` (mis. `public/logos/contoh.png` → tulis `logos/contoh.png`). Kalau diisi, menggantikan `wordmark`.
 

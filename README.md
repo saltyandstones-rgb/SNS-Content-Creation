@@ -36,7 +36,7 @@ Kalau `public/index.html` dibuka langsung sebagai file (tanpa server) atau krede
 - Isi `public/` dan `knowledge/` dikemas ke dalam Worker saat deploy. Setelah mengedit brand atau aturan, jalankan deploy ulang supaya versi online ikut berubah.
 - Penulis teks, urut prioritas:
   1. **Claude**, kalau secret `ANTHROPIC_API_KEY` diatur (berbayar, kualitas terbaik).
-  2. **Workers AI** (Gemma 4 26B) lewat binding `AI` di `wrangler.toml`. Gratis dengan kuota 10.000 neuron/hari (reset 07.00 WIB), cukup untuk ratusan konten per hari. Bahasa Indonesianya di bawah Claude.
+  2. **Workers AI** (Gemma 4 26B) lewat binding `AI` di `wrangler.toml`. Gratis dengan kuota 10.000 neuron/hari (reset 07.00 WIB), cukup untuk sekitar 80 konten lengkap (teks + gambar) per hari. Bahasa Indonesianya di bawah Claude.
   3. **Template**: dipakai otomatis kalau AI gagal atau kuota habis.
 - Secret (dashboard Cloudflare: Workers & Pages → sns-content-studio → Settings → Variables and Secrets):
   - `APP_PASSWORD` (wajib untuk AI): kata sandi tim, supaya kuota/kredit AI tidak dipakai orang lain. Tanpa ini halaman tetap jalan dengan template.
@@ -54,12 +54,13 @@ Environment Variables di Vercel (Project → Settings → Environment Variables)
 Project Vercel tersambung ke repo GitHub: push ke `main` = production, push ke branch lain = link preview.
 
 ## Cara kerjanya
-1. **Brief**: tim menjawab 3 pertanyaan (brand, pilar + catatan, jumlah per format).
+1. **Brief**: tim menjawab 3 pertanyaan: brand, **arahan konten** (wajib, kunci utama: tema, pesan, promo, suasana) + pilar pendukung (opsional), dan jumlah per format.
 2. **Ide** (1 panggilan AI): Claude membuat judul + angle + ringkasan untuk semua slot sekaligus, supaya topiknya bervariasi.
-3. **Script** (1 panggilan AI per konten, 3 berjalan bersamaan): hook, teks per slide, ekspresi talent, caption & hashtag. Format JSON dikunci dengan structured outputs.
-4. **Desain**: teks dimasukkan ke template HTML; pose talent dipilih dari ekspresi yang diminta AI.
-5. **Pengaman di kode** (`polishScript` di `src/core.js`): angka di slide stat harus ada di knowledge brand (kalau tidak, slide diubah jadi poin biasa), sumber hanya yang tertulis di knowledge, highlight harus potongan persis dari headline, hashtag wajib brand selalu ikut.
-6. **Review**: edit teks langsung (preview ikut berubah), ganti pose, acak layout, tulis ulang (AI), unduh PNG, salin caption (satu atau semua sekaligus).
+3. **Script** (1 panggilan AI per konten, 3 berjalan bersamaan): hook, teks per slide, caption & hashtag, dan deskripsi gambar cover. Semuanya mengikuti arahan konten; kalau kata kunci khas arahan tidak muncul di hasil, AI diminta menulis ulang sekali.
+4. **Gambar** (Workers AI FLUX schnell, gratis, ±60 neuron per gambar): foto cover dibuat dari deskripsi AI sesuai arahan, tanpa tulisan dan tanpa kartun. Dipakai di cover (dan CTA tema klasik). Kalau gagal, slide tetap rapi tanpa gambar.
+5. **Desain**: teks & gambar dimasukkan ke template HTML (tema klasik atau nocturne).
+6. **Pengaman di kode** (`polishScript` di `src/core.js`): angka di slide stat harus ada di knowledge brand (kalau tidak, slide diubah jadi poin biasa), sumber hanya yang tertulis di knowledge, highlight harus potongan persis dari headline, hashtag wajib brand selalu ikut.
+7. **Review**: edit teks langsung (preview ikut berubah), ganti gambar (AI), acak layout, tulis ulang (AI), unduh PNG, salin caption (satu atau semua sekaligus).
 
 Hasil racikan terakhir disimpan di browser, jadi kalau halaman tertutup atau dimuat ulang bisa dibuka lagi lewat tombol **Buka hasil terakhir**.
 
@@ -73,7 +74,7 @@ Hasil racikan terakhir disimpan di browser, jadi kalau halaman tertutup atau dim
 | `test/` | Tes otomatis (`npm test`), tanpa memanggil AI sungguhan |
 | `knowledge/brands/*.json` | **Data klien**, satu file per brand. Cara mengisi: [`knowledge/brands/README.md`](knowledge/brands/README.md) |
 | `knowledge/*.md` | Aturan copywriting & katalog angle yang dibaca AI tiap permintaan |
-| `public/index.html` | UI wizard, template desain slide (tema klasik & nocturne), library pose (`POSES`), galeri contoh desain, salinan data contoh untuk mode offline |
+| `public/index.html` | UI wizard, template desain slide (tema klasik & nocturne), galeri contoh desain, salinan data contoh untuk mode offline |
 | `public/fonts/` | Font tema nocturne (Plus Jakarta Sans, Fira Sans Condensed; lisensi OFL) |
 
 Semua file di `knowledge/` dibaca ulang setiap permintaan, jadi bisa diedit tanpa restart server.

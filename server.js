@@ -29,9 +29,11 @@ async function readDir(dir, ext) {
   return Promise.all(files.map(async (file) => ({ file, text: await fs.readFile(path.join(dir, file), "utf8") })));
 }
 
+const CF = env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN ? workersAIRest(env.CLOUDFLARE_ACCOUNT_ID, env.CLOUDFLARE_API_TOKEN) : null;
 const app = createApp({
   client: USE_WORKERS_AI ? null : new Anthropic(),
-  workersAI: USE_WORKERS_AI ? workersAIRest(env.CLOUDFLARE_ACCOUNT_ID, env.CLOUDFLARE_API_TOKEN) : null,
+  workersAI: USE_WORKERS_AI ? CF : null,
+  imageAI: CF, // gambar cover dari Workers AI (butuh akun Cloudflare)
   model: MODEL || undefined,
   knowledgeFiles: () => readDir(path.join(here, "knowledge"), ".md"),
   brandFiles: () => readDir(path.join(here, "knowledge", "brands"), ".json"),
