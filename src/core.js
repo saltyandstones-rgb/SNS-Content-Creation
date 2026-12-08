@@ -6,6 +6,8 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 
 export const DEFAULT_MODEL = "claude-opus-5-5";
+// Model gratis (kuota harian) di Cloudflare Workers AI, dipakai kalau tidak ada kredensial Claude.
+export const DEFAULT_WORKERS_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -145,9 +147,12 @@ ${JSON.stringify(brand.topics, null, 2)}
  * @param {() => Promise<{file:string,text:string}[]>} opts.knowledgeFiles  aturan .md
  * @param {() => Promise<{file:string,text:string}[]>} opts.brandFiles      file brand .json
  * @param {string} [opts.missingKeyHint]  pesan saat kredensial Claude belum ada
+ * @param {object} [opts.workersAI]  binding env.AI Cloudflare; kalau diisi (dan `client` kosong) teks ditulis Workers AI
  */
-export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brandFiles, missingKeyHint }) {
+export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brandFiles, missingKeyHint, workersAI }) {
   const keyHint = missingKeyHint || "Kredensial Claude belum diatur.";
+  const useWorkersAI = !client && !!workersAI;
+  if (useWorkersAI && !model.startsWith("@")) model = DEFAULT_WORKERS_AI_MODEL;
 
   async function loadBrands() {
     return parseBrandFiles(await brandFiles());
@@ -159,7 +164,44 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
     return brand;
   }
 
-  async function askClaude({ schema, userText, effort = "medium" }) {
+  // Workers AI (Llama): JSON mode + validasi zod. Field yang kosong/hilang dirapikan dulu oleh `normalize`.
+  async function askWorkersAI({ schema, userText, normalize }) {
+    const system = systemPrompt(await knowledgeFiles())
+      .map((b) => b.text)
+      .join("\n");
+    let out;
+    try {
+      out = await workersAI.run(model, {
+        messages: [
+          { role: "system", content: `${system}\n\nSelalu tulis dalam bahasa Indonesia yang natural. Jawab HANYA dengan JSON sesuai skema.` },
+          { role: "user", content: userText },
+        ],
+        response_format: { type: "json_schema", json_schema: z.toJSONSchema(schema) },
+        max_tokens: 4096,
+        temperature: 0.7,
+      });
+    } catch (err) {
+      const msg = String(err?.message || err);
+      if (/3036|daily|allocation|neuron/i.test(msg))
+        throw new HttpError(429, "Kuota AI gratis hari ini habis (reset jam 07.00 WIB). Sementara memakai template.");
+      if (/JSON Mode couldn't be met/i.test(msg)) throw new HttpError(502, "Jawaban AI tidak sesuai format.");
+      throw new HttpError(502, `Workers AI error: ${msg.slice(0, 160)}`);
+    }
+    let data = out?.response;
+    if (typeof data === "string") {
+      try {
+        data = JSON.parse(data.slice(data.indexOf("{"), data.lastIndexOf("}") + 1));
+      } catch {
+        throw new HttpError(502, "Jawaban AI bukan JSON yang valid.");
+      }
+    }
+    const parsed = schema.safeParse(normalize ? normalize(data) : data);
+    if (!parsed.success) throw new HttpError(502, `Jawaban AI tidak sesuai format (${parsed.error.issues[0].path.join(".")}).`);
+    return { data: parsed.data, usage: out?.usage };
+  }
+
+  async function askClaude({ schema, userText, effort = "medium", normalize }) {
+    if (useWorkersAI) return askWorkersAI({ schema, userText, normalize });
     const response = await client.beta.messages.parse({
       model,
       max_tokens: 16000,
@@ -205,7 +247,14 @@ Aturan:
 - summary 1 kalimat (maks 120 karakter).
 - Jangan ada dua ide dengan topik DAN angle yang sama.
 - pillar harus salah satu pilar dari knowledge brand.`;
-    const { data, usage } = await askClaude({ schema, userText });
+    const allowed = new Map(slots.map((s) => [s.slot, s.angles]));
+    const normalize = (d) => ({
+      ideas: (d?.ideas || []).map((x, i) => {
+        const ok = allowed.get(x?.slot) || slots[i]?.angles || [];
+        return { ...x, slot: Number.isInteger(x?.slot) ? x.slot : i, angle: ok.includes(x?.angle) ? x.angle : ok[0], title: String(x?.title || ""), summary: String(x?.summary || "") };
+      }),
+    });
+    const { data, usage } = await askClaude({ schema, userText, normalize });
     return { ideas: data.ideas, usage };
   }
 
@@ -245,13 +294,32 @@ Ketentuan:
 - expression: 1-3 tag ekspresi wajah/gestur talent yang paling cocok untuk slide cover, dipilih dari daftar yang tersedia.
 - motion: ${format.motion ? "arahan animasi singkat per slide (contoh: 'headline masuk dari bawah, talent slide dari kanan')." : 'isi "" (bukan konten motion).'}
 - hashtags tanpa tanda #.`;
-    const { data, usage } = await askClaude({ schema, userText });
+    const str = (v) => (typeof v === "string" ? v : v == null ? "" : String(v));
+    const roles = ["cover", "single", "stat", "quote", "point", "list", "cta"];
+    const normalize = (d) => ({
+      hook: str(d?.hook),
+      expression: (Array.isArray(d?.expression) ? d.expression : []).filter((t) => expressionTags.includes(t)),
+      slides: (Array.isArray(d?.slides) ? d.slides : []).map((x) => ({
+        role: roles.includes(x?.role) ? x.role : "point",
+        headline: str(x?.headline),
+        highlight: str(x?.highlight),
+        body: str(x?.body),
+        stat: str(x?.stat),
+        source: str(x?.source),
+        items: Array.isArray(x?.items) ? x.items.map(str) : [],
+        motion: str(x?.motion),
+      })),
+      caption: str(d?.caption),
+      hashtags: Array.isArray(d?.hashtags) ? d.hashtags.map(str) : [],
+    });
+    const { data, usage } = await askClaude({ schema, userText, normalize });
     return { script: data, usage };
   }
 
   // Cek kredensial & akses model lewat Models API (tidak memakan token). Hasil disimpan 60 detik.
   let accessCache = null;
   async function checkAccess() {
+    if (useWorkersAI) return { ai: true, model: `Workers AI (${model.split("/").pop()}, gratis)`, provider: "workers-ai" };
     if (accessCache && Date.now() - accessCache.at < 60_000) return accessCache.result;
     let result;
     try {

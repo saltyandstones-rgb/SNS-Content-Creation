@@ -1,25 +1,28 @@
 // Cloudflare Worker: versi online dari server.js.
 // - File di public/ (index.html, font, logo) disajikan Cloudflare sebagai static assets.
 // - Isi knowledge/ dikemas saat deploy (scripts/build-worker-data.mjs).
-// - Secret yang wajib diatur di Cloudflare: ANTHROPIC_API_KEY dan APP_PASSWORD.
-// - Semua /api/* dikunci dengan APP_PASSWORD supaya kredit Claude tidak dipakai orang lain.
-//   Kalau APP_PASSWORD belum diatur, API menolak semua permintaan.
+// - Penulis teks: Claude kalau secret ANTHROPIC_API_KEY ada; kalau tidak, Workers AI gratis
+//   (binding "AI", kuota 10.000 neuron/hari). Kalau dua-duanya gagal, halaman memakai template.
+// - /api/brands dan /api/health terbuka. /api/ideas & /api/script (yang memakai kuota AI)
+//   dikunci dengan secret APP_PASSWORD. Tanpa APP_PASSWORD, AI dimatikan dan halaman memakai template.
 
 import Anthropic from "@anthropic-ai/sdk";
 import { createApp, DEFAULT_MODEL } from "./src/core.js";
 import { knowledgeFiles, brandFiles } from "./build/worker-data.js";
 
-let cached = null; // { key, model, app } per isolate
+let cached = null; // { sig, app } per isolate
 
 function getApp(env) {
-  const model = env.CLAUDE_MODEL || DEFAULT_MODEL;
-  if (!cached || cached.key !== env.ANTHROPIC_API_KEY || cached.model !== model) {
+  const useClaude = !!env.ANTHROPIC_API_KEY;
+  const model = useClaude ? env.CLAUDE_MODEL || DEFAULT_MODEL : env.WORKERS_AI_MODEL || "";
+  const sig = `${useClaude}|${env.ANTHROPIC_API_KEY || ""}|${model}`;
+  if (!cached || cached.sig !== sig) {
     cached = {
-      key: env.ANTHROPIC_API_KEY,
-      model,
+      sig,
       app: createApp({
-        client: new Anthropic({ apiKey: env.ANTHROPIC_API_KEY || "", baseURL: env.ANTHROPIC_BASE_URL || undefined }),
-        model,
+        client: useClaude ? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined }) : null,
+        workersAI: env.AI,
+        model: model || undefined,
         knowledgeFiles: async () => knowledgeFiles,
         brandFiles: async () => brandFiles,
         missingKeyHint: "Atur secret ANTHROPIC_API_KEY di Cloudflare (Workers → sns-content-studio → Settings → Variables and Secrets).",
@@ -49,34 +52,39 @@ function json(status, body) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (!url.pathname.startsWith("/api/")) return json(404, { error: "Tidak ditemukan." });
 
-    if (url.pathname.startsWith("/api/")) {
-      const isHealth = url.pathname === "/api/health";
-      if (!env.APP_PASSWORD) {
-        const reason = "Secret APP_PASSWORD belum diatur di Cloudflare, jadi AI dikunci.";
-        return isHealth ? json(200, { ai: false, reason }) : json(503, { error: reason });
+    const readBody = async () => {
+      try {
+        return await request.json();
+      } catch {
+        return null;
       }
-      if (!env.ANTHROPIC_API_KEY && isHealth) {
-        return json(200, { ai: false, reason: "Secret ANTHROPIC_API_KEY belum diatur di Cloudflare." });
-      }
-      if (!(await passwordOk(request, env))) {
-        return isHealth
-          ? json(200, { ai: false, locked: true, reason: "Masukkan kata sandi aplikasi untuk memakai AI." })
-          : json(401, { error: "Kata sandi aplikasi salah atau belum dimasukkan." });
-      }
-      if (request.method === "POST" && Number(request.headers.get("content-length") || 0) > 1_000_000) {
-        return json(413, { error: "Permintaan terlalu besar." });
-      }
-      const out = await getApp(env).handleApi(request.method, url.pathname, async () => {
-        try {
-          return await request.json();
-        } catch {
-          return null;
-        }
-      });
-      if (out) return json(out.status, out.json);
+    };
+    const run = async () => {
+      const out = await getApp(env).handleApi(request.method, url.pathname, readBody);
+      return out ? json(out.status, out.json) : json(404, { error: "Tidak ditemukan." });
+    };
+
+    if (url.pathname === "/api/brands") return run();
+
+    const isHealth = url.pathname === "/api/health";
+    if (!env.ANTHROPIC_API_KEY && !env.AI) {
+      const reason = "Belum ada AI yang tersambung (ANTHROPIC_API_KEY atau binding Workers AI).";
+      return isHealth ? json(200, { ai: false, reason }) : json(503, { error: reason });
     }
-
-    return json(404, { error: "Tidak ditemukan." });
+    if (!env.APP_PASSWORD) {
+      const reason = "Secret APP_PASSWORD belum diatur di Cloudflare, jadi AI dikunci.";
+      return isHealth ? json(200, { ai: false, reason }) : json(503, { error: reason });
+    }
+    if (!(await passwordOk(request, env))) {
+      return isHealth
+        ? json(200, { ai: false, locked: true, reason: "Masukkan kata sandi aplikasi untuk memakai AI." })
+        : json(401, { error: "Kata sandi aplikasi salah atau belum dimasukkan." });
+    }
+    if (request.method === "POST" && Number(request.headers.get("content-length") || 0) > 1_000_000) {
+      return json(413, { error: "Permintaan terlalu besar." });
+    }
+    return run();
   },
 };

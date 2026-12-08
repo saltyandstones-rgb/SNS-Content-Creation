@@ -25,9 +25,13 @@ Kalau `public/index.html` dibuka langsung sebagai file (tanpa server) atau krede
 `worker.js` menjalankan aplikasi yang sama di Cloudflare. Logikanya sama dengan server lokal (`src/core.js`).
 
 - Isi `public/` disajikan sebagai static assets dan `knowledge/` dikemas saat deploy. Setelah mengedit brand atau aturan, jalankan deploy ulang supaya versi online ikut berubah.
-- Secret yang wajib diatur (di dashboard Cloudflare: Workers & Pages → sns-content-studio → Settings → Variables and Secrets):
-  - `ANTHROPIC_API_KEY`: API key Claude dari console.anthropic.com
-  - `APP_PASSWORD`: kata sandi untuk tim. Tanpa ini AI dikunci, supaya kredit Claude tidak dipakai orang lain.
+- Penulis teks, urut prioritas:
+  1. **Claude**, kalau secret `ANTHROPIC_API_KEY` diatur (berbayar, kualitas terbaik).
+  2. **Workers AI** (Llama 3.3 70B) lewat binding `AI` di `wrangler.toml`. Gratis dengan kuota 10.000 neuron/hari (reset 07.00 WIB), kira-kira belasan konten per hari. Bahasa Indonesianya di bawah Claude.
+  3. **Template**: dipakai otomatis kalau AI gagal atau kuota habis.
+- Secret (dashboard Cloudflare: Workers & Pages → sns-content-studio → Settings → Variables and Secrets):
+  - `APP_PASSWORD` (wajib untuk AI): kata sandi tim, supaya kuota/kredit AI tidak dipakai orang lain. Tanpa ini halaman tetap jalan dengan template.
+  - `ANTHROPIC_API_KEY` (opsional): API key Claude dari console.anthropic.com.
 - Deploy: `npm run deploy` (butuh `CLOUDFLARE_API_TOKEN` atau `npx wrangler login`).
 
 ## Cara kerjanya

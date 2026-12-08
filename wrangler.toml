@@ -4,7 +4,7 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Mengemas index.html + knowledge/ sebelum setiap deploy/dev.
+# Mengemas knowledge/ sebelum setiap deploy/dev.
 [build]
 command = "node scripts/build-worker-data.mjs"
 
@@ -12,9 +12,14 @@ command = "node scripts/build-worker-data.mjs"
 [assets]
 directory = "public"
 
+# Workers AI: AI gratis (kuota harian) dipakai kalau secret ANTHROPIC_API_KEY tidak ada.
+[ai]
+binding = "AI"
+
 [vars]
 CLAUDE_MODEL = "claude-opus-5-5"
+WORKERS_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 
 # Secret (JANGAN ditulis di file ini). Atur sekali dengan:
-#   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put ANTHROPIC_API_KEY   (opsional; tanpa ini dipakai Workers AI gratis)
 #   npx wrangler secret put APP_PASSWORD
