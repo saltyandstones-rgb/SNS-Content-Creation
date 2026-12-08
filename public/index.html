@@ -106,6 +106,8 @@
   ol.script em{display:block;color:#8a8794;font-size:11.5px;font-style:normal;margin-top:3px}
   .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:40;animation:pop .2s}
   .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:10px;flex-wrap:wrap}
+  .brief{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+  .brief b{color:var(--ink);font-weight:600}
   .topbar .acts{display:flex;gap:8px;flex-wrap:wrap}
   .ed{display:block;width:100%;min-height:0;margin:4px 0;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px;resize:vertical;background:#fff}
   .ed:focus,.ed-cap:focus{outline:2px solid var(--acc-soft);border-color:var(--acc)}
@@ -357,7 +359,7 @@
       <div class="center"><button class="btn ghost sm" id="stopBtn" onclick="stopRun()">Hentikan</button></div>
     </div>
     <div class="topbar hidden" id="doneBar">
-      <div><div class="kicker">Selesai</div><h2 style="margin:4px 0 0;letter-spacing:-.02em" id="doneTitle"></h2></div>
+      <div><div class="kicker">Selesai</div><h2 style="margin:4px 0 0;letter-spacing:-.02em" id="doneTitle"></h2><div class="brief" id="briefLine"></div></div>
       <div class="acts"><button class="btn soft" id="copyAllBtn" onclick="copyAllCaptions()">Salin semua caption</button><button class="btn sm" onclick="resetAll()">Racik lagi</button></div>
     </div>
     <div class="grid" id="grid"></div>
@@ -920,10 +922,17 @@ function nocturneHTML(item, idx, still, brand, fmt){
     }
     case 'n-cta': {
       const steps = (s.items&&s.items.length?s.items:['Mulai','Berjalan','Pantau']).slice(0,3);
+      // Tata letak mengikuti panjang teks: judul → teks pendukung → dashboard (dipendekkan kalau perlu).
+      const hfs = nxFit(s.headline,64,56,80);
+      const hLines = String(s.headline).split('\n').reduce((n,l)=>n+Math.max(1,Math.ceil(l.length/(hfs>60?25:29))),0);
+      const subTop = Math.max(445, 212 + hLines*hfs + 36);
+      const bfs = String(s.body||'').length>70 ? 29 : 35;
+      const bLines = s.body ? Math.ceil(s.body.length/(bfs>30?40:50)) : 0;
+      const dashTop = Math.max(520, subTop + bLines*bfs*1.2 + 50), dashH = Math.max(400, Math.min(532, 1110 - dashTop));
       inner = `${nxWordmark(brand)}<div class="glow ct-g"></div><div class="abs ct-o"></div>
-        <div class="abs h a1" style="font-size:${nxFit(s.headline,64,56,80)}px">${nxText(s.headline, s.hl, s.strong)}</div>
-        ${s.body?`<div class="abs nsub a2">${esc(s.body)}</div>`:''}
-        <div class="dash a2"><div class="scr"><span class="lab">${esc(s.panel||'Dashboard')}</span>
+        <div class="abs h a1" style="font-size:${hfs}px">${nxText(s.headline, s.hl, s.strong)}</div>
+        ${s.body?`<div class="abs nsub a2" style="top:${subTop}px;width:860px;font-size:${bfs}px">${esc(s.body)}</div>`:''}
+        <div class="dash a2" style="top:${Math.round(dashTop)}px;height:${Math.round(dashH)}px"><div class="scr"><span class="lab">${esc(s.panel||'Dashboard')}</span>
           <svg xmlns="http://www.w3.org/2000/svg" class="ch" viewBox="0 0 810 240" preserveAspectRatio="none"><g stroke="rgba(255,255,255,.06)" stroke-width="1.5"><path d="M0 40H810M0 115H810M0 190H810"/></g><path d="M0 225C60 215 110 190 180 186S280 180 330 168 420 120 490 122 590 140 640 132 720 100 760 80 790 66 810 66" fill="none" stroke="#a98bfa" stroke-width="2.4"/></svg>
           <div class="steps">${steps.map((x,i)=>`<div><span class="lab">${esc(x)}</span><i><b style="width:${[100,72,78][i]}%"></b></i></div>`).join('')}</div></div></div>
         <div class="abs pill a3">${esc(s.button||brand.cta)}${nxIcon('arrow')}</div>${foot}`;
@@ -1042,6 +1051,7 @@ async function startRun(){
   state.items=[]; state.demo=false; $('copyAllBtn').classList.remove('hidden'); state.stop=false; state.running=true; state.ctrl = new AbortController();
   $('grid').innerHTML=''; $('progBlock').classList.remove('hidden'); $('doneBar').classList.add('hidden');
   const used = new Set(), total = queue.length;
+  state.brief = {brand:brand.id, pillars:[...state.pillars], notes:$('notes').value.trim(), counts:{...state.counts}};
   const upd = d => { $('progNum').innerHTML = `${d}<span>/${total}</span>`; $('progBar').style.width = (d/total*100)+'%'; };
   upd(0);
   let done = 0;
@@ -1057,11 +1067,13 @@ async function startRun(){
   state.running=false;
   $('progBlock').classList.add('hidden'); $('doneBar').classList.remove('hidden');
   $('doneTitle').textContent = `${done} konten untuk ${brand.name}`;
+  renderBrief();
   saveResults();
 }
 
 /* Mode template (tanpa AI) */
 async function runTemplate(brand, queue, used, upd){
+  if(state.brief?.notes) toast('Catatan brief hanya dibaca AI; mode template tidak bisa memakainya.', 5000);
   // tahap 1: tulis ide (kartu muncul dengan judul)
   $('progLabel').textContent = 'Menulis ide & script…';
   for(const fmt of queue){
@@ -1096,10 +1108,16 @@ async function api(url, body){
 async function runAI(brand, queue, upd){
   $('progLabel').textContent = 'AI menyusun ide dari knowledge brand…';
   const slots = queue.map((f,i)=>({slot:i, formatName:f.name, platform:f.plat, slides:f.slides, angles:f.angles}));
-  const {ideas} = await api('/api/ideas', {brandId:brand.id, pillars:state.pillars, notes:$('notes').value, slots, angles:ANGLE_LIST});
+  const notes = state.brief.notes;
+  const {ideas} = await api('/api/ideas', {brandId:brand.id, pillars:state.pillars, notes, slots, angles:ANGLE_LIST});
+  const used = new Set();
   queue.forEach((fmt,i)=>{
-    const idea = ideas.find(x=>x.slot===i) || ideas[i];
-    if(!idea) return;
+    let idea = ideas.find(x=>x.slot===i);
+    if(!idea){
+      // AI tidak memberi ide untuk slot ini: ambil dari template supaya jumlah konten tetap sesuai brief.
+      const {topic, angle} = generateIdea(brand, fmt, state.pillars, used), b = buildScript(brand, fmt, topic, angle);
+      idea = {angle, pillar:topic.pillar, title:b.title, summary:b.summary};
+    }
     const item = {id:Math.random().toString(36).slice(2,8), brand:brand.id, fmt:fmt.id, angle:idea.angle, pillar:idea.pillar,
       title:idea.title, summary:idea.summary, hook:'', expr:[], slides:[], caption:'', talent:rnd(TALENTS).id, pose:1, source:'ai'};
     state.items.push(item); renderCard(item, true);
@@ -1110,7 +1128,7 @@ async function runAI(brand, queue, upd){
     while(next < state.items.length && !state.stop){
       const item = state.items[next++], fmt = FORMATS.find(f=>f.id===item.fmt);
       try {
-        const {script} = await api('/api/script', {brandId:brand.id, format:fmt, expressionTags:EXPR_TAGS,
+        const {script} = await api('/api/script', {brandId:brand.id, format:fmt, expressionTags:EXPR_TAGS, notes,
           idea:{angle:item.angle, pillar:item.pillar, title:item.title, summary:item.summary}});
         applyAIScript(item, fmt, script);
       } catch(e){
@@ -1166,7 +1184,7 @@ function resetAll(){ FORMATS.forEach(f=>state.counts[f.id]=0); state.items=[]; g
 
 function renderCard(item, pending){
   const fmt = FORMATS.find(f=>f.id===item.fmt);
-  const html = `<div class="thumb">${pending?'':frame(item,0,78)}</div><div style="min-width:0"><span class="badge">${fmt.name} · ${ANGLE_NAMES[item.angle]}</span><h4>${esc(item.title)}</h4>${pending?'<div class="skel" style="width:90%"></div><div class="skel" style="width:60%"></div>':`<p>${esc(item.summary)}</p>`}</div>`;
+  const html = `<div class="thumb">${pending?'':frame(item,0,78)}</div><div style="min-width:0"><span class="badge">${fmt.name} · ${ANGLE_NAMES[item.angle]}</span>${item.pillar?`<span class="src-tag">${esc(item.pillar)}</span>`:''}<h4>${esc(item.title)}</h4>${pending?'<div class="skel" style="width:90%"></div><div class="skel" style="width:60%"></div>':`<p>${esc(item.summary)}</p>`}</div>`;
   let el = document.getElementById('c_'+item.id);
   if(!el){ el = document.createElement('div'); el.id='c_'+item.id; $('grid').appendChild(el); }
   el.className = 'card'+(pending?' pending':''); el.innerHTML = html;
@@ -1234,17 +1252,29 @@ function editCaption(v){ cur().caption = v; saveResults(); }
 
 /* Simpan hasil terakhir di browser ini */
 function store(k, v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k, typeof v==='string'?v:JSON.stringify(v)); }catch(e){} }
-function saveResults(){ if(state.demo || !state.items.length) return; store('lastRun', {at:Date.now(), items:state.items}); }
+function saveResults(){ if(state.demo || !state.items.length) return; store('lastRun', {at:Date.now(), items:state.items, brief:state.brief}); }
+// Ringkasan brief di atas hasil, untuk dicocokkan dengan konten yang jadi.
+function renderBrief(){
+  const b = state.brief, el = $('briefLine');
+  if(!b || state.demo){ el.innerHTML=''; return; }
+  const want = FORMATS.filter(f=>b.counts[f.id]).map(f=>{
+    const got = state.items.filter(it=>it.fmt===f.id).length;
+    return `${b.counts[f.id]} ${f.name}${got<b.counts[f.id]?` <span style="color:#b3261e">(jadi ${got})</span>`:''}`;
+  }).join(', ');
+  const offPillar = b.pillars.length ? state.items.filter(it=>!b.pillars.includes(it.pillar)).length : 0;
+  el.innerHTML = `Brief: <b>${esc(BRANDS.find(x=>x.id===b.brand)?.name||b.brand)}</b> · Pilar: <b>${b.pillars.length?b.pillars.map(esc).join(', '):'semua'}</b>${offPillar?` <span style="color:#b3261e">(${offPillar} di luar pilar)</span>`:''} · ${want}${b.notes?`<br>Catatan: “${esc(b.notes)}”`:''}`;
+}
 function loadLast(){ try{ const j = JSON.parse(localStorage.getItem('lastRun')||'null'); return j && Array.isArray(j.items) && j.items.length ? j : null; }catch(e){ return null; } }
 function showLast(){
   const last = loadLast(); if(!last) return;
   const items = last.items.filter(it=>BRANDS.some(b=>b.id===it.brand) && FORMATS.some(f=>f.id===it.fmt));
   if(!items.length){ toast('Brand untuk hasil terakhir sudah tidak ada.'); return; }
-  state.items = items; state.demo = false; state.brand = items[0].brand;
+  state.items = items; state.demo = false; state.brand = items[0].brand; state.brief = last.brief || null;
   go(4);
   $('grid').innerHTML=''; $('progBlock').classList.add('hidden'); $('doneBar').classList.remove('hidden'); $('copyAllBtn').classList.remove('hidden');
   $('doneTitle').textContent = `${items.length} konten terakhir · ${new Date(last.at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}`;
   items.forEach(it=>renderCard(it,false));
+  renderBrief();
 }
 function copyAllCaptions(){
   const fmtName = id => FORMATS.find(f=>f.id===id)?.name || id;
@@ -1264,7 +1294,7 @@ async function redesign(){
   if(state.ai){
     const btn = document.getElementById('redesignBtn'); if(btn){ btn.disabled=true; btn.textContent='AI menulis ulang…'; }
     try {
-      const {script} = await api('/api/script', {brandId:brand.id, format:fmt, expressionTags:EXPR_TAGS, previous:it.hook,
+      const {script} = await api('/api/script', {brandId:brand.id, format:fmt, expressionTags:EXPR_TAGS, previous:it.hook, notes:state.brief?.notes||'',
         idea:{angle:it.angle, pillar:it.pillar, title:it.title, summary:it.summary}});
       applyAIScript(it, fmt, script);
       if(state.open===it.id) refresh(); else renderCard(it,false);
@@ -1343,7 +1373,7 @@ function showDemo(){
   state.demo = true;
   go(4);
   $('grid').innerHTML=''; $('progBlock').classList.add('hidden'); $('doneBar').classList.remove('hidden'); $('copyAllBtn').classList.add('hidden');
-  $('doneTitle').textContent = 'Contoh desain · tema nocturne';
+  $('doneTitle').textContent = 'Contoh desain · tema nocturne'; $('briefLine').innerHTML='';
   state.items.forEach(it=>renderCard(it,false));
 }
 

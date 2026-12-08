@@ -1,7 +1,8 @@
 // Server lokal: menyajikan index.html dan menyambungkannya ke Claude.
 // Jalankan: npm install && npm start  → buka http://localhost:3000
 //
-// Kredensial: `ant auth login` (disarankan) atau ANTHROPIC_API_KEY di .env / environment.
+// Kredensial: `ant auth login` / ANTHROPIC_API_KEY di .env, atau CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN
+// di .env untuk Workers AI gratis.
 // Server hanya mendengarkan di 127.0.0.1 (tidak terbuka ke jaringan).
 // Versi online (Cloudflare Worker) ada di worker.js; logika keduanya sama, di src/core.js.
 
@@ -11,12 +12,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { createApp, DEFAULT_MODEL } from "./src/core.js";
+import { workersAIRest } from "./src/workers-ai-rest.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 await loadDotEnv(path.join(here, ".env"));
 
 const PORT = Number(process.env.PORT || 3000);
-const MODEL = process.env.CLAUDE_MODEL || DEFAULT_MODEL;
+// Tanpa kredensial Claude tapi ada akun Cloudflare → pakai Workers AI gratis (sama seperti versi online).
+const env = process.env;
+const USE_WORKERS_AI = !env.ANTHROPIC_API_KEY && !!(env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN);
+const MODEL = USE_WORKERS_AI ? env.WORKERS_AI_MODEL || "" : env.CLAUDE_MODEL || DEFAULT_MODEL;
 
 // Semua file di knowledge/ dibaca ulang tiap permintaan, jadi bisa diedit tanpa restart.
 async function readDir(dir, ext) {
@@ -25,8 +30,9 @@ async function readDir(dir, ext) {
 }
 
 const app = createApp({
-  client: new Anthropic(),
-  model: MODEL,
+  client: USE_WORKERS_AI ? null : new Anthropic(),
+  workersAI: USE_WORKERS_AI ? workersAIRest(env.CLOUDFLARE_ACCOUNT_ID, env.CLOUDFLARE_API_TOKEN) : null,
+  model: MODEL || undefined,
   knowledgeFiles: () => readDir(path.join(here, "knowledge"), ".md"),
   brandFiles: () => readDir(path.join(here, "knowledge", "brands"), ".json"),
   missingKeyHint: "Jalankan `ant auth login` atau isi ANTHROPIC_API_KEY di .env.",
@@ -97,7 +103,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "127.0.0.1", () => {
-  console.log(`SNS Content Studio berjalan di http://localhost:${PORT}  (model: ${MODEL})`);
+  console.log(`SNS Content Studio berjalan di http://localhost:${PORT}  (${USE_WORKERS_AI ? "Workers AI" : `Claude: ${MODEL}`})`);
 });
 
 // Pembaca .env sederhana (tanpa dependensi). Variabel yang sudah ada di environment tidak ditimpa.

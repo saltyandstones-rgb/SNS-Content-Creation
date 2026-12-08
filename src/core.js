@@ -137,6 +137,8 @@ ${JSON.stringify(brand.topics, null, 2)}
 </brand>`;
 }
 
+const cleanNotes = (n) => (typeof n === "string" ? n.trim().slice(0, 500) : "");
+
 // ---------------------------------------------------------------------------
 // Rapikan script dari AI (berlaku untuk Claude maupun Workers AI)
 // ---------------------------------------------------------------------------
@@ -276,7 +278,7 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
     const userText = `${brandBlock(brand)}
 
 Fokus pilar: ${pillars.length ? pillars.join(", ") : "bebas, campur semua pilar"}
-Catatan dari tim: ${typeof notes === "string" && notes.trim() ? notes.trim().slice(0, 500) : "(tidak ada)"}
+Catatan dari tim: ${cleanNotes(notes) || "(tidak ada)"}${cleanNotes(notes) ? "\n(Catatan tim WAJIB tercermin di ide yang relevan, terutama promo/momen yang disebut.)" : ""}
 
 Buat tepat ${slots.length} ide konten, satu untuk setiap slot berikut. Untuk tiap slot, pilih angle HANYA dari daftar angle yang diizinkan di slot itu.
 ${slots.map((s) => `- slot ${s.slot}: ${s.formatName} (${s.platform}), ${s.slides} slide, angle yang diizinkan: ${s.angles.join(", ")}`).join("\n")}
@@ -285,7 +287,7 @@ Aturan:
 - Judul maksimal 90 karakter, tajam, spesifik, tidak clickbait murahan.
 - summary 1 kalimat (maks 120 karakter).
 - Jangan ada dua ide dengan topik DAN angle yang sama.
-- pillar harus salah satu pilar dari knowledge brand.`;
+- pillar harus ${pillars.length ? `salah satu dari: ${pillars.join(", ")}` : "salah satu pilar dari knowledge brand"}.`;
     const allowed = new Map(slots.map((s) => [s.slot, s.angles]));
     const normalize = (d) => ({
       ideas: (Array.isArray(d?.ideas) ? d.ideas : []).map((x, i) => {
@@ -293,24 +295,33 @@ Aturan:
         return { ...x, slot: Number.isInteger(x?.slot) ? x.slot : i, pillar: String(x?.pillar || ""), angle: ok.includes(x?.angle) ? x.angle : ok[0], title: String(x?.title || ""), summary: String(x?.summary || "") };
       }),
     });
-    // Pilar harus persis salah satu pilar brand (dipakai juga untuk cadangan template di halaman).
-    const fixPillar = (p, i) => {
-      const hit = brandPillars.find((b) => b.toLowerCase() === String(p).trim().toLowerCase());
-      if (hit) return hit;
-      const pool = pillars.length ? pillars : brandPillars;
-      return pool[i % pool.length];
-    };
+    // Pilar harus salah satu pilar yang dipilih tim (atau pilar brand kalau tim tidak memilih).
+    const pool = pillars.length ? pillars : brandPillars;
+    const fixPillar = (p, i) => pool.find((b) => b.toLowerCase() === String(p).trim().toLowerCase()) || pool[i % pool.length];
     const example = JSON.stringify({
       ideas: slots.map((sl) => ({ slot: sl.slot, pillar: "<pilar dari knowledge brand>", angle: sl.angles[0], title: "<judul, maks 12 kata>", summary: "<1 kalimat, maks 20 kata>" })),
     });
     const { data, usage } = await askClaude({ schema, userText, normalize, example });
-    const ideas = data.ideas.filter((x) => x.title.trim()).map((x, i) => ({ ...x, pillar: fixPillar(x.pillar, i) }));
+    // Satu ide per slot: slot kembar/salah dipindah ke slot yang masih kosong. Slot yang tetap kosong
+    // dikembalikan di `missing` supaya halaman mengisinya dari template (jumlah konten tetap sesuai brief).
+    const good = data.ideas.filter((x) => x.title.trim());
+    const bySlot = new Map();
+    const rest = [];
+    for (const x of good) (allowed.has(x.slot) && !bySlot.has(x.slot) ? bySlot.set(x.slot, x) : rest.push(x));
+    for (const s of slots) if (!bySlot.has(s.slot) && rest.length) bySlot.set(s.slot, rest.shift());
+    const ideas = slots
+      .filter((s) => bySlot.has(s.slot))
+      .map((s, i) => {
+        const x = bySlot.get(s.slot);
+        return { ...x, slot: s.slot, angle: s.angles.includes(x.angle) ? x.angle : s.angles[0], pillar: fixPillar(x.pillar, i) };
+      });
     if (!ideas.length) throw new HttpError(502, "AI tidak menghasilkan ide.");
-    return { ideas, usage };
+    const missing = slots.filter((s) => !bySlot.has(s.slot)).map((s) => s.slot);
+    return { ideas, missing, usage };
   }
 
   // 2) Script per ide: hook, teks per slide, ekspresi talent, caption.
-  async function generateScript({ brand, idea, format, expressionTags, previous }) {
+  async function generateScript({ brand, idea, format, expressionTags, previous, notes }) {
     const schema = z.object({
       hook: z.string(),
       expression: z.array(z.enum(expressionTags)),
@@ -334,10 +345,10 @@ Aturan:
 Tulis script lengkap untuk konten ini:
 - Format: ${format.name} (${format.plat}), TEPAT ${format.slides} slide${format.motion ? ", berupa video motion pendek (loop 4:5)" : ""}
 - Angle: ${idea.angle}
-- Pilar: ${idea.pillar}
+- Pilar: ${idea.pillar} (ambil fakta, angka, dan contoh dari topik dengan pilar ini)
 - Judul: ${idea.title}
 - Ringkasan: ${idea.summary}
-${previous ? `\nIni permintaan DESAIN ULANG. Versi sebelumnya memakai hook: "${previous}". Buat versi yang jelas berbeda (hook, sudut, dan struktur).` : ""}
+${cleanNotes(notes) ? `- Catatan dari tim: ${cleanNotes(notes)}\n  (Kalau relevan dengan konten ini, catatan tim wajib muncul di slide terakhir/CTA dan caption.)\n` : ""}${previous ? `\nIni permintaan DESAIN ULANG. Versi sebelumnya memakai hook: "${previous}". Buat versi yang jelas berbeda (hook, sudut, dan struktur).` : ""}
 
 Ketentuan:
 - slides harus berisi tepat ${format.slides} item dan mengikuti struktur di aturan copywriting.
@@ -379,9 +390,20 @@ Ketentuan:
       caption: "<caption, 3-5 kalimat pendek>",
       hashtags: ["<hashtag tanpa #>"],
     });
-    const { data, usage } = await askClaude({ schema, userText, normalize, example });
+    // Jumlah slide harus sesuai format. Kalau kurang, minta sekali lagi dengan penegasan.
+    let { data, usage } = await askClaude({ schema, userText, normalize, example });
+    if (data.slides.length < format.slides) {
+      const retry = await askClaude({
+        schema,
+        normalize,
+        example,
+        userText: `${userText}\n\nPENTING: jawaban sebelumnya hanya berisi ${data.slides.length} slide. slides WAJIB berisi tepat ${format.slides} item.`,
+      }).catch(() => null);
+      if (retry && retry.data.slides.length > data.slides.length) ({ data, usage } = retry);
+    }
+    if (data.slides.length < format.slides)
+      throw new HttpError(502, `AI hanya menulis ${data.slides.length} dari ${format.slides} slide.`);
     const script = polishScript(data, brand, format);
-    if (!script.slides.length) throw new HttpError(502, "AI tidak menghasilkan slide.");
     return { script, usage };
   }
 

@@ -116,3 +116,33 @@ test("gate: kata sandi dicek, /api/brands tetap terbuka", async () => {
   const noPw = await (await handleApiRequest(req("/api/health"), { ...opts, appPassword: "" })).json();
   assert.equal(noPw.ai, false);
 });
+
+test("ide: pilar di luar pilihan tim dipindah, slot kembar dibagi, slot kosong dilaporkan", async () => {
+  const ai = fakeAI({ ideas: [
+    { slot: 0, pillar: "Iklan marketplace", angle: "tips", title: "A" },
+    { slot: 0, pillar: "Affiliate & KOL", angle: "tips", title: "B" },
+  ] });
+  const app = createApp({ client: null, workersAI: ai, knowledgeFiles, brandFiles });
+  const slots = [0, 1, 2].map((slot) => ({ slot, formatName: "Carousel", platform: "IG", slides: 5, angles: ["tips"] }));
+  const out = await app.handleApi("POST", "/api/ideas", async () => ({ brandId: "tokorapi", pillars: ["Affiliate & KOL"], slots, angles }));
+  assert.equal(out.status, 200);
+  assert.deepEqual(out.json.ideas.map((x) => x.slot), [0, 1]);
+  assert.ok(out.json.ideas.every((x) => x.pillar === "Affiliate & KOL"));
+  assert.deepEqual(out.json.missing, [2]);
+});
+
+test("script: catatan tim masuk prompt, slide kurang diminta ulang lalu ditolak", async () => {
+  const short = { hook: "h", expression: [], caption: "c", hashtags: [], slides: [{ role: "cover", headline: "A" }] };
+  const prompts = [];
+  const ai = { async run(_m, input) { prompts.push(input.messages[1].content); return { response: short }; } };
+  const app = createApp({ client: null, workersAI: ai, knowledgeFiles, brandFiles });
+  const out = await app.handleApi("POST", "/api/script", async () => ({
+    brandId: "tokorapi", notes: "promo gratis ongkir", expressionTags: ["senang"],
+    format: { name: "Carousel", plat: "IG", slides: 5 }, idea: { angle: "tips", pillar: "Affiliate & KOL", title: "T", summary: "S" },
+  }));
+  assert.equal(prompts.length, 2);
+  assert.match(prompts[0], /promo gratis ongkir/);
+  assert.match(prompts[1], /WAJIB berisi tepat 5/);
+  assert.equal(out.status, 502);
+  assert.match(out.json.error, /1 dari 5 slide/);
+});

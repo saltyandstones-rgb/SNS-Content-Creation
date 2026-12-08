@@ -8,31 +8,13 @@ import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { createApp, DEFAULT_MODEL } from "../src/core.js";
 import { handleApiRequest } from "../src/gate.js";
+import { workersAIRest } from "../src/workers-ai-rest.js";
 
 const KNOWLEDGE = path.join(process.cwd(), "knowledge");
 
 async function readDir(dir, ext) {
   const files = (await fs.readdir(dir)).filter((f) => f.endsWith(ext)).sort();
   return Promise.all(files.map(async (file) => ({ file, text: await fs.readFile(path.join(dir, file), "utf8") })));
-}
-
-// Pengganti binding env.AI: memanggil Workers AI lewat REST API Cloudflare.
-function workersAIRest(accountId, token) {
-  return {
-    async run(model, input) {
-      const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`, {
-        method: "POST",
-        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-        body: JSON.stringify(input),
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.success) {
-        const e = (j.errors || []).map((x) => `${x.code}: ${x.message}`).join("; ") || `HTTP ${r.status}`;
-        throw new Error(e);
-      }
-      return j.result;
-    },
-  };
 }
 
 let cached = null;
