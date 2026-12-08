@@ -4,13 +4,9 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Mengemas knowledge/ sebelum setiap deploy/dev.
+# Mengemas public/ + knowledge/ sebelum setiap deploy/dev.
 [build]
 command = "node scripts/build-worker-data.mjs"
-
-# index.html, font, dan logo brand. /api/* tetap ditangani worker.js.
-[assets]
-directory = "public"
 
 # Workers AI: AI gratis (kuota harian) dipakai kalau secret ANTHROPIC_API_KEY tidak ada.
 [ai]

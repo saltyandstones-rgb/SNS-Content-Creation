@@ -24,7 +24,7 @@ Kalau `public/index.html` dibuka langsung sebagai file (tanpa server) atau krede
 ## Versi online (Cloudflare Worker)
 `worker.js` menjalankan aplikasi yang sama di Cloudflare. Logikanya sama dengan server lokal (`src/core.js`).
 
-- Isi `public/` disajikan sebagai static assets dan `knowledge/` dikemas saat deploy. Setelah mengedit brand atau aturan, jalankan deploy ulang supaya versi online ikut berubah.
+- Isi `public/` dan `knowledge/` dikemas ke dalam Worker saat deploy. Setelah mengedit brand atau aturan, jalankan deploy ulang supaya versi online ikut berubah.
 - Penulis teks, urut prioritas:
   1. **Claude**, kalau secret `ANTHROPIC_API_KEY` diatur (berbayar, kualitas terbaik).
   2. **Workers AI** (Llama 3.3 70B) lewat binding `AI` di `wrangler.toml`. Gratis dengan kuota 10.000 neuron/hari (reset 07.00 WIB), kira-kira belasan konten per hari. Bahasa Indonesianya di bawah Claude.

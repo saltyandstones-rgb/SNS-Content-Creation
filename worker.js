@@ -1,6 +1,5 @@
 // Cloudflare Worker: versi online dari server.js.
-// - File di public/ (index.html, font, logo) disajikan Cloudflare sebagai static assets.
-// - Isi knowledge/ dikemas saat deploy (scripts/build-worker-data.mjs).
+// - File public/ (index.html, font, logo) dan isi knowledge/ dikemas saat deploy (scripts/build-worker-data.mjs).
 // - Penulis teks: Claude kalau secret ANTHROPIC_API_KEY ada; kalau tidak, Workers AI gratis
 //   (binding "AI", kuota 10.000 neuron/hari). Kalau dua-duanya gagal, halaman memakai template.
 // - /api/brands dan /api/health terbuka. /api/ideas & /api/script (yang memakai kuota AI)
@@ -8,7 +7,17 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { createApp, DEFAULT_MODEL } from "./src/core.js";
-import { knowledgeFiles, brandFiles } from "./build/worker-data.js";
+import { knowledgeFiles, brandFiles, publicFiles } from "./build/worker-data.js";
+
+const SECURITY_HEADERS = { "x-frame-options": "DENY", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff" };
+
+function servePublic(pathname) {
+  const f = publicFiles[pathname === "/" ? "/index.html" : pathname];
+  if (!f) return null;
+  const bytes = Uint8Array.from(atob(f.b64), (c) => c.charCodeAt(0));
+  const cache = f.type.startsWith("text/html") ? "no-cache" : "public, max-age=86400";
+  return new Response(bytes, { headers: { "content-type": f.type, "cache-control": cache, ...SECURITY_HEADERS } });
+}
 
 let cached = null; // { sig, app } per isolate
 
@@ -52,7 +61,17 @@ function json(status, body) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith("/api/")) return json(404, { error: "Tidak ditemukan." });
+    if (!url.pathname.startsWith("/api/")) {
+      if (request.method === "GET" || request.method === "HEAD") {
+        let pathname = url.pathname;
+        try {
+          pathname = decodeURIComponent(pathname);
+        } catch {}
+        const res = servePublic(pathname);
+        if (res) return res;
+      }
+      return json(404, { error: "Tidak ditemukan." });
+    }
 
     const readBody = async () => {
       try {
