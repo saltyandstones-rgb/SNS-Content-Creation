@@ -60,11 +60,82 @@ ${ROLE_GUIDE}`,
   ];
 }
 
+// ---------------------------------------------------------------------------
+// Data brand: satu file JSON per brand di knowledge/brands/ (file berawalan "_" diabaikan).
+// Dibaca ulang tiap permintaan, jadi klien baru langsung muncul tanpa restart.
+// ---------------------------------------------------------------------------
+const text = z.string().trim().min(1);
+const TopicSchema = z.object({
+  pillar: text,
+  subject: text,
+  pain: text,
+  stat: z.object({ v: text, label: text, src: z.string().default("") }),
+  tips: z.array(text).min(1),
+  analogy: z.array(text).length(3),
+  caseStudy: z.object({ who: text, before: text, after: text }),
+  trend: text,
+  moment: text,
+});
+const BrandSchema = z.object({
+  name: text,
+  handle: text,
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "harus format #rrggbb"),
+  desc: text,
+  cta: text,
+  audience: z.string().default(""),
+  tone: z.array(z.string()).default([]),
+  avoid: z.array(z.string()).default([]),
+  hashtags: z.array(z.string()).default([]),
+  topics: z.array(TopicSchema).min(1),
+});
+const BRANDS_DIR = path.join(here, "knowledge", "brands");
+
+async function loadBrands() {
+  const files = (await fs.readdir(BRANDS_DIR)).filter((f) => f.endsWith(".json") && !f.startsWith("_")).sort();
+  const brands = [];
+  const problems = [];
+  for (const file of files) {
+    const id = file.replace(/\.json$/, "");
+    try {
+      if (!/^[a-z0-9-]+$/.test(id)) throw new Error("nama file hanya boleh huruf kecil, angka, dan tanda -");
+      const raw = JSON.parse(await fs.readFile(path.join(BRANDS_DIR, file), "utf8"));
+      const parsed = BrandSchema.safeParse(raw);
+      if (!parsed.success) {
+        const issue = parsed.error.issues[0];
+        throw new Error(`kolom "${issue.path.join(".")}" ${friendlyIssue(issue)}`);
+      }
+      brands.push({ id, ...parsed.data });
+    } catch (err) {
+      problems.push({ file, error: err instanceof SyntaxError ? `JSON tidak valid (${err.message})` : err.message });
+    }
+  }
+  return { brands, problems };
+}
+
+// Pesan validasi dalam bahasa Indonesia untuk orang yang mengedit file brand.
+function friendlyIssue(issue) {
+  if (issue.code === "invalid_type") return /undefined/.test(issue.message) ? "wajib diisi" : `harus berupa ${issue.expected === "array" ? "daftar [ ... ]" : issue.expected === "object" ? "objek { ... }" : "teks"}`;
+  if (issue.code === "too_small") return issue.origin === "string" ? "tidak boleh kosong" : `minimal ${issue.minimum} item`;
+  if (issue.code === "too_big") return `maksimal ${issue.maximum} item`;
+  return issue.message;
+}
+
+async function getBrand(id) {
+  const { brands } = await loadBrands();
+  const brand = brands.find((b) => b.id === id);
+  if (!brand) throw new HttpError(404, `Brand "${id}" tidak ditemukan di knowledge/brands/.`);
+  return brand;
+}
+
 function brandBlock(brand) {
   return `<brand>
 Nama: ${brand.name}
 Handle: ${brand.handle}
 Bidang: ${brand.desc}
+Target audiens: ${brand.audience || "(tidak diisi)"}
+Gaya bahasa: ${brand.tone.length ? brand.tone.join(", ") : "(ikuti aturan umum)"}
+Kata/klaim yang dilarang: ${brand.avoid.length ? brand.avoid.join(", ") : "(tidak ada tambahan)"}
+Hashtag wajib: ${brand.hashtags.length ? brand.hashtags.join(", ") : "(tidak ada)"}
 CTA standar: ${brand.cta}
 Topik & bahan di knowledge brand (satu-satunya sumber fakta, angka, studi kasus, tren, dan momen yang boleh dipakai):
 ${JSON.stringify(brand.topics, null, 2)}
@@ -209,17 +280,22 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && url.pathname === "/api/health") {
       return send(res, 200, await checkAccess());
     }
+    if (req.method === "GET" && url.pathname === "/api/brands") {
+      return send(res, 200, await loadBrands());
+    }
     if (req.method === "POST" && url.pathname === "/api/ideas") {
       const body = await readJson(req);
-      requireFields(body, ["brand", "slots", "angles"]);
+      requireFields(body, ["brandId", "slots", "angles"]);
       if (!Array.isArray(body.slots) || body.slots.length < 1 || body.slots.length > 20)
         throw new HttpError(400, "Jumlah konten harus 1-20.");
-      return send(res, 200, await generateIdeas({ pillars: [], ...body }));
+      const brand = await getBrand(body.brandId);
+      return send(res, 200, await generateIdeas({ pillars: [], ...body, brand }));
     }
     if (req.method === "POST" && url.pathname === "/api/script") {
       const body = await readJson(req);
-      requireFields(body, ["brand", "idea", "format", "expressionTags"]);
-      return send(res, 200, await generateScript(body));
+      requireFields(body, ["brandId", "idea", "format", "expressionTags"]);
+      const brand = await getBrand(body.brandId);
+      return send(res, 200, await generateScript({ ...body, brand }));
     }
     send(res, 404, { error: "Tidak ditemukan." });
   } catch (err) {

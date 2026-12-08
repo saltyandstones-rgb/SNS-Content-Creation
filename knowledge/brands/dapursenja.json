@@ -1,0 +1,80 @@
+{
+  "name": "Dapur Senja",
+  "handle": "@dapursenja",
+  "color": "#2e7d5b",
+  "desc": "Pendamping usaha kuliner rumahan (contoh kedua)",
+  "cta": "Pesan sekarang di Dapur Senja",
+  "audience": "Pemilik usaha kuliner rumahan & kedai kecil",
+  "tone": [
+    "hangat",
+    "jujur",
+    "membumi"
+  ],
+  "avoid": [
+    "termurah",
+    "paling enak se-Indonesia"
+  ],
+  "hashtags": [
+    "bisniskuliner",
+    "umkmkuliner",
+    "tipsfnb"
+  ],
+  "topics": [
+    {
+      "pillar": "Operasional outlet",
+      "subject": "hitung food cost",
+      "pain": "Outlet ramai, tapi untungnya kok tipis",
+      "stat": {
+        "v": "35%",
+        "label": "batas aman food cost dari harga jual",
+        "src": ""
+      },
+      "tips": [
+        "Timbang porsi, jangan pakai feeling",
+        "Catat bahan terbuang tiap hari",
+        "Cek harga supplier tiap bulan",
+        "Hitung ulang harga menu"
+      ],
+      "analogy": [
+        "Jualan tanpa hitung food cost",
+        "masak tanpa resep",
+        "Kadang enak, seringnya rugi"
+      ],
+      "caseStudy": {
+        "who": "Kedai kopi di Bandung",
+        "before": "porsi tidak seragam",
+        "after": "margin naik setelah porsi distandarkan"
+      },
+      "trend": "Harga cabai naik lagi, menu kamu masih untung?",
+      "moment": "Musim hujan"
+    },
+    {
+      "pillar": "Ulasan & reputasi",
+      "subject": "balas ulasan pelanggan",
+      "pain": "Satu ulasan bintang 1 bikin sepi seminggu",
+      "stat": {
+        "v": "1x24",
+        "label": "jam maksimal ideal membalas ulasan negatif",
+        "src": ""
+      },
+      "tips": [
+        "Balas dengan nama pelanggan",
+        "Akui masalahnya, jangan defensif",
+        "Tawarkan solusi konkret",
+        "Pindahkan ke chat pribadi"
+      ],
+      "analogy": [
+        "Ulasan buruk yang didiamkan",
+        "piring kotor di meja depan",
+        "Semua tamu baru langsung lihat"
+      ],
+      "caseStudy": {
+        "who": "Warung bakmi",
+        "before": "ulasan negatif dibiarkan",
+        "after": "rating naik dalam dua bulan"
+      },
+      "trend": "Pembeli makin sering cek ulasan sebelum pesan, kamu sudah balas semua?",
+      "moment": "Akhir pekan panjang"
+    }
+  ]
+}

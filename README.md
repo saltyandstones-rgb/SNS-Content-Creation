@@ -31,10 +31,18 @@ Kalau `index.html` dibuka langsung sebagai file (tanpa server) atau kredensial b
 | File | Isi |
 |------|-----|
 | `server.js` | Server lokal (127.0.0.1) + panggilan ke Claude (`claude-opus-5-5`) |
-| `knowledge/*.md` | Aturan copywriting & katalog angle yang dibaca AI tiap permintaan; edit tanpa restart |
-| `index.html` | UI wizard, template desain slide, data brand contoh (`BRANDS`), library pose (`POSES`) |
+| `knowledge/brands/*.json` | **Data klien**, satu file per brand. Cara mengisi: [`knowledge/brands/README.md`](knowledge/brands/README.md) |
+| `knowledge/*.md` | Aturan copywriting & katalog angle yang dibaca AI tiap permintaan |
+| `index.html` | UI wizard, template desain slide, library pose (`POSES`), salinan data contoh untuk mode offline |
 
-Catatan: data brand & angka di `BRANDS` masih contoh, bukan data asli. AI diinstruksikan untuk tidak mengarang angka, hanya memakai yang ada di knowledge brand.
+Semua file di `knowledge/` dibaca ulang setiap permintaan, jadi bisa diedit tanpa restart server.
+
+## Menambah klien
+1. Salin `knowledge/brands/_contoh-brand-baru.json`, beri nama baru (mis. `kopikita.json`).
+2. Isi profil, gaya bahasa, dan topik (dengan angka & studi kasus asli).
+3. Muat ulang halaman: brand langsung muncul di langkah 1. Kalau ada yang salah format, halaman menunjukkan file dan kolomnya.
+
+Catatan: Toko Rapi & Dapur Senja adalah brand contoh; angkanya bukan data asli. AI diinstruksikan untuk tidak mengarang angka, hanya memakai yang ada di knowledge brand.
 
 ## Dokumen
 1. [Analisa video contoh](docs/01-analisa-video.md) — apa yang terjadi di video, transkrip, dan apa yang aku tangkap (+ pertanyaan konfirmasi)

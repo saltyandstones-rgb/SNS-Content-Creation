@@ -1,0 +1,137 @@
+{
+  "name": "Toko Rapi",
+  "handle": "@tokorapi.id",
+  "color": "#ff5a36",
+  "desc": "Jasa kelola toko online & marketplace",
+  "cta": "Ngobrol dulu sama Toko Rapi",
+  "audience": "Pemilik toko online & seller marketplace (UMKM) umur 25-40 yang mulai kewalahan mengurus toko sendiri",
+  "tone": [
+    "santai",
+    "tajam",
+    "praktis"
+  ],
+  "avoid": [
+    "dijamin laris",
+    "pasti untung",
+    "rahasia sukses"
+  ],
+  "hashtags": [
+    "tokoonline",
+    "tipsjualan",
+    "sellermarketplace"
+  ],
+  "topics": [
+    {
+      "pillar": "Operasional toko",
+      "subject": "serah terima shift admin",
+      "pain": "Chat pelanggan hilang di jam pergantian shift",
+      "stat": {
+        "v": "3/10",
+        "label": "chat di jam ganti shift telat dibalas lebih dari 1 jam",
+        "src": ""
+      },
+      "tips": [
+        "Daftar chat yang belum selesai",
+        "Pesanan yang menunggu konfirmasi",
+        "Komplain yang perlu ditindaklanjuti",
+        "Stok yang hampir habis"
+      ],
+      "analogy": [
+        "Serah terima shift",
+        "lari estafet",
+        "Tongkatnya jatuh, semua mulai dari nol"
+      ],
+      "caseStudy": {
+        "who": "Toko perlengkapan bayi",
+        "before": "banyak chat terlewat",
+        "after": "semua chat terbalas di hari yang sama"
+      },
+      "trend": "Jam operasional CS makin panjang, siapa jaga tokomu di malam hari?",
+      "moment": "Akhir tahun"
+    },
+    {
+      "pillar": "Affiliate & KOL",
+      "subject": "kirim sampel ke affiliate",
+      "pain": "Kamu kirim sampel ke 50 affiliate, yang posting cuma dua",
+      "stat": {
+        "v": "+60%",
+        "label": "pertumbuhan transaksi lewat affiliate tahun ini",
+        "src": ""
+      },
+      "tips": [
+        "Cek rata-rata views 10 video terakhir",
+        "Pastikan audiensnya cocok",
+        "Ajak ngobrol sebelum kirim barang",
+        "Sepakati jadwal posting di awal"
+      ],
+      "analogy": [
+        "Affiliate itu",
+        "calon mertua",
+        "Kenalan dulu, baru kirim seserahan"
+      ],
+      "caseStudy": {
+        "who": "Brand skincare lokal",
+        "before": "2 dari 50 affiliate posting",
+        "after": "18 dari 25 affiliate posting"
+      },
+      "trend": "Komisi affiliate naik, apakah sampelmu masih dikirim asal-asalan?",
+      "moment": "12.12"
+    },
+    {
+      "pillar": "Iklan marketplace",
+      "subject": "cek iklan marketplace",
+      "pain": "Masih begadang cek iklan jam 11 malam",
+      "stat": {
+        "v": "40%",
+        "label": "anggaran iklan habis di jam sepi pembeli",
+        "src": ""
+      },
+      "tips": [
+        "Pasang batas anggaran harian",
+        "Jadwalkan iklan di jam ramai",
+        "Matikan kata kunci yang boros",
+        "Cek laporan sekali sehari"
+      ],
+      "analogy": [
+        "Iklan tanpa jadwal",
+        "keran bocor",
+        "Airnya jalan terus walau tidak ada yang minum"
+      ],
+      "caseStudy": {
+        "who": "Klien fashion",
+        "before": "cek iklan tiap malam",
+        "after": "laporan otomatis tiap pagi"
+      },
+      "trend": "Biaya per klik naik jelang akhir tahun, iklanmu sudah dijadwal?",
+      "moment": "Harbolnas"
+    },
+    {
+      "pillar": "Momen belanja",
+      "subject": "pasang iklan 12.12",
+      "pain": "Iklan 12.12 nyala, tapi etalase belum siap",
+      "stat": {
+        "v": "2x",
+        "label": "lonjakan trafik toko di tanggal kembar",
+        "src": ""
+      },
+      "tips": [
+        "Rapikan foto & judul produk terlaris",
+        "Siapkan voucher toko",
+        "Pastikan stok aman",
+        "Atur balasan chat otomatis"
+      ],
+      "analogy": [
+        "Kampanye tanpa persiapan",
+        "sprint tanpa pemanasan",
+        "Cepat di awal, cedera di tengah"
+      ],
+      "caseStudy": {
+        "who": "Toko peralatan dapur",
+        "before": "stok habis di jam pertama",
+        "after": "penjualan stabil sampai tengah malam"
+      },
+      "trend": "Marketplace mulai umumkan kampanye 12.12, tokomu sudah siap?",
+      "moment": "12.12"
+    }
+  ]
+}

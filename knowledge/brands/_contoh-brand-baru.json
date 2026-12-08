@@ -1,0 +1,24 @@
+{
+  "name": "Nama Brand",
+  "handle": "@akunbrand",
+  "color": "#3366ff",
+  "desc": "Bidang usaha dalam satu kalimat",
+  "cta": "Ajakan standar, mis. Konsultasi gratis via DM",
+  "audience": "Siapa target audiensnya dan apa masalah utamanya",
+  "tone": ["santai", "tajam", "praktis"],
+  "avoid": ["kata atau klaim yang dilarang dipakai"],
+  "hashtags": ["hashtagbrand", "hashtagindustri"],
+  "topics": [
+    {
+      "pillar": "Nama pilar konten",
+      "subject": "topik spesifik, huruf kecil (mis. kirim sampel ke affiliate)",
+      "pain": "Masalah nyata audiens dalam satu kalimat",
+      "stat": { "v": "+60%", "label": "keterangan angka", "src": "Sumber angka + bulan/tahun" },
+      "tips": ["Tips 1", "Tips 2", "Tips 3", "Tips 4"],
+      "analogy": ["Subjek", "pembanding", "Kalimat penutup analogi"],
+      "caseStudy": { "who": "Jenis klien", "before": "kondisi sebelum", "after": "kondisi sesudah" },
+      "trend": "Kabar/tren terbaru yang relevan, ditulis sebagai pertanyaan",
+      "moment": "Momen terdekat, mis. 12.12"
+    }
+  ]
+}

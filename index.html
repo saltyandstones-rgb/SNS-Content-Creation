@@ -184,6 +184,7 @@
     <div class="kicker center">Langkah 1</div>
     <h2 class="q">Untuk brand <em>yang mana?</em></h2>
     <div class="panel" id="brandList"></div>
+    <div class="meta" id="brandSrc"></div>
     <div class="nav"><button class="btn ghost" onclick="go(0)">Kembali</button><button class="btn" id="n1" onclick="go(2)" disabled>Lanjut →</button></div>
   </section>
 
@@ -234,55 +235,226 @@
 /* =========================================================
    1. KNOWLEDGE BASE (contoh). Di sistem asli: dari knowledge/*.md
    ========================================================= */
-const BRANDS = [
+// Data contoh offline (dipakai kalau halaman dibuka tanpa server).
+// Saat lewat `npm start`, data diganti dengan isi knowledge/brands/*.json.
+let BRANDS = [
   {
-    id:'tokorapi', name:'Toko Rapi', handle:'@tokorapi.id', color:'#ff5a36',
-    desc:'Jasa kelola toko online & marketplace',
-    cta:'Ngobrol dulu sama Toko Rapi',
-    topics:[
-      { pillar:'Operasional toko', subject:'serah terima shift admin', pain:'Chat pelanggan hilang di jam pergantian shift',
-        stat:{v:'3/10', label:'chat di jam ganti shift telat dibalas lebih dari 1 jam'},
-        tips:['Daftar chat yang belum selesai','Pesanan yang menunggu konfirmasi','Komplain yang perlu ditindaklanjuti','Stok yang hampir habis'],
-        analogy:['Serah terima shift','lari estafet','Tongkatnya jatuh, semua mulai dari nol'],
-        kase:{who:'Toko perlengkapan bayi', before:'banyak chat terlewat', after:'semua chat terbalas di hari yang sama'},
-        trend:'Jam operasional CS makin panjang, siapa jaga tokomu di malam hari?', moment:'Akhir tahun' },
-      { pillar:'Affiliate & KOL', subject:'kirim sampel ke affiliate', pain:'Kamu kirim sampel ke 50 affiliate, yang posting cuma dua',
-        stat:{v:'+60%', label:'pertumbuhan transaksi lewat affiliate tahun ini'},
-        tips:['Cek rata-rata views 10 video terakhir','Pastikan audiensnya cocok','Ajak ngobrol sebelum kirim barang','Sepakati jadwal posting di awal'],
-        analogy:['Affiliate itu','calon mertua','Kenalan dulu, baru kirim seserahan'],
-        kase:{who:'Brand skincare lokal', before:'2 dari 50 affiliate posting', after:'18 dari 25 affiliate posting'},
-        trend:'Komisi affiliate naik, apakah sampelmu masih dikirim asal-asalan?', moment:'12.12' },
-      { pillar:'Iklan marketplace', subject:'cek iklan marketplace', pain:'Masih begadang cek iklan jam 11 malam',
-        stat:{v:'40%', label:'anggaran iklan habis di jam sepi pembeli'},
-        tips:['Pasang batas anggaran harian','Jadwalkan iklan di jam ramai','Matikan kata kunci yang boros','Cek laporan sekali sehari'],
-        analogy:['Iklan tanpa jadwal','keran bocor','Airnya jalan terus walau tidak ada yang minum'],
-        kase:{who:'Klien fashion', before:'cek iklan tiap malam', after:'laporan otomatis tiap pagi'},
-        trend:'Biaya per klik naik jelang akhir tahun, iklanmu sudah dijadwal?', moment:'Harbolnas' },
-      { pillar:'Momen belanja', subject:'pasang iklan 12.12', pain:'Iklan 12.12 nyala, tapi etalase belum siap',
-        stat:{v:'2x', label:'lonjakan trafik toko di tanggal kembar'},
-        tips:['Rapikan foto & judul produk terlaris','Siapkan voucher toko','Pastikan stok aman','Atur balasan chat otomatis'],
-        analogy:['Kampanye tanpa persiapan','sprint tanpa pemanasan','Cepat di awal, cedera di tengah'],
-        kase:{who:'Toko peralatan dapur', before:'stok habis di jam pertama', after:'penjualan stabil sampai tengah malam'},
-        trend:'Marketplace mulai umumkan kampanye 12.12, tokomu sudah siap?', moment:'12.12' },
+    "id": "tokorapi",
+    "name": "Toko Rapi",
+    "handle": "@tokorapi.id",
+    "color": "#ff5a36",
+    "desc": "Jasa kelola toko online & marketplace",
+    "cta": "Ngobrol dulu sama Toko Rapi",
+    "audience": "Pemilik toko online & seller marketplace (UMKM) umur 25-40 yang mulai kewalahan mengurus toko sendiri",
+    "tone": [
+      "santai",
+      "tajam",
+      "praktis"
+    ],
+    "avoid": [
+      "dijamin laris",
+      "pasti untung",
+      "rahasia sukses"
+    ],
+    "hashtags": [
+      "tokoonline",
+      "tipsjualan",
+      "sellermarketplace"
+    ],
+    "topics": [
+      {
+        "pillar": "Operasional toko",
+        "subject": "serah terima shift admin",
+        "pain": "Chat pelanggan hilang di jam pergantian shift",
+        "stat": {
+          "v": "3/10",
+          "label": "chat di jam ganti shift telat dibalas lebih dari 1 jam",
+          "src": ""
+        },
+        "tips": [
+          "Daftar chat yang belum selesai",
+          "Pesanan yang menunggu konfirmasi",
+          "Komplain yang perlu ditindaklanjuti",
+          "Stok yang hampir habis"
+        ],
+        "analogy": [
+          "Serah terima shift",
+          "lari estafet",
+          "Tongkatnya jatuh, semua mulai dari nol"
+        ],
+        "caseStudy": {
+          "who": "Toko perlengkapan bayi",
+          "before": "banyak chat terlewat",
+          "after": "semua chat terbalas di hari yang sama"
+        },
+        "trend": "Jam operasional CS makin panjang, siapa jaga tokomu di malam hari?",
+        "moment": "Akhir tahun"
+      },
+      {
+        "pillar": "Affiliate & KOL",
+        "subject": "kirim sampel ke affiliate",
+        "pain": "Kamu kirim sampel ke 50 affiliate, yang posting cuma dua",
+        "stat": {
+          "v": "+60%",
+          "label": "pertumbuhan transaksi lewat affiliate tahun ini",
+          "src": ""
+        },
+        "tips": [
+          "Cek rata-rata views 10 video terakhir",
+          "Pastikan audiensnya cocok",
+          "Ajak ngobrol sebelum kirim barang",
+          "Sepakati jadwal posting di awal"
+        ],
+        "analogy": [
+          "Affiliate itu",
+          "calon mertua",
+          "Kenalan dulu, baru kirim seserahan"
+        ],
+        "caseStudy": {
+          "who": "Brand skincare lokal",
+          "before": "2 dari 50 affiliate posting",
+          "after": "18 dari 25 affiliate posting"
+        },
+        "trend": "Komisi affiliate naik, apakah sampelmu masih dikirim asal-asalan?",
+        "moment": "12.12"
+      },
+      {
+        "pillar": "Iklan marketplace",
+        "subject": "cek iklan marketplace",
+        "pain": "Masih begadang cek iklan jam 11 malam",
+        "stat": {
+          "v": "40%",
+          "label": "anggaran iklan habis di jam sepi pembeli",
+          "src": ""
+        },
+        "tips": [
+          "Pasang batas anggaran harian",
+          "Jadwalkan iklan di jam ramai",
+          "Matikan kata kunci yang boros",
+          "Cek laporan sekali sehari"
+        ],
+        "analogy": [
+          "Iklan tanpa jadwal",
+          "keran bocor",
+          "Airnya jalan terus walau tidak ada yang minum"
+        ],
+        "caseStudy": {
+          "who": "Klien fashion",
+          "before": "cek iklan tiap malam",
+          "after": "laporan otomatis tiap pagi"
+        },
+        "trend": "Biaya per klik naik jelang akhir tahun, iklanmu sudah dijadwal?",
+        "moment": "Harbolnas"
+      },
+      {
+        "pillar": "Momen belanja",
+        "subject": "pasang iklan 12.12",
+        "pain": "Iklan 12.12 nyala, tapi etalase belum siap",
+        "stat": {
+          "v": "2x",
+          "label": "lonjakan trafik toko di tanggal kembar",
+          "src": ""
+        },
+        "tips": [
+          "Rapikan foto & judul produk terlaris",
+          "Siapkan voucher toko",
+          "Pastikan stok aman",
+          "Atur balasan chat otomatis"
+        ],
+        "analogy": [
+          "Kampanye tanpa persiapan",
+          "sprint tanpa pemanasan",
+          "Cepat di awal, cedera di tengah"
+        ],
+        "caseStudy": {
+          "who": "Toko peralatan dapur",
+          "before": "stok habis di jam pertama",
+          "after": "penjualan stabil sampai tengah malam"
+        },
+        "trend": "Marketplace mulai umumkan kampanye 12.12, tokomu sudah siap?",
+        "moment": "12.12"
+      }
     ]
   },
   {
-    id:'dapursenja', name:'Dapur Senja', handle:'@dapursenja', color:'#2e7d5b',
-    desc:'Brand F&B rumahan (contoh kedua)',
-    cta:'Pesan sekarang di Dapur Senja',
-    topics:[
-      { pillar:'Operasional outlet', subject:'hitung food cost', pain:'Outlet ramai, tapi untungnya kok tipis',
-        stat:{v:'35%', label:'batas aman food cost dari harga jual'},
-        tips:['Timbang porsi, jangan pakai feeling','Catat bahan terbuang tiap hari','Cek harga supplier tiap bulan','Hitung ulang harga menu'],
-        analogy:['Jualan tanpa hitung food cost','masak tanpa resep','Kadang enak, seringnya rugi'],
-        kase:{who:'Kedai kopi di Bandung', before:'porsi tidak seragam', after:'margin naik setelah porsi distandarkan'},
-        trend:'Harga cabai naik lagi, menu kamu masih untung?', moment:'Musim hujan' },
-      { pillar:'Ulasan & reputasi', subject:'balas ulasan pelanggan', pain:'Satu ulasan bintang 1 bikin sepi seminggu',
-        stat:{v:'1x24', label:'jam maksimal ideal membalas ulasan negatif'},
-        tips:['Balas dengan nama pelanggan','Akui masalahnya, jangan defensif','Tawarkan solusi konkret','Pindahkan ke chat pribadi'],
-        analogy:['Ulasan buruk yang didiamkan','piring kotor di meja depan','Semua tamu baru langsung lihat'],
-        kase:{who:'Warung bakmi', before:'ulasan negatif dibiarkan', after:'rating naik dalam dua bulan'},
-        trend:'Pembeli makin sering cek ulasan sebelum pesan, kamu sudah balas semua?', moment:'Akhir pekan panjang' },
+    "id": "dapursenja",
+    "name": "Dapur Senja",
+    "handle": "@dapursenja",
+    "color": "#2e7d5b",
+    "desc": "Pendamping usaha kuliner rumahan (contoh kedua)",
+    "cta": "Pesan sekarang di Dapur Senja",
+    "audience": "Pemilik usaha kuliner rumahan & kedai kecil",
+    "tone": [
+      "hangat",
+      "jujur",
+      "membumi"
+    ],
+    "avoid": [
+      "termurah",
+      "paling enak se-Indonesia"
+    ],
+    "hashtags": [
+      "bisniskuliner",
+      "umkmkuliner",
+      "tipsfnb"
+    ],
+    "topics": [
+      {
+        "pillar": "Operasional outlet",
+        "subject": "hitung food cost",
+        "pain": "Outlet ramai, tapi untungnya kok tipis",
+        "stat": {
+          "v": "35%",
+          "label": "batas aman food cost dari harga jual",
+          "src": ""
+        },
+        "tips": [
+          "Timbang porsi, jangan pakai feeling",
+          "Catat bahan terbuang tiap hari",
+          "Cek harga supplier tiap bulan",
+          "Hitung ulang harga menu"
+        ],
+        "analogy": [
+          "Jualan tanpa hitung food cost",
+          "masak tanpa resep",
+          "Kadang enak, seringnya rugi"
+        ],
+        "caseStudy": {
+          "who": "Kedai kopi di Bandung",
+          "before": "porsi tidak seragam",
+          "after": "margin naik setelah porsi distandarkan"
+        },
+        "trend": "Harga cabai naik lagi, menu kamu masih untung?",
+        "moment": "Musim hujan"
+      },
+      {
+        "pillar": "Ulasan & reputasi",
+        "subject": "balas ulasan pelanggan",
+        "pain": "Satu ulasan bintang 1 bikin sepi seminggu",
+        "stat": {
+          "v": "1x24",
+          "label": "jam maksimal ideal membalas ulasan negatif",
+          "src": ""
+        },
+        "tips": [
+          "Balas dengan nama pelanggan",
+          "Akui masalahnya, jangan defensif",
+          "Tawarkan solusi konkret",
+          "Pindahkan ke chat pribadi"
+        ],
+        "analogy": [
+          "Ulasan buruk yang didiamkan",
+          "piring kotor di meja depan",
+          "Semua tamu baru langsung lihat"
+        ],
+        "caseStudy": {
+          "who": "Warung bakmi",
+          "before": "ulasan negatif dibiarkan",
+          "after": "rating naik dalam dua bulan"
+        },
+        "trend": "Pembeli makin sering cek ulasan sebelum pesan, kamu sudah balas semua?",
+        "moment": "Akhir pekan panjang"
+      }
     ]
   }
 ];
@@ -331,9 +503,9 @@ const ANGLES = {
     summary:t.pain+'.', hook:t.pain, hl:t.pain.split(', ').pop(), expr:['skeptis','menunjuk'] }),
   tren: t => ({ title:t.trend, summary:`Tren terbaru soal ${t.subject}, dan apa yang perlu kamu siapkan.`,
     hook:t.trend, hl:t.trend.split(', ').pop(), expr:['kaget','panik'] }),
-  studi: t => ({ title:`${t.kase.who} Ini Dulu ${cap(t.kase.before)}, Sekarang ${cap(t.kase.after)}`,
-    summary:`Studi kasus ${t.subject}: dari ${t.kase.before} ke ${t.kase.after}.`,
-    hook:`Dulu ${t.kase.before}. Sekarang ${t.kase.after}.`, hl:`Sekarang ${t.kase.after}.`, expr:['senang','jempol'] }),
+  studi: t => ({ title:`${t.caseStudy.who} Ini Dulu ${cap(t.caseStudy.before)}, Sekarang ${cap(t.caseStudy.after)}`,
+    summary:`Studi kasus ${t.subject}: dari ${t.caseStudy.before} ke ${t.caseStudy.after}.`,
+    hook:`Dulu ${t.caseStudy.before}. Sekarang ${t.caseStudy.after}.`, hl:`Sekarang ${t.caseStudy.after}.`, expr:['senang','jempol'] }),
   bts: t => ({ title:`Yang Kami Cek Sebelum ${title(t.subject)}`,
     summary:`Di balik layar: proses kami sebelum ${t.subject}.`,
     hook:`Sebelum ${t.subject}, ini yang kami cek dulu.`, hl:'ini yang kami cek dulu.', expr:['menjelaskan','yakin'] }),
@@ -359,13 +531,13 @@ function buildScript(brand, fmt, topic, angle){
   const cover = {role: total===1 ? 'single':'cover', headline:base.hook, hl:base.hl, body: total===1 ? base.summary : '', chip:ANGLE_NAMES[angle]};
   S.push(cover);
   if(total===3){
-    S.push({role:'stat', headline:t.stat.label, stat:t.stat.v, body:'', src:'Sumber: (isi sumber data asli)'});
+    S.push({role:'stat', headline:t.stat.label, stat:t.stat.v, body:'', src:t.stat.src||'Sumber: (isi sumber data asli)'});
     S.push({role:'cta', headline:t.analogy[2]+'.', hl:t.analogy[2].split(', ').pop()+'.', body:t.tips[0]+'. Mulai dari situ.'});
   } else if(total===5){
     if(angle==='relatable' || angle==='studi')
       S.push({role:'quote', headline:`${subj(t.analogy[0])} itu kayak ${t.analogy[1]}.`, hl:t.analogy[1], body:t.analogy[2]+'.'});
     else
-      S.push({role:'stat', headline:t.stat.label, stat:t.stat.v, body:'', src:'Sumber: (isi sumber data asli)'});
+      S.push({role:'stat', headline:t.stat.label, stat:t.stat.v, body:'', src:t.stat.src||'Sumber: (isi sumber data asli)'});
     S.push({role:'point', n:1, headline:t.tips[0], hl:'', body:`Langkah paling dasar supaya ${t.subject} tidak berantakan.`});
     S.push({role:'list', headline:'Lalu jangan lupa:', hl:'jangan lupa', items:t.tips.slice(1)});
     S.push({role:'cta', headline:'Simpan dulu, pakai minggu ini.', hl:'pakai minggu ini.', body:brand.cta+'.'});
@@ -375,7 +547,7 @@ function buildScript(brand, fmt, topic, angle){
   return {
     id: Math.random().toString(36).slice(2,8), brand:brand.id, fmt:fmt.id, angle, pillar:t.pillar,
     title:base.title, summary:base.summary, hook:base.hook, expr:base.expr, slides:S,
-    caption:`${base.hook}\n\n${t.tips.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\n${brand.cta} 👉 link di bio\n\n#${brand.name.replace(/\s/g,'').toLowerCase()} #tipsbisnis #${t.pillar.split(' ')[0].toLowerCase()}`,
+    caption:`${base.hook}\n\n${t.tips.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\n${brand.cta} 👉 link di bio\n\n${(brand.hashtags&&brand.hashtags.length?brand.hashtags:[brand.name.replace(/\s/g,'').toLowerCase(),'tipsbisnis']).map(h=>'#'+h).join(' ')}`,
     talent:null, pose:null,
   };
 }
@@ -467,7 +639,7 @@ function frame(item, idx, width){
 /* =========================================================
    4. WIZARD STATE
    ========================================================= */
-const state = { ai:false, model:'', step:0, brand:null, pillars:[], counts:{}, items:[], running:false, stop:false, open:null };
+const state = { ai:false, model:'', brandSource:'offline', brandProblems:[], step:0, brand:null, pillars:[], counts:{}, items:[], running:false, stop:false, open:null };
 FORMATS.forEach(f=>state.counts[f.id]=0);
 const $ = id => document.getElementById(id);
 const MAX = 20;
@@ -482,7 +654,10 @@ function go(n){
 }
 
 function renderBrands(){
-  $('brandList').innerHTML = BRANDS.map(b=>`<div class="choice ${state.brand===b.id?'sel':''}" onclick="pickBrand('${b.id}')"><span class="dot"></span><div><b style="font-size:15px">${esc(b.name)}</b><small style="color:var(--muted)">${esc(b.desc)} · ${b.topics.length} topik di knowledge base</small></div></div>`).join('');
+  const probs = state.brandProblems.map(p=>`<div class="row" style="background:#fff8ec"><div><b style="color:#9a5b00">⚠ ${esc(p.file)} tidak dimuat</b><small>${esc(p.error)}</small></div></div>`).join('');
+  const empty = BRANDS.length ? '' : '<div class="row"><div><b>Belum ada brand</b><small>Tambahkan file di knowledge/brands/ (lihat README di folder itu).</small></div></div>';
+  $('brandSrc').textContent = state.brandSource==='server' ? `${BRANDS.length} brand dari knowledge/brands/` : 'Data contoh offline (jalankan npm start untuk memakai knowledge/brands/)';
+  $('brandList').innerHTML = probs + empty + BRANDS.map(b=>`<div class="choice ${state.brand===b.id?'sel':''}" onclick="pickBrand('${b.id}')"><span class="dot"></span><div><b style="font-size:15px">${esc(b.name)}</b><small style="color:var(--muted);display:block">${esc(b.desc)} · ${b.topics.length} topik di knowledge base</small></div></div>`).join('');
   $('n1').disabled = !state.brand;
 }
 function pickBrand(id){ if(state.brand!==id) state.pillars=[]; state.brand=id; document.documentElement.style.setProperty('--acc', BRANDS.find(b=>b.id===id).color); renderBrands(); }
@@ -561,7 +736,7 @@ async function api(url, body){
 async function runAI(brand, queue, upd){
   $('progLabel').textContent = 'AI menyusun ide dari knowledge brand…';
   const slots = queue.map((f,i)=>({slot:i, formatName:f.name, platform:f.plat, slides:f.slides, angles:f.angles}));
-  const {ideas} = await api('/api/ideas', {brand, pillars:state.pillars, notes:$('notes').value, slots, angles:ANGLE_LIST});
+  const {ideas} = await api('/api/ideas', {brandId:brand.id, pillars:state.pillars, notes:$('notes').value, slots, angles:ANGLE_LIST});
   queue.forEach((fmt,i)=>{
     const idea = ideas.find(x=>x.slot===i) || ideas[i];
     if(!idea) return;
@@ -575,7 +750,7 @@ async function runAI(brand, queue, upd){
     while(next < state.items.length && !state.stop){
       const item = state.items[next++], fmt = FORMATS.find(f=>f.id===item.fmt);
       try {
-        const {script} = await api('/api/script', {brand, format:fmt, expressionTags:EXPR_TAGS,
+        const {script} = await api('/api/script', {brandId:brand.id, format:fmt, expressionTags:EXPR_TAGS,
           idea:{angle:item.angle, pillar:item.pillar, title:item.title, summary:item.summary}});
         applyAIScript(item, fmt, script);
       } catch(e){
@@ -686,7 +861,7 @@ async function redesign(){
   if(state.ai){
     const btn = document.getElementById('redesignBtn'); if(btn){ btn.disabled=true; btn.textContent='AI menulis ulang…'; }
     try {
-      const {script} = await api('/api/script', {brand, format:fmt, expressionTags:EXPR_TAGS, previous:it.hook,
+      const {script} = await api('/api/script', {brandId:brand.id, format:fmt, expressionTags:EXPR_TAGS, previous:it.hook,
         idea:{angle:it.angle, pillar:it.pillar, title:it.title, summary:it.summary}});
       applyAIScript(it, fmt, script);
       if(state.open===it.id) refresh(); else renderCard(it,false);
@@ -728,6 +903,14 @@ async function downloadAll(){
 
 let tt; function toast(m, ms=2200){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='toast'; d.textContent=m; document.body.appendChild(d); clearTimeout(tt); tt=setTimeout(()=>d.remove(),ms); }
 
+async function loadServerBrands(){
+  if(!location.protocol.startsWith('http')) return;
+  try {
+    const r = await fetch('/api/brands'); if(!r.ok) return;
+    const j = await r.json();
+    BRANDS = j.brands; state.brandSource = 'server'; state.brandProblems = j.problems || [];
+  } catch(e){}
+}
 async function checkAI(){
   const pill = $('aiPill');
   if(location.protocol.startsWith('http')){
@@ -739,8 +922,11 @@ async function checkAI(){
   }
   pill.className='ai-pill'; pill.innerHTML = '<i></i>Mode contoh: isi dari template. Jalankan <code>npm start</code> untuk menyambung ke AI.';
 }
-checkAI();
-$('refNote').textContent = `Diracik dari ${BRANDS.reduce((a,b)=>a+b.topics.length,0)} topik di knowledge base contoh, ${Object.keys(ANGLE_NAMES).length} angle, dan ${POSES.length*TALENTS.length} pose talent.`;
+(async()=>{
+  await loadServerBrands();
+  $('refNote').textContent = `Diracik dari ${BRANDS.reduce((a,b)=>a+b.topics.length,0)} topik di ${state.brandSource==='server'?'knowledge base':'knowledge base contoh'}, ${Object.keys(ANGLE_NAMES).length} angle, dan ${POSES.length*TALENTS.length} pose talent.`;
+  checkAI();
+})();
 </script>
 </body>
 </html>
