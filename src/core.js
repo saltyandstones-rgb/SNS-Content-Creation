@@ -186,18 +186,38 @@ export const IMAGE_STYLES = {
   vibrant: "vibrant saturated colors, bold punchy palette, bright lighting, high energy",
 };
 
+// Variasi shot: tiap konten dalam satu racikan mendapat shot berbeda supaya gambar tidak monoton.
+export const SHOT_VARIANTS = [
+  "close-up shot focusing on the main subject",
+  "wide establishing shot showing the full setting",
+  "overhead flat lay, top-down view",
+  "low angle shot looking up at the subject",
+  "over-the-shoulder lifestyle shot of the subject in use",
+  "macro detail shot of textures and small details",
+  "eye-level medium shot with the subject off-center (rule of thirds)",
+  "candid in-the-moment shot with natural motion",
+  "symmetrical centered composition with negative space",
+  "dramatic side view silhouette against the light",
+];
+export const shotFor = (variant) =>
+  SHOT_VARIANTS[Number.isInteger(variant) && variant >= 0 ? variant % SHOT_VARIANTS.length : Math.floor(Math.random() * SHOT_VARIANTS.length)];
+
+const NO_TEXT = "No text, no letters, no words, no numbers, no logos, no watermark, no cartoon.";
+
 /**
- * Prompt gambar akhir: adegan (dari arahan) + terjemahan gambar referensi + gaya pilihan.
- * Tidak memakai tema/warna brand: tampilan gambar hanya mengikuti arahan, referensi, dan gaya.
+ * Prompt gambar akhir tanpa AI (cadangan kalau penyusun prompt gagal).
+ * Urutan: GAYA dulu (paling kuat), lalu adegan konten, shot, lalu unsur referensi (subjek, warna, mood) saja.
+ * Tidak memakai tema/warna brand.
  */
-export function imagePromptFor(desc, { style = "none", reference = "" } = {}) {
-  const ref = String(reference || "").trim().slice(0, 700);
-  const look = IMAGE_STYLES[style] || "realistic photography, natural light";
+export function imagePromptFor(desc, { style = "none", reference = "", shot = "" } = {}) {
+  const ref = String(reference || "").trim().slice(0, 600);
+  const look = IMAGE_STYLES[style];
   return [
+    look ? `${look[0].toUpperCase()}${look.slice(1)}` : ref ? "" : "Realistic photography, natural light",
     String(desc || "").trim().slice(0, 500),
-    ref && `Match this reference image closely (subject look, composition, camera angle, lighting, colors, mood, style): ${ref}`,
-    `Style: ${look}.`,
-    "High detail, Instagram post. No text, no letters, no words, no numbers, no logos, no watermark, no cartoon.",
+    shot && `Composition: ${shot}`,
+    ref && `Use the subject, color palette, and mood from this reference, but NOT its exact composition${look ? " or its photographic style" : ""}: ${ref}`,
+    `High detail, Instagram post. ${NO_TEXT}`,
   ]
     .filter(Boolean)
     .join(". ")
@@ -422,7 +442,7 @@ ${previous ? `\nIni permintaan DESAIN ULANG. Versi sebelumnya memakai hook: "${p
 Ketentuan:
 - slides harus berisi tepat ${format.slides} item dan mengikuti struktur di aturan copywriting.
 - highlight harus potongan persis dari headline slide yang sama (kosongkan untuk slide stat).
-- imagePrompt: deskripsi gambar untuk cover dalam BAHASA INGGRIS (maks 60 kata) yang memvisualkan ${cleanNotes(notes) ? "arahan konten" : "isi konten"}: objek, suasana, setting, cahaya, gaya foto. Gambar adalah foto/ilustrasi realistis yang rapi, BUKAN kartun. Jangan sebut kata/tulisan/angka/logo yang harus muncul di gambar, dan hindari layar berisi tulisan.${ref ? `\n- Tim melampirkan GAMBAR REFERENSI, terjemahannya: "${ref}". imagePrompt harus memakai subjek, komposisi, dan suasana yang senada dengan referensi ini, lalu disesuaikan dengan arahan konten.` : ""}
+- imagePrompt: deskripsi gambar untuk cover dalam BAHASA INGGRIS (maks 60 kata) yang memvisualkan ${cleanNotes(notes) ? "arahan konten" : "isi konten"} lewat adegan khas untuk ide/judul ini: objek/produk, setting, aksi atau momen, suasana. Jangan tulis gaya foto, lensa, atau sudut kamera (ditambahkan terpisah sesuai gaya pilihan tim). BUKAN kartun. Jangan sebut kata/tulisan/angka/logo yang harus muncul di gambar, dan hindari layar berisi tulisan.${ref ? `\n- Tim melampirkan GAMBAR REFERENSI, terjemahannya: "${ref}". imagePrompt memakai subjek/produk dan suasana yang senada dengan referensi ini, TAPI adegannya khas untuk konten ini (setting, aksi, momen berbeda dari referensi). Jangan menulis gaya foto/kamera di imagePrompt; gaya ditambahkan terpisah.` : ""}
 - motion: ${format.motion ? "arahan animasi singkat per slide (contoh: 'headline masuk dari bawah, gambar membesar pelan')." : 'isi "" (bukan konten motion).'}
 - hashtags tanpa tanda #.
 ${arahanEnd(notes, "script", format)}`;
@@ -491,11 +511,13 @@ ${arahanEnd(notes, "script", format)}`;
 
   // 3) Gambar cover (Workers AI FLUX, gratis dengan kuota harian).
   // Setiap panggilan adalah sesi baru: tanpa riwayat (model memakai noise acak tiap kali), prompt dibangun ulang dari arahan + referensi + gaya.
-  async function generateImage({ prompt, style, reference }) {
+  async function generateImage({ prompt, style = "none", reference, variant }) {
     if (!imageAI) throw new HttpError(501, "Pembuat gambar belum tersambung (butuh Workers AI).");
     if (typeof prompt !== "string" || !prompt.trim()) throw new HttpError(400, "Deskripsi gambar kosong.");
     if (style != null && !(style in IMAGE_STYLES)) throw new HttpError(400, "Gaya gambar tidak dikenal.");
-    const finalPrompt = imagePromptFor(prompt, { style, reference });
+    const ref = typeof reference === "string" ? reference.trim().slice(0, 700) : "";
+    const shot = shotFor(variant);
+    const finalPrompt = (await composeImagePrompt({ scene: prompt.trim().slice(0, 500), style, reference: ref, shot })) || imagePromptFor(prompt, { style, reference: ref, shot });
     let out;
     try {
       out = await imageAI.run(imageModel, { prompt: finalPrompt, steps: 6 });
@@ -506,7 +528,40 @@ ${arahanEnd(notes, "script", format)}`;
     }
     const b64 = out?.image;
     if (typeof b64 !== "string" || b64.length < 100) throw new HttpError(502, "Gambar dari AI kosong.");
-    return { image: `data:image/jpeg;base64,${b64}`, prompt: finalPrompt };
+    return { image: `data:image/jpeg;base64,${b64}`, prompt: finalPrompt, shot };
+  }
+
+  // "Art director": AI teks menggabungkan adegan + referensi + gaya + shot jadi satu prompt FLUX.
+  // Gaya pilihan tim selalu menang atas gaya bawaan referensi; referensi hanya menyumbang subjek, warna, mood.
+  // Kalau gagal (kuota, format), dipakai imagePromptFor (tanpa AI).
+  async function composeImagePrompt({ scene, style, reference, shot }) {
+    const ai = workersAI || imageAI;
+    if (!ai) return "";
+    const look = IMAGE_STYLES[style];
+    const ask = `You are an art director writing ONE prompt for the FLUX image generator.
+Scene for this post: ${scene}
+${reference ? `Reference image (translated to text): ${reference}\nFrom the reference, keep ONLY: the main subject/product look, key objects, color palette, and mood. Do NOT copy its composition, framing, or camera angle${look ? ", and IGNORE its photographic/lighting style" : ""}.` : ""}
+${look ? `REQUIRED visual style (must dominate the whole image): ${look}.` : reference ? "Visual style: follow the reference image's photographic style and lighting." : "Visual style: realistic photography, natural light."}
+REQUIRED composition: ${shot}.
+Rules: start the prompt with the visual style; one paragraph, 50-90 words, concrete visual details; no people's ages; ${NO_TEXT}
+Answer with the prompt only.`;
+    try {
+      const out = await ai.run(DEFAULT_WORKERS_AI_MODEL, {
+        messages: [{ role: "user", content: ask }],
+        max_tokens: 260,
+        temperature: 0.9,
+        chat_template_kwargs: { enable_thinking: false },
+      });
+      const text = String(out?.choices?.[0]?.message?.content ?? out?.response ?? "")
+        .replace(/^["'\s]*(prompt:)?\s*/i, "")
+        .replace(/["'\s]+$/, "")
+        .trim();
+      if (text.length < 40) return "";
+      return /no text/i.test(text) ? text.slice(0, 1200) : `${text.slice(0, 1100)} ${NO_TEXT}`;
+    } catch (err) {
+      if (/3036|daily|allocation|neuron/i.test(String(err?.message || err))) throw quotaOr(err, "Kuota");
+      return "";
+    }
   }
 
   // 4) Gambar referensi → prompt (model vision gratis di Workers AI, ±5 neuron per gambar).

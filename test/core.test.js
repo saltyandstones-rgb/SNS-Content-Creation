@@ -158,7 +158,8 @@ test("gambar: sesi baru tiap panggilan, gaya & referensi masuk prompt, tanpa tem
   assert.equal(ok.status, 200);
   assert.match(ok.json.image, /^data:image\/jpeg;base64,/);
   assert.match(sent[0].model, /flux/);
-  assert.match(sent[0].input.prompt, /a calm desk at night.*red sneakers on wet asphalt.*cinematic film still.*No text/s);
+  // penyusun prompt gagal (jawaban kosong) → cadangan: gaya di depan, referensi hanya subjek/warna/mood
+  assert.match(sent[0].input.prompt, /^Cinematic film still.*a calm desk at night.*Composition: .*NOT its exact composition.*red sneakers on wet asphalt.*No text/s);
   assert.doesNotMatch(sent[0].input.prompt, /purple|violet/);
   // tanpa riwayat: tiap permintaan hanya membawa prompt-nya sendiri
   await app.handleApi("POST", "/api/image", async () => ({ prompt: "a beach" }));
@@ -199,4 +200,23 @@ test("tanpa brandId: brand netral, tanpa profil brand di prompt", async () => {
   const prompt = JSON.stringify(ai.inputs[0]);
   assert.match(prompt, /Tidak ada profil brand/);
   assert.doesNotMatch(prompt, /Toko Rapi|<brand>/);
+});
+
+test("gambar: art director menyusun prompt, gaya pilihan dominan, shot beda tiap konten", async () => {
+  const asked = [];
+  const text = { async run(model, input) { asked.push(input.messages[0].content); return { choices: [{ message: { content: "Vibrant saturated colors, a perfume bottle on a sunny balcony, overhead flat lay, amber tones." } }] }; } };
+  const img = { calls: [], async run(model, input) { this.calls.push(input.prompt); return { image: "A".repeat(200) }; } };
+  const app = createApp({ client: null, workersAI: text, imageAI: img, knowledgeFiles, brandFiles });
+  const base = { prompt: "perfume bottle on a balcony", style: "vibrant", reference: "cinematic close-up of an amber perfume bottle, moody film look" };
+  const a = await app.handleApi("POST", "/api/image", async () => ({ ...base, variant: 0 }));
+  const b = await app.handleApi("POST", "/api/image", async () => ({ ...base, variant: 1 }));
+  assert.equal(a.status, 200);
+  assert.notEqual(a.json.shot, b.json.shot);
+  assert.match(asked[0], /REQUIRED visual style \(must dominate.*vibrant saturated colors/s);
+  assert.match(asked[0], /IGNORE its photographic\/lighting style/);
+  assert.match(asked[0], new RegExp(a.json.shot));
+  assert.match(img.calls[0], /^Vibrant saturated colors.*No text/s);
+  // tanpa gaya: gaya foto referensi yang dipakai
+  await app.handleApi("POST", "/api/image", async () => ({ ...base, style: "none" }));
+  assert.match(asked[2], /follow the reference image's photographic style/);
 });

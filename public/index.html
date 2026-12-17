@@ -436,7 +436,7 @@ async function startRun(){
   state.ctrl?.abort(); state.items=[]; state.open=null; $('copyAllBtn').classList.remove('hidden'); state.stop=false; state.running=true; state.ctrl = new AbortController();
   $('grid').innerHTML=''; $('progBlock').classList.remove('hidden'); $('doneBar').classList.add('hidden');
   const total = queue.length;
-  state.brief = { notes:$('notes').value.trim(), style:state.style, reference:(state.ref?.prompt||'').trim(), refThumb:state.ref?.thumb||'', counts:{...state.counts}};
+  state.brief = {shotStart:Math.floor(Math.random()*100), notes:$('notes').value.trim(), style:state.style, reference:(state.ref?.prompt||'').trim(), refThumb:state.ref?.thumb||'', counts:{...state.counts}};
   const upd = d => { $('progNum').innerHTML = `${d}<span>/${total}</span>`; $('progBar').style.width = (d/total*100)+'%'; };
   upd(0);
   let done = 0;
@@ -485,11 +485,12 @@ async function shrinkImage(dataURL, max=720){
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', .82);
 }
-async function makeImage(item){
+// variant: nomor urut konten dalam racikan → shot berbeda tiap konten. Tanpa variant (Ganti gambar) = shot acak.
+async function makeImage(item, variant){
   if(!item.imagePrompt) return false;
   try {
-    const {image} = await api('/api/image', {prompt:item.imagePrompt, style:item.imgStyle||'none', reference:item.imgRef||''});
-    item.image = await shrinkImage(image); delete item.imageError;
+    const {image, prompt, shot} = await api('/api/image', {prompt:item.imagePrompt, style:item.imgStyle||'none', reference:item.imgRef||'', variant});
+    item.image = await shrinkImage(image); item.imageFinal = prompt; item.imageShot = shot; delete item.imageError;
   } catch(e){ if(!state.stop){ item.imageError = e.message; console.warn('gambar gagal:', e); } }
   pickCover(item);
   return !!item.image;
@@ -522,7 +523,7 @@ async function runAI(brand, queue, upd){
         const {script} = await api('/api/script', {format:fmt, notes, reference:item.imgRef,
           idea:{angle:item.angle, title:item.title, summary:item.summary}});
         applyAIScript(item, fmt, script);
-        if(state.images && !state.stop) await makeImage(item);
+        if(state.images && !state.stop) await makeImage(item, (state.brief.shotStart||0) + state.items.indexOf(item));
       } catch(e){
         if(state.stop) continue;
         failed++; console.error(e);
@@ -609,7 +610,7 @@ function renderModal(){
     </div>
     ${fmt.motion?'<div class="note">Video MP4 belum dirender di prototipe ini: preview di atas adalah animasi CSS. Di sistem asli dirender dengan template Remotion.</div>':''}
     ${it.imageError?`<div class="note warn">Gambar belum berhasil dibuat (${esc(it.imageError)}). Slide memakai desain tanpa gambar.</div>`:''}
-    ${it.imagePrompt?`<div class="note">Gambar: ${esc(it.imagePrompt)} · gaya ${esc(styleName(it.imgStyle||'none'))}${it.imgRef?' · + gambar referensi':''}</div>`:''}
+    ${it.imagePrompt?`<div class="note">Gambar · gaya <b>${esc(styleName(it.imgStyle||'none'))}</b>${it.imgRef?' · + gambar referensi':''}${it.imageShot?` · shot: ${esc(it.imageShot)}`:''}<br>${esc(it.imageFinal||it.imagePrompt)}</div>`:''}
     ${ed?'<div class="note">Ubah teks di bawah; preview ikut berubah. Highlight = potongan persis dari teks utama yang diberi warna.</div>':''}
     <div class="box"><small>Hook</small><div>${esc(it.hook)}</div></div>
     <ol class="script">${it.slides.map((s,i)=>`<li><div>${ed?editFields(s,i):`<b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}`}<em>Layout: ${s.layout}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
