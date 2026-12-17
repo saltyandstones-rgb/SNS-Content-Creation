@@ -237,7 +237,8 @@ test("tanpa brandId: brand netral, tanpa profil brand di prompt", async () => {
 
 test("gambar: art director menyusun prompt, gaya pilihan dominan, shot beda tiap konten", async () => {
   const asked = [];
-  const text = { async run(model, input) { asked.push(input.messages[0].content); return { choices: [{ message: { content: "Vibrant saturated colors, a perfume bottle on a sunny balcony, overhead flat lay, amber tones." } }] }; } };
+  const system = [];
+  const text = { async run(model, input) { system.push(input.messages[0]); asked.push(input.messages[1].content); return { choices: [{ message: { content: "A perfume bottle on a sunny balcony, overhead flat lay, amber tones, masterpiece, 8k. Vibrant saturated colors." } }] }; } };
   const img = fakeImageAI();
   const app = createApp({ client: null, workersAI: text, imageAI: img, knowledgeFiles, brandFiles });
   const base = { prompt: "perfume bottle on a balcony", style: "vibrant", reference: "cinematic close-up of an amber perfume bottle, moody film look" };
@@ -248,7 +249,10 @@ test("gambar: art director menyusun prompt, gaya pilihan dominan, shot beda tiap
   assert.match(asked[0], /REQUIRED visual style \(must dominate.*vibrant saturated colors/s);
   assert.match(asked[0], /IGNORE its photographic\/lighting style/);
   assert.match(asked[0], new RegExp(a.json.shot));
-  assert.match(img.calls[0].prompt, /^Vibrant saturated colors.*No text/s);
+  assert.equal(system[0].role, "system");
+  assert.match(system[0].content, /expert prompt engineer.*NO BUZZWORDS.*STRUCTURE THE SCENE.*OUTPUT ONLY THE PROMPT/s);
+  assert.match(img.calls[0].prompt, /^A perfume bottle.*Vibrant saturated colors.*No text/s);
+  assert.doesNotMatch(img.calls[0].prompt, /masterpiece|8k/i);
   // tanpa gaya: gaya foto referensi yang dipakai
   await app.handleApi("POST", "/api/image", async () => ({ ...base, style: "none" }));
   assert.match(asked[2], /SAME photographic style, lighting, color grading, and mood as the reference/);

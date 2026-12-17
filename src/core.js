@@ -700,6 +700,22 @@ ${arahanEnd(notes, "script", format)}`;
     return imageAI.run(m, { multipart: { body: r.body, contentType: r.headers.get("content-type") } });
   }
 
+  // System prompt tahap text-generation sebelum API gambar (dari tim): prompt naratif 5 elemen, tanpa buzzword.
+  const IMAGE_PROMPT_SYSTEM = `You are an expert prompt engineer specialized in modern text-to-image models (such as FLUX and Leonardo). Your task is to transform the user's brief input into a rich, descriptive, natural-language image prompt in English.
+
+Follow these strict rules:
+1. NO BUZZWORDS: Never use outdated tags like "8k", "4k", "masterpiece", "best quality", "ultra-detailed", or "trending on artstation". Instead, describe actual visual details that imply high quality (e.g., skin pores, fabric weave, dust particles in light).
+2. USE NATURAL SENTENCES: Write in clear, descriptive English sentences rather than comma-separated keyword lists.
+3. STRUCTURE THE SCENE: Always expand the prompt to cover these 5 elements in order:
+   - [Subject & Action]: Specific appearance, clothing, pose, and expression.
+   - [Environment & Background]: Foreground, midground, and background details.
+   - [Composition & Camera]: Shot type (e.g., medium close-up, wide-angle), camera angle, and depth of field.
+   - [Lighting & Atmosphere]: Light source, direction, shadows, and color palette.
+   - [Artistic Medium/Style]: Specify whether it is a candid photograph, 3D render, oil painting, anime, etc. (Default to realistic photography unless another style is implied).
+4. TEXT RENDERING: If the user wants specific text inside the image, enclose that exact text in double quotes (e.g., a neon sign that reads "OPEN 24 HOURS").
+5. OUTPUT ONLY THE PROMPT: Do not include introductions, explanations, markdown formatting, or conversational filler. Output ONLY the final expanded prompt.`;
+  const BUZZ = /,?\s*\b(8k|4k|masterpiece|best quality|ultra[- ]detailed|trending on artstation)\b/gi;
+
   // "Art director": AI teks menggabungkan adegan + referensi + gaya + shot jadi satu prompt FLUX.
   // Tanpa gaya pilihan + ada gambar referensi → gaya referensi yang dipakai. Gaya pilihan tim menang atas gaya referensi.
   // Kalau gagal (kuota, format), dipakai imagePromptFor (tanpa AI).
@@ -707,27 +723,29 @@ ${arahanEnd(notes, "script", format)}`;
     const ai = workersAI || imageAI;
     if (!ai) return "";
     const look = IMAGE_STYLES[style];
-    const ask = `You are an art director writing ONE prompt for the FLUX image generator.
+    const ask = `Brief for ONE image (a social media post visual):
 Scene for this post: ${scene}
 ${reference ? `Reference images (translated to text): ${reference}\nFrom the reference, keep: the subject/product look, key objects, color palette, and mood${look ? "" : ", and its photographic style, lighting, and color grading"}. Do NOT copy its exact composition, framing, or camera angle${look ? ", and IGNORE its photographic/lighting style" : ""}.` : ""}
 ${look ? `REQUIRED visual style (must dominate the whole image): ${look}.` : reference || refCount ? "Visual style: the SAME photographic style, lighting, color grading, and mood as the reference images." : "Visual style: realistic photography, natural light."}
 REQUIRED composition: ${shot}.
-Leave calm negative space for a headline (sky, wall, table, or soft background) without writing any text.
-Rules: start the prompt with the visual style; one paragraph, 50-90 words, concrete visual details; no people's ages; ${NO_TEXT}
-Answer with the prompt only.`;
+Leave calm negative space for a headline (sky, wall, table, or soft background). The headline is added later by the designer, so the image itself must contain NO text, letters, numbers, signs with writing, or logos.
+Write one paragraph of 90-150 words; do not mention people's ages.`;
     try {
       const out = await ai.run(DEFAULT_WORKERS_AI_MODEL, {
-        messages: [{ role: "user", content: ask }],
-        max_tokens: 260,
+        messages: [{ role: "system", content: IMAGE_PROMPT_SYSTEM }, { role: "user", content: ask }],
+        max_tokens: 420,
         temperature: 0.9,
         chat_template_kwargs: { enable_thinking: false },
       });
       const text = String(out?.choices?.[0]?.message?.content ?? out?.response ?? "")
+        .replace(/[*#`]+/g, "")
+        .replace(BUZZ, "")
+        .replace(/\s*\n+\s*/g, " ")
         .replace(/^["'\s]*(prompt:)?\s*/i, "")
         .replace(/["'\s]+$/, "")
         .trim();
       if (text.length < 40) return "";
-      return /no text/i.test(text) ? text.slice(0, 1200) : `${text.slice(0, 1100)} ${NO_TEXT}`;
+      return /no text/i.test(text) ? text.slice(0, 1900) : `${text.slice(0, 1800)} ${NO_TEXT}`;
     } catch (err) {
       if (/3036|daily|allocation|neuron/i.test(String(err?.message || err))) throw quotaOr(err, "Kuota");
       return "";
