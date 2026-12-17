@@ -9,3 +9,4 @@ Semua font di folder ini memakai SIL Open Font License 1.1 (https://openfontlice
 - caveat.woff2: Caveat, © The Caveat Project Authors
 - spacemono*.woff2: Space Mono, © Google / Colophon Foundry
 - fredoka.woff2: Fredoka, © The Fredoka Project Authors
+- unbounded.woff2: Unbounded, © The Unbounded Project Authors

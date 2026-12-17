@@ -63,6 +63,8 @@ Project Vercel tersambung ke repo GitHub: push ke `main` = production, push ke b
 6. **Pengaman di kode** (`polishScript` di `src/core.js`): angka di slide stat harus tertulis di arahan konten (kalau tidak, slide diubah jadi poin biasa), sumber hanya yang tertulis di arahan, highlight harus potongan persis dari headline, hashtag wajib brand selalu ikut.
 7. **Review**: edit teks langsung (preview ikut berubah), ganti gambar (AI), acak layout, tulis ulang (AI), unduh PNG, salin caption (satu atau semua sekaligus).
 
+**Tampilan aplikasi**: tema gelap sinematik. Latarnya berganti antara foto hasil AI (`public/bg/`, ditambah cover dari racikan terakhir), dengan efek zoom pelan, jejak gerak, cahaya yang mengikuti kursor, dan grain film. Judul memakai font Unbounded dengan animasi per huruf. Di halaman awal ada kolom arahan dengan tepi bercahaya yang berputar dan tombol format (Carousel, Single, Story 9:16, Motion, Motion Static), sehingga bisa langsung **Racik** ke Langkah 1 dengan arahan dan format sudah terisi. Panel, kartu, dan modal memakai efek kaca. Animasi dimatikan otomatis kalau perangkat meminta "kurangi gerakan".
+
 Hasil racikan terakhir disimpan di browser, jadi kalau halaman tertutup atau dimuat ulang bisa dibuka lagi lewat tombol **Buka hasil terakhir**.
 
 | File | Isi |
