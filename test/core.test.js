@@ -62,6 +62,17 @@ test("polishScript: sumber karangan dikosongkan, highlight harus ada di headline
   assert.equal(out.slides[2].highlight, "");
 });
 
+test("polishScript: kata kunci ikon dirapikan jadi nama gaya Lucide", () => {
+  const out = polishScript(
+    { hook: "h", expression: [], caption: "c", hashtags: [], slides: [slide({ icon: " Shopping Bag! " }), slide({ icon: "<svg>" }), slide({})] },
+    brand,
+    { slides: 3 },
+  );
+  assert.equal(out.slides[0].icon, "shopping-bag");
+  assert.equal(out.slides[1].icon, "svg");
+  assert.equal(out.slides[2].icon, "");
+});
+
 test("polishScript: hashtag dirapikan, hashtag brand ikut, slide dipotong sesuai format", () => {
   const out = polishScript(
     { hook: " h ", expression: [], caption: "Isi caption.\n\n#lama #juga", hashtags: ["#TokoOnline", "tips jualan", "affiliate"], slides: [slide({}), slide({}), slide({})] },

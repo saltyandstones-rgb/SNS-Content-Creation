@@ -21,7 +21,7 @@ const { brands, problems } = parseBrandFiles(brandFiles);
 for (const p of problems) console.warn(`⚠ ${p.file} tidak dimuat: ${p.error}`);
 
 // File public/ disematkan (base64) supaya deploy cukup satu skrip Worker, tanpa unggah static assets.
-const TYPES = { ".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".md": "text/plain; charset=utf-8" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".md": "text/plain; charset=utf-8", ".json": "application/json; charset=utf-8" };
 const publicFiles = {};
 async function walk(dir, prefix) {
   for (const ent of await fs.readdir(dir, { withFileTypes: true })) {

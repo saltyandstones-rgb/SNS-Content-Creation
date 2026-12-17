@@ -358,6 +358,8 @@ export function polishScript(sc, brand, format, notes = "") {
     if (i > 0 && v !== "none") { extras++; if (v === "photo") photos++; }
     x.visual = v;
     x.visualPrompt = i > 0 && v !== "none" ? vp : "";
+    // Kata kunci ikon garis (Lucide) untuk mode tanpa gambar AI; dicocokkan ke koleksi ikon di halaman.
+    x.icon = String(x.icon || "").toLowerCase().replace(/[^a-z0-9 -]/g, "").trim().replace(/\s+/g, "-").slice(0, 40);
   });
   // Hashtag: tanpa #/spasi, tanpa duplikat, hashtag wajib brand selalu ikut, maksimal 10.
   const seen = new Set();
@@ -538,6 +540,7 @@ ${arahanEnd(notes, "ide")}`;
           motion: z.string(),
           visual: z.enum(["photo", "icon", "illustration", "none"]),
           visualPrompt: z.string(),
+          icon: z.string(),
         }),
       ),
       caption: z.string(),
@@ -563,6 +566,7 @@ Ketentuan:
   - "photo": foto BARU yang berbeda dari cover (adegan/detail khusus slide itu). Maks satu slide.
   - "none": cukup tulisan (kalimat kuat, kutipan, slide angka). Jangan memaksakan visual; minimal satu slide tengah sebaiknya "none" supaya ritmenya enak.
   visualPrompt: deskripsi visual dalam BAHASA INGGRIS (maks 15 kata, objek konkret, tanpa tulisan/angka), kosongkan kalau visual "none".
+- icon: untuk SEMUA slide (termasuk slide pertama), 1-2 kata BAHASA INGGRIS untuk ikon garis sederhana yang paling mewakili isi slide itu, gaya nama ikon Lucide (contoh: snowflake, shopping-bag, clock, gift, map-pin, sparkles, heart). Pakai kata benda umum dan konkret (jacket, luggage, coffee), bukan konsep abstrak.
 - imagePrompt: deskripsi gambar untuk cover dalam BAHASA INGGRIS (maks 60 kata) yang memvisualkan ${cleanNotes(notes) ? "arahan konten" : "isi konten"} lewat adegan khas untuk ide/judul ini: objek/produk, setting, aksi atau momen, suasana. Jangan tulis gaya foto, lensa, atau sudut kamera (ditambahkan terpisah sesuai gaya pilihan tim). BUKAN kartun. Jangan sebut kata/tulisan/angka/logo yang harus muncul di gambar, dan hindari layar berisi tulisan.${ref ? `\n- Tim melampirkan GAMBAR REFERENSI, terjemahannya: "${ref}". imagePrompt memakai subjek/produk dan suasana yang senada dengan referensi ini, TAPI adegannya khas untuk konten ini (setting, aksi, momen berbeda dari referensi). Jangan menulis gaya foto/kamera di imagePrompt; gaya ditambahkan terpisah.` : ""}
 - Gaya bahasa: casual ala kreator sosmed Indonesia yang lagi works sekarang (ngobrol, "kamu", gaul ringan: gak, udah, banget, sih, nih). Hook pakai pola yang bikin berhenti scroll (POV:, Jujur ya, Ternyata, Gak ada yang bilang…). Hindari bahasa iklan kaku (Anda, dapatkan, solusi terbaik).
 - motion: ${format.motion ? "arahan animasi singkat per slide (contoh: 'headline masuk dari bawah, gambar membesar pelan')." : 'isi "" (bukan konten motion).'}
@@ -584,6 +588,7 @@ ${arahanEnd(notes, "script", format)}`;
         motion: str(x?.motion),
         visual: ["photo", "icon", "illustration", "none"].includes(x?.visual) ? x.visual : "none",
         visualPrompt: str(x?.visualPrompt),
+        icon: str(x?.icon),
       })),
       caption: str(d?.caption),
       hashtags: Array.isArray(d?.hashtags) ? d.hashtags.map(str) : [],
@@ -602,6 +607,7 @@ ${arahanEnd(notes, "script", format)}`;
         motion: "",
         visual: i === 0 ? "photo" : "<icon | illustration | photo | none>",
         visualPrompt: i === 0 ? "" : "<English: what the visual shows, max 15 words, or empty if none>",
+        icon: "<English icon keyword, e.g. snowflake>",
       })),
       caption: "<caption, 3-5 kalimat pendek>",
       hashtags: ["<hashtag tanpa #>"],
