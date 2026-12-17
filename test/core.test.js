@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createApp, parseBrandFiles, polishScript } from "../src/core.js";
+import { createApp, parseBrandFiles, polishScript, cleanDesign } from "../src/core.js";
 import { handleApiRequest } from "../src/gate.js";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -149,21 +149,42 @@ test("script: catatan tim masuk prompt, slide kurang diminta ulang lalu ditolak"
   assert.match(out.json.error, /1 dari 5 slide/);
 });
 
+// imageAI palsu: membaca multipart FLUX.2 (prompt, width, height, input_image_N) jadi objek biasa.
+const fakeImageAI = (onRun) => ({
+  calls: [],
+  async run(model, input) {
+    let rec = { model, input };
+    if (input?.multipart) {
+      const fd = await new Response(input.multipart.body, { headers: { "content-type": input.multipart.contentType } }).formData();
+      rec = { model, prompt: fd.get("prompt"), width: +fd.get("width"), height: +fd.get("height"), refs: [...fd.keys()].filter((k) => k.startsWith("input_image_")).length };
+    } else rec.prompt = input?.prompt;
+    this.calls.push(rec);
+    if (onRun) return onRun(rec);
+    return { image: "A".repeat(200) };
+  },
+});
+// JPEG kecil sungguhan (SOF0 dengan ukuran w×h) untuk tes referensi.
+const tinyJpeg = (w, h) => {
+  const b = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0xff, 0xc0, 0, 17, 8, h >> 8, h & 255, w >> 8, w & 255, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1, 0xff, 0xd9]);
+  return "data:image/jpeg;base64," + b.toString("base64");
+};
+
 test("gambar: sesi baru tiap panggilan, gaya & referensi masuk prompt, tanpa tema brand, error kuota jelas", async () => {
-  const sent = [];
-  const img = { async run(model, input) { sent.push({ model, input }); return { image: "A".repeat(200) }; } };
+  const img = fakeImageAI();
+  const sent = img.calls;
   const app = createApp({ client: null, workersAI: fakeAI({}), imageAI: img, knowledgeFiles, brandFiles });
   const body = { brandId: "contohgo", prompt: "a calm desk at night", style: "cinematic", reference: "red sneakers on wet asphalt, low angle" };
   const ok = await app.handleApi("POST", "/api/image", async () => body);
   assert.equal(ok.status, 200);
   assert.match(ok.json.image, /^data:image\/jpeg;base64,/);
-  assert.match(sent[0].model, /flux/);
+  assert.match(sent[0].model, /flux-2-klein/);
+  assert.deepEqual([sent[0].width, sent[0].height], [768, 960]); // bawaan 4:5
   // penyusun prompt gagal (jawaban kosong) → cadangan: gaya di depan, referensi hanya subjek/warna/mood
-  assert.match(sent[0].input.prompt, /^Cinematic film still.*a calm desk at night.*Composition: .*NOT its exact composition.*red sneakers on wet asphalt.*No text/s);
-  assert.doesNotMatch(sent[0].input.prompt, /purple|violet/);
+  assert.match(sent[0].prompt, /^Cinematic film still.*a calm desk at night.*Composition: .*NOT its exact composition.*red sneakers on wet asphalt.*No text/s);
+  assert.doesNotMatch(sent[0].prompt, /purple|violet/);
   // tanpa riwayat: tiap permintaan hanya membawa prompt-nya sendiri
   await app.handleApi("POST", "/api/image", async () => ({ prompt: "a beach" }));
-  assert.doesNotMatch(sent[1].input.prompt, /desk|sneakers|cinematic/);
+  assert.doesNotMatch(sent[1].prompt, /desk|sneakers|cinematic/);
   assert.equal((await app.handleApi("POST", "/api/image", async () => ({ prompt: "x", style: "ngawur" }))).status, 400);
   const noImg = createApp({ client: null, workersAI: fakeAI({}), knowledgeFiles, brandFiles });
   assert.equal((await noImg.handleApi("POST", "/api/image", async () => ({ prompt: "x" }))).status, 501);
@@ -180,6 +201,7 @@ test("gambar referensi: diterjemahkan jadi prompt lewat model vision, format dic
   const out = await app.handleApi("POST", "/api/describe", async () => ({ image, notes: "Promo sepatu lari akhir tahun" }));
   assert.equal(out.status, 200);
   assert.equal(out.json.prompt, "Close-up of red sneakers on wet asphalt, low angle, neon reflections, moody night.");
+  assert.equal(out.json.design.font, "sans-modern"); // bukan JSON → spec desain bawaan
   assert.match(sent.model, /gemma/);
   assert.equal(sent.input.messages[0].content[1].image_url.url, image);
   assert.match(sent.input.messages[0].content[0].text, /Promo sepatu lari/);
@@ -205,7 +227,7 @@ test("tanpa brandId: brand netral, tanpa profil brand di prompt", async () => {
 test("gambar: art director menyusun prompt, gaya pilihan dominan, shot beda tiap konten", async () => {
   const asked = [];
   const text = { async run(model, input) { asked.push(input.messages[0].content); return { choices: [{ message: { content: "Vibrant saturated colors, a perfume bottle on a sunny balcony, overhead flat lay, amber tones." } }] }; } };
-  const img = { calls: [], async run(model, input) { this.calls.push(input.prompt); return { image: "A".repeat(200) }; } };
+  const img = fakeImageAI();
   const app = createApp({ client: null, workersAI: text, imageAI: img, knowledgeFiles, brandFiles });
   const base = { prompt: "perfume bottle on a balcony", style: "vibrant", reference: "cinematic close-up of an amber perfume bottle, moody film look" };
   const a = await app.handleApi("POST", "/api/image", async () => ({ ...base, variant: 0 }));
@@ -215,8 +237,51 @@ test("gambar: art director menyusun prompt, gaya pilihan dominan, shot beda tiap
   assert.match(asked[0], /REQUIRED visual style \(must dominate.*vibrant saturated colors/s);
   assert.match(asked[0], /IGNORE its photographic\/lighting style/);
   assert.match(asked[0], new RegExp(a.json.shot));
-  assert.match(img.calls[0], /^Vibrant saturated colors.*No text/s);
+  assert.match(img.calls[0].prompt, /^Vibrant saturated colors.*No text/s);
   // tanpa gaya: gaya foto referensi yang dipakai
   await app.handleApi("POST", "/api/image", async () => ({ ...base, style: "none" }));
-  assert.match(asked[2], /follow the reference image's photographic style/);
+  assert.match(asked[2], /SAME photographic style, lighting, color grading, and mood as the reference/);
+});
+
+test("gambar: rasio sesuai format, gambar referensi ikut dikirim, cadangan schnell kalau klein gagal", async () => {
+  const img = fakeImageAI();
+  const app = createApp({ client: null, workersAI: fakeAI({}), imageAI: img, knowledgeFiles, brandFiles });
+  const refImages = [tinyJpeg(448, 300), tinyJpeg(400, 400), tinyJpeg(300, 448), tinyJpeg(448, 448), tinyJpeg(200, 200)];
+  const st = await app.handleApi("POST", "/api/image", async () => ({ prompt: "perfume on a shelf", aspect: "9:16", refImages }));
+  assert.equal(st.status, 200);
+  assert.equal(st.json.aspect, "9:16");
+  assert.deepEqual([img.calls[0].width, img.calls[0].height], [720, 1280]);
+  assert.equal(img.calls[0].refs, 4); // maks 4 input untuk klein
+  assert.match(img.calls[0].prompt, /^A new photo in the exact visual style of reference images 0, 1, 2, 3/);
+  // referensi terlalu besar / bukan JPEG / rasio aneh ditolak
+  assert.equal((await app.handleApi("POST", "/api/image", async () => ({ prompt: "x", refImages: [tinyJpeg(1024, 800)] }))).status, 400);
+  assert.equal((await app.handleApi("POST", "/api/image", async () => ({ prompt: "x", refImages: ["data:image/png;base64,AAAA"] }))).status, 400);
+  assert.equal((await app.handleApi("POST", "/api/image", async () => ({ prompt: "x", aspect: "3:7" }))).status, 400);
+  // klein error biasa → schnell (1:1, tanpa referensi)
+  const flaky = fakeImageAI((rec) => { if (/klein/.test(rec.model)) throw new Error("5006: bad input"); return { image: "B".repeat(200) }; });
+  const fb = createApp({ client: null, workersAI: fakeAI({}), imageAI: flaky, knowledgeFiles, brandFiles });
+  const r = await fb.handleApi("POST", "/api/image", async () => ({ prompt: "x", aspect: "4:5" }));
+  assert.equal(r.status, 200);
+  assert.equal(r.json.aspect, "1:1");
+  assert.match(flaky.calls[1].model, /schnell/);
+  // filter keamanan → 422, tidak dicoba ulang ke model lain
+  const nsfw = fakeImageAI(() => { throw new Error("3030: NSFW content detected"); });
+  const n = createApp({ client: null, workersAI: fakeAI({}), imageAI: nsfw, knowledgeFiles, brandFiles });
+  assert.equal((await n.handleApi("POST", "/api/image", async () => ({ prompt: "x" }))).status, 422);
+  assert.equal(nsfw.calls.length, 1);
+});
+
+test("referensi ganda: maks 5 gambar dibaca sekaligus jadi prompt gaya + spec desain", async () => {
+  let sent;
+  const spec = { imageStyle: "Moody cinematic low-key light, warm amber grading", subject: "amber perfume bottles on dark marble", font: "serif-display", case: "UPPER", weight: "black", textPosition: "top", align: "center", textColor: "#fff", accentColor: "#E6A15C", bgColor: "zzz", overlay: "band", layout: "ngawur" };
+  const vis = { async run(model, input) { sent = input; return { choices: [{ message: { content: "```json\n" + JSON.stringify(spec) + "\n```" } }] }; } };
+  const app = createApp({ client: null, workersAI: fakeAI({}), imageAI: vis, knowledgeFiles, brandFiles });
+  const image = "data:image/jpeg;base64," + "A".repeat(400);
+  const out = await app.handleApi("POST", "/api/describe", async () => ({ images: [image, image, image] }));
+  assert.equal(out.status, 200);
+  assert.equal(sent.messages[0].content.filter((c) => c.type === "image_url").length, 3);
+  assert.match(out.json.prompt, /^Moody cinematic.*Subject: amber perfume/);
+  assert.deepEqual(out.json.design, { font: "serif-display", case: "upper", weight: "black", textPosition: "top", align: "center", textColor: "#FFFFFF", accentColor: "#E6A15C", bgColor: "#16151A", overlay: "band", layout: "full-photo" });
+  assert.equal((await app.handleApi("POST", "/api/describe", async () => ({ images: Array(6).fill(image) }))).status, 400);
+  assert.equal(cleanDesign(null).font, "sans-modern");
 });

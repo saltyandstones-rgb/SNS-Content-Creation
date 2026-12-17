@@ -71,6 +71,13 @@
   .arahan-ex button{border:1px dashed var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;color:var(--muted)}
   .pill-l{padding:14px 18px 0;border-top:1px solid var(--line);font-weight:600;font-size:13px}
   .ref-box{padding:12px 18px 4px}
+  .ref-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .ref-t{position:relative;width:72px;height:72px;border-radius:10px;overflow:hidden;border:1px solid var(--line);flex:none}
+  .ref-t img{width:100%;height:100%;object-fit:cover;display:block}
+  .ref-t button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:12px;line-height:22px;padding:0;cursor:pointer}
+  .ref-add{width:72px;height:72px;border-radius:10px;border:1.5px dashed var(--line);background:#fff;color:var(--muted);font-size:12px;cursor:pointer;flex:none}
+  .ref-design{font-size:12px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ref-design i{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.15)}
   .ref-full{display:flex;gap:12px;align-items:flex-start}
   .ref-full img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:none}
   .ref-full>div{flex:1;min-width:0}
@@ -190,6 +197,89 @@
 @keyframes slPop{0%{transform:scale(.6);opacity:0}20%{transform:scale(1.06);opacity:1}30%,85%{transform:scale(1)}100%{opacity:0}}
 @keyframes slZoom{0%{transform:scale(1.06);opacity:.4}25%,100%{transform:none;opacity:1}}
 .sl.noanim *{animation:none !important}
+/* ===== Desain dinamis (font, posisi teks, warna dari gambar referensi / gaya) ===== */
+@font-face{font-family:'Playfair Display';src:url('/fonts/playfair.woff2') format('woff2');font-weight:400 900;font-style:normal}
+@font-face{font-family:'Playfair Display';src:url('/fonts/playfair-italic.woff2') format('woff2');font-weight:400 900;font-style:italic}
+@font-face{font-family:'DM Serif Display';src:url('/fonts/dmserif.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Plus Jakarta Sans';src:url('/fonts/jakarta.woff2') format('woff2');font-weight:200 800}
+@font-face{font-family:'Oswald';src:url('/fonts/oswald.woff2') format('woff2');font-weight:200 700}
+@font-face{font-family:'Caveat';src:url('/fonts/caveat.woff2') format('woff2');font-weight:400 700}
+@font-face{font-family:'Space Mono';src:url('/fonts/spacemono.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Space Mono';src:url('/fonts/spacemono-700.woff2') format('woff2');font-weight:700}
+@font-face{font-family:'Fredoka';src:url('/fonts/fredoka.woff2') format('woff2');font-weight:300 700}
+.sl.d{display:block;padding:0;background:var(--bg);color:var(--tc);font-family:var(--bf)}
+.sl.d .bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.sl.d .ov{position:absolute;inset:0}
+.sl.d .lay{position:absolute;inset:0;padding:130px 84px 130px;display:flex;flex-direction:column;z-index:2}
+.sl.d.tall .lay{padding:250px 84px 320px}
+.sl.d.p-top .lay{justify-content:flex-start}
+.sl.d.p-center .lay{justify-content:center}
+.sl.d.p-bottom .lay{justify-content:flex-end}
+.sl.d.al-left .lay{align-items:flex-start;text-align:left}
+.sl.d.al-center .lay{align-items:center;text-align:center}
+.sl.d.al-right .lay{align-items:flex-end;text-align:right}
+.sl.d .tx{max-width:100%;display:flex;flex-direction:column;align-items:inherit}
+.sl.d.al-center .tx{max-width:920px}
+.sl.d .hd{font-family:var(--hf);font-weight:var(--hw);font-size:80px;line-height:var(--lh);letter-spacing:var(--ls);margin:0;color:var(--tc)}
+.sl.d.up .hd{text-transform:uppercase}
+.sl.d .hd .hl{color:var(--ac)}
+.sl.d.f-serif-elegant .hd .hl{font-style:italic}
+.sl.d.f-handwritten .hd .hl{color:var(--ac)}
+.sl.d .bd{font-size:38px;line-height:1.4;margin:30px 0 0;font-weight:500;opacity:.88;max-width:860px}
+.sl.d .kick{font-size:24px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ac);margin-bottom:26px}
+.sl.d .big{font-family:var(--hf);font-weight:var(--hw);font-size:230px;line-height:.95;letter-spacing:-.03em;color:var(--ac);margin-bottom:18px}
+.sl.d .srcl{font-size:22px;opacity:.6;margin-top:22px}
+.sl.d .qm2{font-family:var(--hf);font-size:240px;line-height:.62;height:120px;color:var(--ac)}
+.sl.d .ls{list-style:none;padding:0;margin:40px 0 0;text-align:left}
+.sl.d .ls li{display:flex;gap:24px;align-items:baseline;font-size:44px;line-height:1.3;font-weight:600;margin:0 0 28px}
+.sl.d .ls li i{flex:none;font-style:normal;font-family:var(--hf);font-size:46px;color:var(--ac);min-width:48px;width:auto;height:auto;background:none;border-radius:0;display:inline;margin:0}
+.sl.d .go{margin-top:44px;font-size:30px;font-weight:700;letter-spacing:.04em;padding:20px 36px;border-radius:999px;background:var(--ac);color:var(--bg)}
+.sl.d .meta{position:absolute;left:84px;right:84px;top:56px;display:flex;justify-content:space-between;font-size:24px;font-weight:600;letter-spacing:.08em;opacity:.8;z-index:3}
+.sl.d.tall .meta{top:150px}
+.sl.d .swipe{position:absolute;right:84px;bottom:56px;font-size:24px;font-weight:600;letter-spacing:.08em;opacity:.75;z-index:3}
+.sl.d.tall .swipe{bottom:200px}
+/* foto penuh + overlay */
+.sl.d.ov-gradient.p-bottom .ov{background:linear-gradient(180deg,rgba(var(--bgA),.35) 0%,rgba(var(--bgA),0) 22%,rgba(var(--bgA),0) 38%,rgba(var(--bgA),.94) 100%)}
+.sl.d.ov-gradient.p-top .ov{background:linear-gradient(0deg,rgba(var(--bgA),.25) 0%,rgba(var(--bgA),0) 25%,rgba(var(--bgA),0) 45%,rgba(var(--bgA),.94) 100%)}
+.sl.d.ov-gradient.p-center .ov{background:rgba(var(--bgA),.52)}
+.sl.d.ov-none .ov{background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.05) 30%,rgba(0,0,0,.05) 50%,rgba(0,0,0,.6))}
+.sl.d.ov-none.p-top .ov{background:linear-gradient(0deg,rgba(0,0,0,.25),rgba(0,0,0,.05) 40%,rgba(0,0,0,.6))}
+.sl.d.ov-none.p-center .ov{background:radial-gradient(ellipse at center,rgba(0,0,0,.55) 0%,rgba(0,0,0,.3) 70%,rgba(0,0,0,.2) 100%)}
+.sl.d.ov-none .hd,.sl.d.ov-none .bd,.sl.d.ov-none .meta,.sl.d.ov-none .kick,.sl.d.ov-none .ls{text-shadow:0 3px 24px rgba(0,0,0,.6),0 1px 4px rgba(0,0,0,.4)}
+.sl.d.ov-box .ov,.sl.d.ov-band .ov{background:rgba(var(--bgA),.12)}
+.sl.d.ov-box.v-hero .tx,.sl.d.ov-box.v-crop .tx{background:rgba(var(--bgA),.86);padding:52px 56px;border-radius:var(--rad)}
+.sl.d.ov-band.v-hero .tx,.sl.d.ov-band.v-crop .tx{background:rgba(var(--bgA),.9);margin:0 -84px;padding:56px 84px;width:1080px;max-width:none}
+.sl.d.v-blur .ov{background:rgba(var(--bgA),.58)}
+.sl.d.v-blur .bg{transform:scale(1.08)}
+/* foto + panel */
+.sl.d.v-split .bg{bottom:auto;height:56%}
+.sl.d.v-split.rev .bg{top:auto;bottom:0}
+.sl.d.v-split .lay{top:56%;padding-top:56px;padding-bottom:110px;justify-content:center}
+.sl.d.v-split.rev .lay{top:0;bottom:44%;padding-top:150px;padding-bottom:40px}
+.sl.d.tall.v-split .lay{padding-bottom:300px}
+.sl.d.tall.v-split.rev .lay{top:0;padding-top:260px}
+.sl.d.v-split .hd{font-size:64px}
+.sl.d.v-split .meta{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.sl.d.v-split.rev .meta{color:var(--tc);text-shadow:none}
+/* foto berbingkai */
+.sl.d .frm{position:absolute;left:120px;right:120px;top:140px;height:52%;padding:18px;background:var(--tc);transform:rotate(-2deg);box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.sl.d .frm div{width:100%;height:100%;background-size:cover;background-position:center}
+.sl.d.rev .frm{top:auto;bottom:140px;transform:rotate(2deg)}
+.sl.d.tall .frm{top:260px;height:48%}
+.sl.d.tall.rev .frm{top:auto;bottom:330px}
+.sl.d.v-frame .lay{top:62%;padding-top:40px;padding-bottom:100px;justify-content:center}
+.sl.d.v-frame.rev .lay{top:0;bottom:62%;padding-top:140px;padding-bottom:20px}
+.sl.d.tall.v-frame .lay{top:60%;padding-bottom:300px}
+.sl.d.tall.v-frame.rev .lay{top:0;bottom:58%;padding-top:250px}
+/* warna polos + foto bulat / dekorasi */
+.sl.d .dot{position:absolute;width:420px;height:420px;border-radius:50%;background-size:cover;background-position:center;right:-70px;top:120px;box-shadow:0 0 0 14px var(--ac)}
+.sl.d.p-top .dot{top:auto;bottom:120px}
+.sl.d.p-center .dot{width:300px;height:300px;right:70px;top:110px}
+.sl.d.tall .dot{top:230px}
+.sl.d.tall.p-top .dot{top:auto;bottom:300px}
+.sl.d .deco{position:absolute;width:760px;height:760px;border-radius:50%;background:var(--ac);opacity:.16;right:-260px;top:-240px}
+.sl.d.p-top .deco{top:auto;bottom:-260px}
+.sl.motion.d .ph{animation:slZoom 3.6s ease infinite both}
 </style>
 </head>
 <body>
@@ -220,8 +310,8 @@
     <div class="panel">
       <label class="arahan-l" for="notes">Arahan konten <span>wajib · kunci utama semua konten</span></label>
       <textarea id="notes" class="arahan" oninput="checkNotes()" placeholder="Tulis tema, pesan, promo, atau suasana yang diinginkan. Contoh: &quot;Promo gratis setup akun iklan sampai akhir bulan, tekankan hemat waktu buat owner yang sibuk. Suasana tenang, profesional.&quot;"></textarea>
-      <div class="pill-l">Gambar referensi <span>opsional · diterjemahkan AI jadi prompt gambar</span></div>
-      <input type="file" id="refFile" accept="image/jpeg,image/png,image/webp" hidden onchange="pickRef(this.files[0]); this.value=''">
+      <div class="pill-l">Gambar referensi <span>opsional · maks 5 · gaya foto, font &amp; posisi teks ditiru</span></div>
+      <input type="file" id="refFile" accept="image/jpeg,image/png,image/webp" multiple hidden onchange="addRefs([...this.files]); this.value=''">
       <div class="ref-box" id="refBox"></div>
       <div class="ref-st" id="refStatus"></div>
       <div class="pill-l" style="margin-top:12px">Gaya gambar <span>diterjemahkan jadi prompt</span></div>
@@ -310,6 +400,7 @@ function hlText(text, hl){
 // Judul panjang dikecilkan supaya tidak keluar slide.
 const fitH = (txt, base) => { const n = String(txt||'').length; return n>95 ? Math.round(base*.66) : n>75 ? Math.round(base*.74) : n>55 ? Math.round(base*.84) : base; };
 function slideHTML(item, idx, still){
+  if(item.design) return designHTML(item, idx, still);
   const brand = brandOf(item.brand), fmt = FORMATS.find(f=>f.id===item.fmt);
   const s = item.slides[idx], L = s.layout, total = item.slides.length;
   const dark = /-dark$/.test(L);
@@ -334,6 +425,110 @@ function slideHTML(item, idx, still){
   return `<div class="${cls}" style="--acc:${brand.color}">${inner}</div>`;
 }
 
+/* =========================================================
+   3b. DESAIN DINAMIS: font, posisi teks, warna, dan variasi layout per slide.
+   Spec desain dibaca AI dari gambar referensi (atau preset dari gaya gambar kalau tanpa referensi).
+   ========================================================= */
+const JAKARTA = "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif";
+const FONT_SET = {
+  'serif-elegant': {name:'Playfair Display', h:"'Playfair Display', Georgia, serif", b:JAKARTA, k:1, lh:1.06, ls:'-.01em'},
+  'serif-display': {name:'DM Serif Display', h:"'DM Serif Display', Georgia, serif", b:JAKARTA, k:1.04, lh:1.04, ls:'-.01em', w:400},
+  'sans-modern':   {name:'Plus Jakarta Sans', h:JAKARTA, b:JAKARTA, k:1, lh:1.04, ls:'-.03em'},
+  'sans-condensed':{name:'Oswald', h:"'Oswald', Impact, sans-serif", b:JAKARTA, k:1.2, lh:1.02, ls:'0', up:.96},
+  'handwritten':   {name:'Caveat', h:"'Caveat', cursive", b:JAKARTA, k:1.32, lh:.96, ls:'0'},
+  'mono':          {name:'Space Mono', h:"'Space Mono', monospace", b:"'Space Mono', monospace", k:.8, lh:1.12, ls:'-.02em'},
+  'rounded':       {name:'Fredoka', h:"'Fredoka', ui-rounded, sans-serif", b:"'Fredoka', ui-rounded, sans-serif", k:1.04, lh:1.04, ls:'-.01em'},
+};
+const FONT_LABEL = {'serif-elegant':'Serif elegan','serif-display':'Serif display','sans-modern':'Sans modern','sans-condensed':'Condensed','handwritten':'Tulisan tangan','mono':'Mono','rounded':'Rounded'};
+const WEIGHTS = {light:300, regular:400, bold:700, black:850};
+const hexRGB = h => { const m=/^#?([0-9a-f]{6})$/i.exec(h||''); const n=m?parseInt(m[1],16):0; return [n>>16&255, n>>8&255, n&255]; };
+const lum = h => { const c=hexRGB(h).map(v=>{v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);}); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
+const contrast = (a,b) => { const x=lum(a), y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
+
+// Preset desain per gaya gambar (dipakai kalau tidak ada gambar referensi). Satu dipilih acak per konten.
+const P = (font, kase, weight, pos, align, tc, ac, bg, overlay, layout) => ({font, case:kase, weight, textPosition:pos, align, textColor:tc, accentColor:ac, bgColor:bg, overlay, layout});
+const STYLE_DESIGN = {
+  none:      [P('sans-modern','normal','black','bottom','left','#FFFFFF','#FF5A36','#16151A','gradient','full-photo'), P('serif-display','normal','regular','top','left','#16151A','#C2410C','#F7F3EC','box','split'), P('sans-condensed','upper','bold','center','center','#FFFFFF','#FFD23F','#111111','band','full-photo')],
+  cinematic: [P('serif-display','normal','regular','bottom','left','#FFFFFF','#E9B872','#0E0E10','gradient','full-photo'), P('serif-elegant','upper','regular','center','center','#F5EFE6','#D9A066','#0B0B0D','none','full-photo')],
+  creative:  [P('handwritten','normal','bold','top','left','#FFFFFF','#FFB4D2','#241B3A','box','framed'), P('rounded','normal','bold','center','center','#1F1A3A','#FF5F8F','#FFE9D6','none','framed')],
+  dynamic:   [P('sans-condensed','upper','bold','bottom','left','#FFFFFF','#FFE600','#0F0F0F','band','full-photo'), P('sans-condensed','upper','bold','top','left','#FFFFFF','#00E0FF','#101418','gradient','full-photo')],
+  fashion:   [P('serif-elegant','upper','regular','top','center','#FFFFFF','#E8D5C4','#111111','none','full-photo'), P('serif-elegant','normal','regular','bottom','left','#1A1715','#9C6B4E','#EFE8E1','box','framed')],
+  portrait:  [P('serif-elegant','normal','regular','bottom','left','#FFFFFF','#F2C7A5','#2B2321','gradient','split'), P('serif-display','normal','regular','bottom','center','#FFF8F2','#F0B9A0','#3A2A26','gradient','full-photo')],
+  stock:     [P('sans-modern','normal','bold','bottom','left','#16151A','#2F6BFF','#F7F6F2','box','split'), P('sans-modern','normal','black','top','left','#FFFFFF','#38D39F','#0F2A3D','gradient','full-photo')],
+  vibrant:   [P('rounded','normal','bold','center','center','#FFFFFF','#FFD23F','#FF3D7F','band','full-photo'), P('sans-condensed','upper','bold','bottom','left','#FFFFFF','#FFE14D','#6C2BD9','gradient','full-photo')],
+};
+function makeDesign(brief){
+  const b = brief || state.brief || {};
+  if(b.design) return {...b.design};                    // dari gambar referensi: konsisten di semua konten
+  const base = rnd(STYLE_DESIGN[b.style] || STYLE_DESIGN.none);
+  // tanpa referensi: posisi & perataan teks dimainkan per konten
+  return {...base, textPosition: Math.random()<.5 ? base.textPosition : rnd(['top','center','bottom']), align: Math.random()<.6 ? base.align : rnd(['left','center'])};
+}
+const POOLS = {'full-photo':['hero','blur','crop','solid'], split:['split','solid','blur','hero'], framed:['frame','solid','blur','crop'], minimal:['solid','frame','blur','solid']};
+const COVER_V = {'full-photo':'hero', split:'split', framed:'frame', minimal:'frame'};
+// Tiap slide mendapat variasi layout, posisi teks, dan perataan sendiri (tidak kaku, tidak berulang).
+function assignDesign(item, shuffle){
+  const d = item.design; if(!d) return;
+  const pool = POOLS[d.layout] || POOLS['full-photo'];
+  let prevV = '', prevPos = '';
+  item.slides.forEach((s,i)=>{
+    let v;
+    if(i===0) v = shuffle ? rnd(['hero','hero',COVER_V[d.layout]==='hero'?'split':COVER_V[d.layout]]) : COVER_V[d.layout] || 'hero';
+    else if(s.role==='cta') v = rnd(['blur','hero','solid'].filter(x=>x!==prevV));
+    else v = rnd(pool.filter(x=>x!==prevV));
+    if(s.role==='list' && (v==='split'||v==='frame' || ((v==='hero'||v==='crop') && d.overlay!=='box'))) v = rnd(['blur','solid'].filter(x=>x!==prevV));
+    s.v = v; prevV = v;
+    s.pos = i===0 && !shuffle ? d.textPosition : rnd(['top','center','bottom'].filter(p=>p!==prevPos));
+    s.al = i===0 && !shuffle ? d.align : (Math.random()<.65 ? d.align : rnd(['left','center']));
+    s.fx = `${rnd([20,35,50,65,80])}% ${rnd([25,40,55,70])}%`;
+    s.rev = Math.random()<.5;
+    prevPos = s.pos;
+  });
+}
+function designVars(d){
+  const f = FONT_SET[d.font] || FONT_SET['sans-modern'];
+  let tc = d.textColor, bg = d.bgColor, ac = d.accentColor;
+  if(contrast(tc,bg) < 4) tc = lum(bg) > .4 ? '#141414' : '#FFFFFF';
+  if(contrast(ac,bg) < 1.8) ac = tc;
+  let w = f.w || WEIGHTS[d.weight] || 700;
+  if(d.font==='mono') w = w>=600 ? 700 : 400;
+  const rad = /serif|mono/.test(d.font) ? '0px' : '28px';
+  return `--hf:${f.h};--bf:${f.b};--tc:${tc};--bg:${bg};--ac:${ac};--bgA:${hexRGB(bg).join(',')};--hw:${w};--lh:${f.lh};--ls:${f.ls};--rad:${rad}`;
+}
+function designHTML(item, idx, still){
+  const fmt = FORMATS.find(f=>f.id===item.fmt), brand = brandOf(item.brand);
+  const s = item.slides[idx], d = item.design, total = item.slides.length;
+  const f = FONT_SET[d.font] || FONT_SET['sans-modern'], up = d.case==='upper';
+  const img = item.image, soft = item.imageSoft || item.image;
+  let v = s.v || 'hero'; if(!img) v = 'solid';
+  const pos = (v==='split'||v==='frame') ? 'center' : (s.pos || 'bottom');
+  const cls = ['sl','d','v-'+v,'p-'+pos,'al-'+(s.al||'left'),'ov-'+d.overlay,'f-'+d.font, s.rev?'rev':'', up?'up':'', fmt.tall?'tall':'', fmt.motion?'motion':'', still?'noanim':''].join(' ');
+  const u = x => `url('${esc(x)}')`;
+  const k = f.k * (up ? (f.up || .86) : 1) * (v==='split'||v==='frame' ? .82 : 1);
+  const H = (t, base) => `<h2 class="hd a2" style="font-size:${Math.round(fitH(t, base)*k)}px">${hlText(t, s.hl)}</h2>`;
+  const B = s.body ? `<p class="bd a3">${esc(s.body)}</p>` : '';
+  let tx = '';
+  switch(s.role){
+    case 'cover': case 'single': tx = `${H(s.headline, 104)}${B}`; break;
+    case 'stat': tx = `<div class="big a1">${esc(s.stat)}</div>${H(s.headline, 56)}${B}${s.src?`<div class="srcl a3">${esc(s.src)}</div>`:''}`; break;
+    case 'quote': tx = `<div class="qm2 a1">“</div>${H(s.headline, 76)}${B}`; break;
+    case 'list': tx = `${H(s.headline, 68)}<ul class="ls a3">${(s.items||[]).map((x,i)=>`<li><i>${i+1}</i><span>${esc(x)}</span></li>`).join('')}</ul>`; break;
+    case 'cta': tx = `${H(s.headline, 80)}${B}<div class="go a3">${brand.cta?esc(brand.cta)+'\u00a0':''}→</div>`; break;
+    default: tx = `<div class="kick a1">${String(s.n||idx).padStart(2,'0')}</div>${H(s.headline, 80)}${B}`;
+  }
+  let bg = '';
+  if(v==='hero') bg = `<div class="bg ph" style="background-image:${u(img)}"></div><div class="ov"></div>`;
+  else if(v==='blur') bg = `<div class="bg ph" style="background-image:${u(soft)}"></div><div class="ov"></div>`;
+  else if(v==='crop') bg = `<div class="bg ph" style="background-image:${u(img)};background-size:175%;background-position:${s.fx||'50% 50%'}"></div><div class="ov"></div>`;
+  else if(v==='split') bg = `<div class="bg ph" style="background-image:${u(img)}"></div>`;
+  else if(v==='frame') bg = `<div class="frm ph"><div style="background-image:${u(img)}"></div></div>`;
+  else bg = img ? `<div class="dot ph" style="background-image:${u(img)}"></div>` : '<div class="deco"></div>';
+  const meta = `<div class="meta"><span>${esc(brand.name)}</span><span>${total>1?`${idx+1}/${total}`:''}</span></div>`;
+  const swipe = idx<total-1 ? '<div class="swipe">Geser →</div>' : '';
+  return `<div class="${cls}" style="${designVars(d)}">${bg}<div class="lay"><div class="tx">${tx}</div></div>${meta}${swipe}</div>`;
+}
+const designLabel = d => d ? `${FONT_LABEL[d.font]||d.font}${d.case==='upper'?' · huruf besar':''} · teks ${({top:'atas',center:'tengah',bottom:'bawah'})[d.textPosition]} · rata ${({left:'kiri',center:'tengah',right:'kanan'})[d.align]}` : '';
+
 function frame(item, idx, width){
   const fmt = FORMATS.find(f=>f.id===item.fmt);
   const h = fmt.tall?1920:1350, k = width/1080;
@@ -343,7 +538,7 @@ function frame(item, idx, width){
 /* =========================================================
    4. WIZARD STATE
    ========================================================= */
-const state = { ai:false, model:'', step:0, counts:{}, ref:null, refBusy:false, style:(()=>{try{return localStorage.getItem('imgStyle')||'none'}catch(e){return 'none'}})(), items:[], running:false, stop:false, open:null };
+const state = { ai:false, model:'', step:0, counts:{}, refs:[], refPrompt:'', refDesign:null, refBusy:false, style:(()=>{try{return localStorage.getItem('imgStyle')||'none'}catch(e){return 'none'}})(), items:[], running:false, stop:false, open:null };
 FORMATS.forEach(f=>state.counts[f.id]=0);
 const $ = id => document.getElementById(id);
 const MAX = 20;
@@ -370,45 +565,67 @@ const IMAGE_STYLES = [
   ['stock','Stock Photo','clean commercial stock photo, bright even lighting, simple background'],
   ['vibrant','Vibrant','vibrant saturated colors, bold punchy palette, bright lighting'],
 ];
-const styleName = id => (IMAGE_STYLES.find(x=>x[0]===id)||IMAGE_STYLES[0])[1];
+const styleName = (id, refs) => id==='none' && refs ? 'Ikuti referensi' : (IMAGE_STYLES.find(x=>x[0]===id)||IMAGE_STYLES[0])[1];
 function renderStyles(){
-  $('styleChips').innerHTML = IMAGE_STYLES.map(([id,name])=>`<button type="button" class="chip ${state.style===id?'sel':''}" onclick="pickStyle('${id}')">${esc(name)}</button>`).join('');
+  const refs = state.refs.length;
+  $('styleChips').innerHTML = IMAGE_STYLES.map(([id])=>`<button type="button" class="chip ${state.style===id?'sel':''}" onclick="pickStyle('${id}')">${esc(styleName(id, refs))}</button>`).join('');
   const s = IMAGE_STYLES.find(x=>x[0]===state.style)||IMAGE_STYLES[0];
-  $('styleKw').innerHTML = state.images===false && state.ai ? 'Pembuat gambar belum tersambung.' : `Prompt gaya: <code>${esc(s[2])}</code>`;
+  $('styleKw').innerHTML = state.images===false && state.ai ? 'Pembuat gambar belum tersambung.'
+    : s[0]==='none' && refs ? `Gaya foto, warna, dan font mengikuti ${refs} gambar referensi (gambarnya ikut dikirim ke pembuat gambar).`
+    : `Prompt gaya: <code>${esc(s[2])}</code>${refs?' · warna & mood tetap dari referensi':''}`;
 }
 function pickStyle(id){ state.style = id; store('imgStyle', id); renderStyles(); }
 
-/* Gambar referensi → prompt (AI vision di server). Gambar asli tidak dikirim ke pembuat gambar, hanya terjemahannya. */
+/* Gambar referensi (maks 5) → prompt gaya + spec desain (font, posisi teks, warna) lewat AI vision di server.
+   Gambar kecil (≤448px) juga dikirim langsung ke pembuat gambar supaya gayanya ditiru. */
+const MAX_REFS = 5;
 function renderRef(){
-  const r = state.ref;
-  if(!r){
-    $('refBox').innerHTML = `<button class="btn soft sm" type="button" ${state.ai?'':'disabled'} onclick="$('refFile').click()">+ Upload gambar referensi</button>`;
-    if(!state.refBusy) setRefStatus(state.ai ? 'Contoh: foto produk, mood board, atau gaya foto yang kamu suka. AI menerjemahkannya jadi prompt (bisa kamu edit).' : 'Butuh AI aktif (masukkan kata sandi aplikasi) untuk menerjemahkan gambar.');
+  const refs = state.refs;
+  if(!refs.length){
+    $('refBox').innerHTML = `<button class="btn soft sm" type="button" ${state.ai?'':'disabled'} onclick="$('refFile').click()">+ Upload gambar referensi (maks ${MAX_REFS})</button>`;
+    if(!state.refBusy) setRefStatus(state.ai ? 'Contoh: foto produk, mood board, atau desain feed yang kamu suka. Gaya foto, font, posisi teks, dan warnanya ditiru.' : 'Butuh AI aktif (masukkan kata sandi aplikasi) untuk membaca gambar.');
     return;
   }
-  $('refBox').innerHTML = `<div class="ref-full"><img src="${r.thumb}" alt="Referensi"><div>
-    <textarea id="refPrompt" class="ref-p" placeholder="${state.refBusy?'AI sedang menerjemahkan gambar…':'Prompt dari gambar referensi'}" ${state.refBusy?'disabled':''} oninput="state.ref.prompt=this.value">${esc(r.prompt||'')}</textarea>
-    <div class="ref-acts"><button type="button" onclick="$('refFile').click()">Ganti gambar</button>${r.prompt||state.refBusy?'':`<button type="button" onclick="describeRef()">Terjemahkan lagi</button>`}<button type="button" onclick="clearRef()">Hapus</button></div></div></div>`;
+  const d = state.refDesign;
+  $('refBox').innerHTML = `<div class="ref-grid">${refs.map(r=>`<div class="ref-t"><img src="${r.thumb}" alt="Referensi"><button type="button" title="Hapus" onclick="removeRef('${r.id}')">✕</button></div>`).join('')}${refs.length<MAX_REFS?`<button type="button" class="ref-add" onclick="$('refFile').click()">+ Tambah<br>${refs.length}/${MAX_REFS}</button>`:''}</div>
+    <textarea id="refPrompt" class="ref-p" placeholder="${state.refBusy?'AI sedang membaca gambar…':'Prompt gaya dari gambar referensi'}" ${state.refBusy?'disabled':''} oninput="state.refPrompt=this.value">${esc(state.refPrompt||'')}</textarea>
+    ${d&&!state.refBusy?`<div class="ref-design">Desain teks: <b>${esc(designLabel(d))}</b> <i style="background:${d.textColor}"></i><i style="background:${d.accentColor}"></i><i style="background:${d.bgColor}"></i></div>`:''}
+    <div class="ref-acts">${state.refPrompt||state.refBusy?'':`<button type="button" onclick="describeRefs()">Baca ulang</button>`}<button type="button" onclick="clearRef()">Hapus semua</button></div>`;
 }
 function setRefStatus(t, err){ const el=$('refStatus'); el.textContent=t; el.classList.toggle('err', !!err); }
-async function pickRef(file){
-  if(!file) return;
-  if(!/^image\/(jpeg|png|webp)$/.test(file.type)){ setRefStatus('Format harus JPG, PNG, atau WEBP.', true); return; }
-  const url = await new Promise((ok,no)=>{ const fr=new FileReader(); fr.onload=()=>ok(fr.result); fr.onerror=no; fr.readAsDataURL(file); });
-  try { state.ref = {thumb: await shrinkImage(url, 220), image: await shrinkImage(url, 768), prompt:''}; }
-  catch(e){ setRefStatus('Gambar tidak bisa dibaca.', true); return; }
-  describeRef();
+async function addRefs(files){
+  const room = MAX_REFS - state.refs.length;
+  if(!files.length) return;
+  if(room<=0){ setRefStatus(`Maksimal ${MAX_REFS} gambar referensi.`, true); return; }
+  const ok = files.filter(f=>/^image\/(jpeg|png|webp)$/.test(f.type));
+  if(ok.length < files.length) setRefStatus('Sebagian file dilewati: format harus JPG, PNG, atau WEBP.', true);
+  const wasEmpty = !state.refs.length;
+  for(const file of ok.slice(0, room)){
+    const url = await new Promise((res,no)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=no; fr.readAsDataURL(file); });
+    try { state.refs.push({id:Math.random().toString(36).slice(2,8), thumb: await shrinkImage(url, 448, .8), vis: await shrinkImage(url, 576, .75)}); }
+    catch(e){ setRefStatus('Ada gambar yang tidak bisa dibaca.', true); }
+  }
+  if(ok.length > room) toast(`Hanya ${room} gambar ditambahkan (maks ${MAX_REFS}).`);
+  if(wasEmpty && state.refs.length && state.style!=='none'){ state.style = 'none'; store('imgStyle','none'); }
+  renderStyles(); describeRefs();
 }
-async function describeRef(){
-  const r = state.ref; if(!r) return;
-  state.refBusy = true; setRefStatus('AI menerjemahkan gambar jadi prompt…'); renderRef();
+function removeRef(id){
+  state.refs = state.refs.filter(r=>r.id!==id);
+  if(!state.refs.length){ clearRef(); return; }
+  renderStyles(); describeRefs();
+}
+let refSeq = 0;
+async function describeRefs(){
+  const refs = state.refs; if(!refs.length) return;
+  const seq = ++refSeq;
+  state.refBusy = true; setRefStatus(`AI membaca ${refs.length} gambar referensi (gaya foto, font, posisi teks, warna)…`); renderRef();
   try {
-    const {prompt} = await api('/api/describe', {image:r.image, notes:$('notes').value.trim()}, null);
-    if(state.ref===r){ r.prompt = prompt; setRefStatus('Prompt ini dipakai untuk semua gambar cover, digabung dengan arahan & gaya. Boleh diedit.'); }
-  } catch(e){ if(state.ref===r) setRefStatus('Gagal menerjemahkan: '+e.message, true); }
-  state.refBusy = false; renderRef();
+    const {prompt, design} = await api('/api/describe', {images:refs.map(r=>r.vis), notes:$('notes').value.trim()}, null);
+    if(seq===refSeq){ state.refPrompt = prompt; state.refDesign = design || null; setRefStatus('Dipakai untuk semua konten: gaya gambar + desain teks. Prompt boleh diedit.'); }
+  } catch(e){ if(seq===refSeq) setRefStatus('Gagal membaca gambar: '+e.message, true); }
+  if(seq===refSeq){ state.refBusy = false; renderRef(); }
 }
-function clearRef(){ state.ref = null; state.refBusy = false; renderRef(); }
+function clearRef(){ state.refs = []; state.refPrompt = ''; state.refDesign = null; state.refBusy = false; refSeq++; renderRef(); renderStyles(); }
 function checkNotes(){
   const ok = $('notes').value.trim().length >= 8;
   $('n2').disabled = !ok;
@@ -436,7 +653,7 @@ async function startRun(){
   state.ctrl?.abort(); state.items=[]; state.open=null; $('copyAllBtn').classList.remove('hidden'); state.stop=false; state.running=true; state.ctrl = new AbortController();
   $('grid').innerHTML=''; $('progBlock').classList.remove('hidden'); $('doneBar').classList.add('hidden');
   const total = queue.length;
-  state.brief = {shotStart:Math.floor(Math.random()*100), notes:$('notes').value.trim(), style:state.style, reference:(state.ref?.prompt||'').trim(), refThumb:state.ref?.thumb||'', counts:{...state.counts}};
+  state.brief = {shotStart:Math.floor(Math.random()*100), notes:$('notes').value.trim(), style:state.style, reference:(state.refPrompt||'').trim(), refCount:state.refs.length, refImages:state.refs.slice(0,4).map(r=>r.thumb), design:state.refs.length?state.refDesign:null, counts:{...state.counts}};
   const upd = d => { $('progNum').innerHTML = `${d}<span>/${total}</span>`; $('progBar').style.width = (d/total*100)+'%'; };
   upd(0);
   let done = 0;
@@ -462,7 +679,7 @@ function newItem(brand, fmt, idea){
   const notes = state.brief?.notes || '';
   return {id:Math.random().toString(36).slice(2,8), brand:brand.id, fmt:fmt.id, angle:idea.angle,
     title:idea.title || notes.slice(0,80), summary:idea.summary || notes.slice(0,140), hook:'', slides:[], caption:'', image:null, source:'ai',
-    imgStyle:state.brief?.style||'none', imgRef:state.brief?.reference||''};
+    imgStyle:state.brief?.style||'none', imgRef:state.brief?.reference||'', design:makeDesign()};
 }
 function draftFromNotes(item, fmt, notes, err){
   const parts = String(notes).split(/(?<=[.!?])\s+|[,;]\s+/).map(x=>x.trim()).filter(Boolean);
@@ -473,24 +690,31 @@ function draftFromNotes(item, fmt, notes, err){
     item.slides = [{...mk('cover', item.title), chip:ANGLE_NAMES[item.angle]}, ...mid, mk('cta', parts[parts.length-1] || item.title)];
   }
   item.hook = item.title; item.caption = notes; item.imagePrompt = ''; item.source = 'draft'; item.error = err;
+  assignDesign(item);
 }
 
 /* Mode AI: 1 panggilan untuk semua ide, lalu script per ide (paralel, maks 3 sekaligus) */
 const ANGLE_LIST = Object.entries(ANGLE_NAMES).map(([id,name])=>({id,name}));
 // Gambar cover dari AI, diperkecil (JPEG 720px) supaya hemat memori & penyimpanan browser.
-async function shrinkImage(dataURL, max=720){
+async function shrinkImage(dataURL, max=720, q=.82, blur=0){
   const img = new Image(); img.src = dataURL; await img.decode();
   const k = Math.min(1, max/Math.max(img.width, img.height)), c = document.createElement('canvas');
   c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', .82);
+  const g = c.getContext('2d');
+  if(blur){ g.filter = `blur(${blur}px)`; const m = blur*3; g.drawImage(img, -m, -m, c.width+2*m, c.height+2*m); }
+  else g.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q);
 }
 // variant: nomor urut konten dalam racikan → shot berbeda tiap konten. Tanpa variant (Ganti gambar) = shot acak.
 async function makeImage(item, variant){
   if(!item.imagePrompt) return false;
   try {
-    const {image, prompt, shot} = await api('/api/image', {prompt:item.imagePrompt, style:item.imgStyle||'none', reference:item.imgRef||'', variant});
-    item.image = await shrinkImage(image); item.imageFinal = prompt; item.imageShot = shot; delete item.imageError;
+    const fmt = FORMATS.find(f=>f.id===item.fmt);
+    const refImages = state.brief?.refImages || [];
+    const {image, prompt, shot, aspect, refs} = await api('/api/image', {prompt:item.imagePrompt, style:item.imgStyle||'none', reference:item.imgRef||'', variant, aspect:fmt.tall?'9:16':'4:5', refImages});
+    // gambar sudah seukuran rasio konten (4:5 / 9:16); versi blur kecil untuk slide latar
+    item.image = await shrinkImage(image, 1280, .86); item.imageSoft = await shrinkImage(image, 300, .7, 9);
+    item.imageFinal = prompt; item.imageShot = shot; item.imageAspect = aspect; item.imageRefs = refs||0; delete item.imageError;
   } catch(e){ if(!state.stop){ item.imageError = e.message; console.warn('gambar gagal:', e); } }
   pickCover(item);
   return !!item.image;
@@ -565,7 +789,7 @@ function applyAIScript(item, fmt, sc){
   item.hook = sc.hook;
   item.imagePrompt = sc.imagePrompt || '';
   item.caption = sc.caption.trim() + (sc.hashtags.length ? '\n\n' + sc.hashtags.map(h=>'#'+h.replace(/^#/,'')).join(' ') : '');
-  pickCover(item);
+  pickCover(item); assignDesign(item);
   item.source = 'ai'; delete item.error;
 }
 function stopRun(){ state.stop=true; state.ctrl?.abort(); toast('Dihentikan, konten yang sudah jadi tetap tersimpan.'); }
@@ -599,6 +823,7 @@ function renderModal(){
     <div class="strip">${it.slides.map((_,i)=>frame(it,i,fmt.tall?190:240)).join('')}</div>
     <div class="controls">
       <button class="btn soft" onclick="shuffleLayout()">Acak layout</button>
+      ${it.design?`<button class="btn soft" onclick="cycleFont()">Ganti font</button>`:''}
       ${state.images&&it.imagePrompt?`<button class="btn soft" id="imgBtn" onclick="redoImage()">${it.image?'Ganti gambar (AI)':'Buat gambar (AI)'}</button>`:''}
       ${state.ai?'<button class="btn soft" id="redesignBtn" onclick="redesign()">Tulis ulang (AI)</button>':''}
       <button class="btn soft ${ed?'on':''}" onclick="toggleEdit()">${ed?'✓ Selesai edit':'✎ Edit teks'}</button>
@@ -610,10 +835,10 @@ function renderModal(){
     </div>
     ${fmt.motion?'<div class="note">Video MP4 belum dirender di prototipe ini: preview di atas adalah animasi CSS. Di sistem asli dirender dengan template Remotion.</div>':''}
     ${it.imageError?`<div class="note warn">Gambar belum berhasil dibuat (${esc(it.imageError)}). Slide memakai desain tanpa gambar.</div>`:''}
-    ${it.imagePrompt?`<div class="note">Gambar · gaya <b>${esc(styleName(it.imgStyle||'none'))}</b>${it.imgRef?' · + gambar referensi':''}${it.imageShot?` · shot: ${esc(it.imageShot)}`:''}<br>${esc(it.imageFinal||it.imagePrompt)}</div>`:''}
+    ${it.imagePrompt?`<div class="note">Gambar · gaya <b>${esc(styleName(it.imgStyle||'none', it.imgRef))}</b>${it.imageRefs?` · meniru ${it.imageRefs} gambar referensi`:it.imgRef?' · + prompt referensi':''}${it.imageAspect?` · rasio ${it.imageAspect}`:''}${it.imageShot?` · shot: ${esc(it.imageShot)}`:''}${it.design?`<br>Desain teks: ${esc(designLabel(it.design))}`:''}<br>${esc(it.imageFinal||it.imagePrompt)}</div>`:''}
     ${ed?'<div class="note">Ubah teks di bawah; preview ikut berubah. Highlight = potongan persis dari teks utama yang diberi warna.</div>':''}
     <div class="box"><small>Hook</small><div>${esc(it.hook)}</div></div>
-    <ol class="script">${it.slides.map((s,i)=>`<li><div>${ed?editFields(s,i):`<b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}`}<em>Layout: ${s.layout}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
+    <ol class="script">${it.slides.map((s,i)=>`<li><div>${ed?editFields(s,i):`<b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}`}<em>Layout: ${s.v?`${s.v} · teks ${s.pos}`:s.layout}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
     <div class="box"><small>Caption</small>${ed?`<textarea class="ed-cap" oninput="editCaption(this.value)">${esc(it.caption)}</textarea>`:`<div style="font-weight:400;white-space:pre-wrap;font-size:13px">${esc(it.caption)}</div>`}</div>`;
 }
 
@@ -639,10 +864,11 @@ function editCaption(v){ cur().caption = v; saveResults(); }
 function store(k, v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k, typeof v==='string'?v:JSON.stringify(v)); }catch(e){} }
 function saveResults(){
   if(!state.items.length) return;
-  const data = {at:Date.now(), items:state.items, brief:state.brief};
+  const {refImages, ...brief} = state.brief || {};
+  const data = {at:Date.now(), items:state.items, brief};
   try { localStorage.setItem('lastRun', JSON.stringify(data)); }
   catch(e){ // memori browser penuh: simpan tanpa gambar
-    try { localStorage.setItem('lastRun', JSON.stringify({...data, items:state.items.map(({image, ...it})=>it)})); } catch(e2){}
+    try { localStorage.setItem('lastRun', JSON.stringify({...data, items:state.items.map(({image, imageSoft, ...it})=>it)})); } catch(e2){}
   }
 }
 // Ringkasan brief di atas hasil, untuk dicocokkan dengan konten yang jadi.
@@ -653,14 +879,14 @@ function renderBrief(){
     const got = state.items.filter(it=>it.fmt===f.id).length;
     return `${b.counts[f.id]} ${f.name}${got<b.counts[f.id]?` <span style="color:#b3261e">(jadi ${got})</span>`:''}`;
   }).join(', ');
-  el.innerHTML = `Brief: ${want} · Gaya gambar: <b>${esc(styleName(b.style||'none'))}</b>${b.reference?' · dengan gambar referensi':''}${b.notes?`<br>Arahan: “${esc(b.notes)}”`:''}`;
+  el.innerHTML = `Brief: ${want} · Gaya gambar: <b>${esc(styleName(b.style||'none', b.refCount||b.reference))}</b>${b.refCount?` · ${b.refCount} gambar referensi`:b.reference?' · dengan gambar referensi':''}${b.design?` · desain teks: ${esc(designLabel(b.design))}`:''}${b.notes?`<br>Arahan: “${esc(b.notes)}”`:''}`;
 }
 function loadLast(){ try{ const j = JSON.parse(localStorage.getItem('lastRun')||'null'); return j && Array.isArray(j.items) && j.items.length ? j : null; }catch(e){ return null; } }
 function showLast(){
   const last = loadLast(); if(!last) return;
   // hanya hasil dengan format & layout yang masih ada (hasil lama bertema nocturne dilewati)
   const known = new Set([...Object.values(LAYOUTS).flat(), 'cover-photo']);
-  const items = last.items.filter(it=>FORMATS.some(f=>f.id===it.fmt) && it.slides?.every(s=>known.has(s.layout)));
+  const items = last.items.filter(it=>FORMATS.some(f=>f.id===it.fmt) && (it.design || it.slides?.every(s=>known.has(s.layout))));
   if(!items.length){ toast('Format hasil terakhir sudah tidak tersedia.'); return; }
   state.items = items; state.brief = last.brief || null;
   go(4);
@@ -685,6 +911,7 @@ async function redoImage(){
 }
 function shuffleLayout(){
   const it=cur(); let changed=false;
+  if(it.design){ assignDesign(it, true); refresh(); toast('Layout & posisi teks diacak'); return; }
   for(let k=0;k<10 && !changed;k++) it.slides.forEach((s,i)=>{ const opts = i===0 && it.image && /^(cover|single)$/.test(s.role) ? ['cover-photo','cover-split'] : LAYOUTS[s.role]; const nl=rnd(opts); if(nl!==s.layout) changed=true; s.layout=nl; });
   refresh(); toast('Layout diacak');
 }
@@ -703,6 +930,11 @@ async function redesign(){
     } catch(e){ toast('AI gagal: '+e.message, 5000); if(btn){ btn.disabled=false; btn.textContent='Tulis ulang (AI)'; } }
     return;
   }
+}
+function cycleFont(){
+  const it=cur(); if(!it.design) return;
+  const keys = Object.keys(FONT_SET); it.design.font = keys[(keys.indexOf(it.design.font)+1)%keys.length];
+  refresh(); toast('Font: '+FONT_LABEL[it.design.font]);
 }
 function copyCaption(){ navigator.clipboard?.writeText(cur().caption).then(()=>toast('Caption disalin')).catch(()=>toast('Gagal menyalin')); }
 function downloadJSON(){ const it=cur(); saveBlob(new Blob([JSON.stringify(it,null,2)],{type:'application/json'}), `${slug(it.title)}.json`); }
@@ -724,7 +956,10 @@ async function inlineURLs(text){
 }
 async function slideToPNG(item, idx){
   const fmt = FORMATS.find(f=>f.id===item.fmt), W=1080, H=fmt.tall?1920:1350;
-  const css = await inlineURLs($('slide-css').textContent);
+  // hanya @font-face yang dipakai konten ini yang disematkan (SVG lebih kecil, ekspor lebih cepat)
+  const fs = it => { const f = it.design && (FONT_SET[it.design.font]||FONT_SET['sans-modern']); return f ? [f.name, f.b.includes('Fredoka')?'Fredoka':f.b.includes('Space Mono')?'Space Mono':'Plus Jakarta Sans'] : []; };
+  const used = fs(item);
+  const css = await inlineURLs($('slide-css').textContent.replace(/@font-face\{[^}]*\}/g, m => used.some(n=>m.includes(`'${n}'`)) ? m : ''));
   const html = await inlineURLs(slideHTML(item, idx, true));
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css}</style>${html}</div></foreignObject></svg>`;
   return new Promise((res,rej)=>{

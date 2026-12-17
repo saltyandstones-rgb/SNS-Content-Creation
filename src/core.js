@@ -8,8 +8,15 @@ import { z } from "zod";
 export const DEFAULT_MODEL = "claude-opus-5-5";
 // Model gratis (kuota harian) di Cloudflare Workers AI, dipakai kalau tidak ada kredensial Claude.
 export const DEFAULT_WORKERS_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it";
-// Model gambar gratis di Workers AI (±60 neuron per gambar 1024×1024).
-export const DEFAULT_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+// Model gambar di Workers AI (kuota gratis harian). FLUX.2 klein: ukuran bebas (4:5, 9:16) dan
+// bisa menerima sampai 4 gambar referensi gaya. ±75-95 neuron per gambar.
+export const DEFAULT_IMAGE_MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
+// Cadangan kalau klein gagal (bukan karena kuota/filter): selalu 1024×1024, tanpa referensi gambar.
+export const FALLBACK_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+// Ukuran gambar per rasio konten (kelipatan 16, sisi terpanjang ±1280 supaya hemat kuota).
+export const IMAGE_SIZES = { "4:5": [768, 960], "9:16": [720, 1280], "1:1": [896, 896] };
+export const MAX_REF_IMAGES = 5; // diunggah tim (dibaca AI vision)
+export const MAX_REF_INPUTS = 4; // dikirim ke FLUX.2 klein (batas model)
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -204,6 +211,68 @@ export const shotFor = (variant) =>
 
 const NO_TEXT = "No text, no letters, no words, no numbers, no logos, no watermark, no cartoon.";
 
+// Spesifikasi desain slide yang dibaca dari gambar referensi (dipakai halaman untuk font, posisi teks, warna).
+export const DESIGN_ENUMS = {
+  font: ["serif-elegant", "serif-display", "sans-modern", "sans-condensed", "handwritten", "mono", "rounded"],
+  case: ["upper", "normal"],
+  weight: ["light", "regular", "bold", "black"],
+  textPosition: ["top", "center", "bottom"],
+  align: ["left", "center", "right"],
+  overlay: ["gradient", "box", "band", "none"],
+  layout: ["full-photo", "split", "framed", "minimal"],
+};
+export const DEFAULT_DESIGN = { font: "sans-modern", case: "normal", weight: "bold", textPosition: "bottom", align: "left", textColor: "#FFFFFF", accentColor: "#FF5A36", bgColor: "#16151A", overlay: "gradient", layout: "full-photo" };
+const HEX = /^#[0-9a-f]{6}$/i;
+const toHex = (v) => {
+  const t = String(v || "").trim();
+  if (HEX.test(t)) return t.toUpperCase();
+  const m = t.match(/^#?([0-9a-f])([0-9a-f])([0-9a-f])$/i);
+  return m ? `#${m[1]}${m[1]}${m[2]}${m[2]}${m[3]}${m[3]}`.toUpperCase() : "";
+};
+/** Rapikan spec desain dari AI: nilai di luar pilihan diganti bawaan. */
+export function cleanDesign(d) {
+  const out = { ...DEFAULT_DESIGN };
+  if (!d || typeof d !== "object") return out;
+  for (const [k, opts] of Object.entries(DESIGN_ENUMS)) {
+    const v = String(d[k] ?? "").trim().toLowerCase();
+    if (opts.includes(v)) out[k] = v;
+  }
+  for (const k of ["textColor", "accentColor", "bgColor"]) out[k] = toHex(d[k]) || out[k];
+  return out;
+}
+
+// Gambar referensi untuk FLUX.2 klein: JPEG data URL, maks 512×512 (dikecilkan di halaman).
+function jpegSize(bytes) {
+  for (let i = 2; i + 9 < bytes.length; ) {
+    if (bytes[i] !== 0xff) return null;
+    const mk = bytes[i + 1];
+    if (mk >= 0xc0 && mk <= 0xcf && mk !== 0xc4 && mk !== 0xc8 && mk !== 0xcc)
+      return { h: (bytes[i + 5] << 8) | bytes[i + 6], w: (bytes[i + 7] << 8) | bytes[i + 8] };
+    i += 2 + ((bytes[i + 2] << 8) | bytes[i + 3]);
+  }
+  return null;
+}
+export function refInputs(list) {
+  if (list == null) return [];
+  if (!Array.isArray(list)) throw new HttpError(400, "refImages harus berupa daftar gambar.");
+  return list.slice(0, MAX_REF_INPUTS).map((u) => {
+    const m = typeof u === "string" && u.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+    if (!m) throw new HttpError(400, "Gambar referensi untuk pembuat gambar harus JPEG.");
+    if (m[1].length > 400_000) throw new HttpError(413, "Gambar referensi terlalu besar.");
+    const bytes = Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0));
+    const sz = jpegSize(bytes);
+    if (!sz || sz.w > 512 || sz.h > 512) throw new HttpError(400, "Gambar referensi maksimal 512×512 piksel.");
+    return bytes;
+  });
+}
+// Kalimat pembuka prompt saat gambar referensi ikut dikirim ke FLUX.2 klein.
+export function refStyleLead(n, style = "none") {
+  const imgs = n > 1 ? `images ${Array.from({ length: n }, (_, i) => i).join(", ")}` : "image 0";
+  return IMAGE_STYLES[style]
+    ? `A new photo inspired by the color palette and mood of reference ${imgs}, but in the visual style described below. Different composition and scene from the references.`
+    : `A new photo in the exact visual style of reference ${imgs} (color grading, lighting, mood, texture, palette). Different composition and scene from the references.`;
+}
+
 /**
  * Prompt gambar akhir tanpa AI (cadangan kalau penyusun prompt gagal).
  * Urutan: GAYA dulu (paling kuat), lalu adegan konten, shot, lalu unsur referensi (subjek, warna, mood) saja.
@@ -294,7 +363,7 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
     try {
       out = await workersAI.run(model, {
         messages: [
-          { role: "system", content: `${system}\n\nSelalu tulis dalam bahasa Indonesia yang natural. Jawab HANYA dengan JSON sesuai skema.` },
+          { role: "system", content: `${system}\n\nSelalu tulis dalam bahasa Indonesia casual ala kreator sosmed (ngobrol, pakai "kamu", gaul ringan seperti gak/banget/sih/nih), bukan bahasa iklan kaku. Jawab HANYA dengan JSON sesuai skema.` },
           { role: "user", content: `${userText}\n\nJawab dengan SATU objek JSON persis berformat seperti contoh ini (ganti isinya, jangan ada teks lain):\n${example}` },
         ],
         response_format: { type: "json_object" },
@@ -365,7 +434,7 @@ Buat tepat ${slots.length} ide konten, satu untuk setiap slot berikut. Untuk tia
 ${slots.map((s) => `- slot ${s.slot}: ${s.formatName} (${s.platform}), ${s.slides} slide, angle yang diizinkan: ${s.angles.join(", ")}`).join("\n")}
 
 Aturan:
-- Judul maksimal 90 karakter, tajam, spesifik, tidak clickbait murahan.
+- Judul maksimal 90 karakter, tajam, spesifik, bahasa casual ala kreator sosmed (bukan bahasa iklan kaku), tidak clickbait murahan.
 - summary 1 kalimat (maks 120 karakter).
 - ${cleanNotes(notes) ? "SETIAP ide harus menjalankan ARAHAN KONTEN di atas (tema, promo, momen, atau pesan yang diminta). Ide yang tidak nyambung dengan arahan = salah." : "Jangan ada dua ide dengan topik DAN angle yang sama."}
 - Variasikan sudut pandang antar-ide (angle berbeda, sisi arahan yang berbeda).
@@ -443,6 +512,7 @@ Ketentuan:
 - slides harus berisi tepat ${format.slides} item dan mengikuti struktur di aturan copywriting.
 - highlight harus potongan persis dari headline slide yang sama (kosongkan untuk slide stat).
 - imagePrompt: deskripsi gambar untuk cover dalam BAHASA INGGRIS (maks 60 kata) yang memvisualkan ${cleanNotes(notes) ? "arahan konten" : "isi konten"} lewat adegan khas untuk ide/judul ini: objek/produk, setting, aksi atau momen, suasana. Jangan tulis gaya foto, lensa, atau sudut kamera (ditambahkan terpisah sesuai gaya pilihan tim). BUKAN kartun. Jangan sebut kata/tulisan/angka/logo yang harus muncul di gambar, dan hindari layar berisi tulisan.${ref ? `\n- Tim melampirkan GAMBAR REFERENSI, terjemahannya: "${ref}". imagePrompt memakai subjek/produk dan suasana yang senada dengan referensi ini, TAPI adegannya khas untuk konten ini (setting, aksi, momen berbeda dari referensi). Jangan menulis gaya foto/kamera di imagePrompt; gaya ditambahkan terpisah.` : ""}
+- Gaya bahasa: casual ala kreator sosmed Indonesia yang lagi works sekarang (ngobrol, "kamu", gaul ringan: gak, udah, banget, sih, nih). Hook pakai pola yang bikin berhenti scroll (POV:, Jujur ya, Ternyata, Gak ada yang bilang…). Hindari bahasa iklan kaku (Anda, dapatkan, solusi terbaik).
 - motion: ${format.motion ? "arahan animasi singkat per slide (contoh: 'headline masuk dari bawah, gambar membesar pelan')." : 'isi "" (bukan konten motion).'}
 - hashtags tanpa tanda #.
 ${arahanEnd(notes, "script", format)}`;
@@ -509,40 +579,69 @@ ${arahanEnd(notes, "script", format)}`;
     return { script, usage };
   }
 
-  // 3) Gambar cover (Workers AI FLUX, gratis dengan kuota harian).
-  // Setiap panggilan adalah sesi baru: tanpa riwayat (model memakai noise acak tiap kali), prompt dibangun ulang dari arahan + referensi + gaya.
-  async function generateImage({ prompt, style = "none", reference, variant }) {
+  // 3) Gambar (Workers AI FLUX.2 klein, kuota gratis harian).
+  // Setiap panggilan adalah sesi baru: tanpa riwayat (noise acak tiap kali), prompt dibangun ulang dari arahan + referensi + gaya.
+  // aspect: rasio konten ("4:5" feed, "9:16" story). refImages: gambar referensi (JPEG ≤512px) yang gayanya ditiru.
+  async function generateImage({ prompt, style = "none", reference, variant, aspect = "4:5", refImages }) {
     if (!imageAI) throw new HttpError(501, "Pembuat gambar belum tersambung (butuh Workers AI).");
     if (typeof prompt !== "string" || !prompt.trim()) throw new HttpError(400, "Deskripsi gambar kosong.");
     if (style != null && !(style in IMAGE_STYLES)) throw new HttpError(400, "Gaya gambar tidak dikenal.");
+    const size = IMAGE_SIZES[aspect];
+    if (!size) throw new HttpError(400, "Rasio gambar tidak dikenal.");
+    const refs = refInputs(refImages);
     const ref = typeof reference === "string" ? reference.trim().slice(0, 700) : "";
     const shot = shotFor(variant);
-    const finalPrompt = (await composeImagePrompt({ scene: prompt.trim().slice(0, 500), style, reference: ref, shot })) || imagePromptFor(prompt, { style, reference: ref, shot });
-    let out;
+    const scene = prompt.trim().slice(0, 500);
+    let finalPrompt = (await composeImagePrompt({ scene, style, reference: ref, shot, refCount: refs.length })) || imagePromptFor(prompt, { style, reference: ref, shot });
+    if (refs.length) finalPrompt = `${refStyleLead(refs.length, style)} ${finalPrompt}`;
+    const nsfw = (err) => /NSFW|flagged|safety/i.test(String(err?.message || err));
+    const quota = (err) => /3036|daily|allocation|neuron/i.test(String(err?.message || err));
+    let out, model = imageModel;
     try {
-      out = await imageAI.run(imageModel, { prompt: finalPrompt, steps: 6 });
+      out = await runImage(imageModel, finalPrompt, size, refs);
     } catch (err) {
-      if (/NSFW/i.test(String(err?.message || err)))
-        throw new HttpError(422, "Filter keamanan pembuat gambar menolak prompt ini. Ubah arahan atau prompt referensinya, lalu coba lagi.");
-      throw quotaOr(err, "Gagal membuat gambar");
+      if (nsfw(err)) throw new HttpError(422, "Filter keamanan pembuat gambar menolak prompt ini. Ubah arahan atau prompt referensinya, lalu coba lagi.");
+      if (quota(err) || imageModel === FALLBACK_IMAGE_MODEL) throw quotaOr(err, "Gagal membuat gambar");
+      console.error("klein gagal, pakai cadangan:", String(err?.message || err).slice(0, 200));
+      try {
+        model = FALLBACK_IMAGE_MODEL;
+        out = await imageAI.run(FALLBACK_IMAGE_MODEL, { prompt: finalPrompt.slice(0, 2000), steps: 6 });
+      } catch (err2) {
+        if (nsfw(err2)) throw new HttpError(422, "Filter keamanan pembuat gambar menolak prompt ini. Ubah arahan atau prompt referensinya, lalu coba lagi.");
+        throw quotaOr(err2, "Gagal membuat gambar");
+      }
     }
     const b64 = out?.image;
     if (typeof b64 !== "string" || b64.length < 100) throw new HttpError(502, "Gambar dari AI kosong.");
-    return { image: `data:image/jpeg;base64,${b64}`, prompt: finalPrompt, shot };
+    const fallback = model !== imageModel;
+    return { image: `data:image/jpeg;base64,${b64}`, prompt: finalPrompt, shot, aspect: fallback ? "1:1" : aspect, model: model.split("/").pop(), refs: fallback ? 0 : refs.length };
+  }
+
+  // Model FLUX.2 menerima multipart/form-data (binding env.AI dan REST sama-sama memakai { multipart }).
+  async function runImage(m, prompt, [width, height], refs) {
+    if (m !== DEFAULT_IMAGE_MODEL && !/flux-2/.test(m)) return imageAI.run(m, { prompt, steps: 6 });
+    const form = new FormData();
+    form.append("prompt", prompt.slice(0, 2000));
+    form.append("width", String(width));
+    form.append("height", String(height));
+    refs.forEach((bytes, i) => form.append(`input_image_${i}`, new Blob([bytes], { type: "image/jpeg" }), `ref${i}.jpg`));
+    const r = new Response(form);
+    return imageAI.run(m, { multipart: { body: r.body, contentType: r.headers.get("content-type") } });
   }
 
   // "Art director": AI teks menggabungkan adegan + referensi + gaya + shot jadi satu prompt FLUX.
-  // Gaya pilihan tim selalu menang atas gaya bawaan referensi; referensi hanya menyumbang subjek, warna, mood.
+  // Tanpa gaya pilihan + ada gambar referensi → gaya referensi yang dipakai. Gaya pilihan tim menang atas gaya referensi.
   // Kalau gagal (kuota, format), dipakai imagePromptFor (tanpa AI).
-  async function composeImagePrompt({ scene, style, reference, shot }) {
+  async function composeImagePrompt({ scene, style, reference, shot, refCount = 0 }) {
     const ai = workersAI || imageAI;
     if (!ai) return "";
     const look = IMAGE_STYLES[style];
     const ask = `You are an art director writing ONE prompt for the FLUX image generator.
 Scene for this post: ${scene}
-${reference ? `Reference image (translated to text): ${reference}\nFrom the reference, keep ONLY: the main subject/product look, key objects, color palette, and mood. Do NOT copy its composition, framing, or camera angle${look ? ", and IGNORE its photographic/lighting style" : ""}.` : ""}
-${look ? `REQUIRED visual style (must dominate the whole image): ${look}.` : reference ? "Visual style: follow the reference image's photographic style and lighting." : "Visual style: realistic photography, natural light."}
+${reference ? `Reference images (translated to text): ${reference}\nFrom the reference, keep: the subject/product look, key objects, color palette, and mood${look ? "" : ", and its photographic style, lighting, and color grading"}. Do NOT copy its exact composition, framing, or camera angle${look ? ", and IGNORE its photographic/lighting style" : ""}.` : ""}
+${look ? `REQUIRED visual style (must dominate the whole image): ${look}.` : reference || refCount ? "Visual style: the SAME photographic style, lighting, color grading, and mood as the reference images." : "Visual style: realistic photography, natural light."}
 REQUIRED composition: ${shot}.
+Leave calm negative space for a headline (sky, wall, table, or soft background) without writing any text.
 Rules: start the prompt with the visual style; one paragraph, 50-90 words, concrete visual details; no people's ages; ${NO_TEXT}
 Answer with the prompt only.`;
     try {
@@ -564,35 +663,60 @@ Answer with the prompt only.`;
     }
   }
 
-  // 4) Gambar referensi → prompt (model vision gratis di Workers AI, ±5 neuron per gambar).
-  async function describeImage({ image, notes }) {
-    const m = typeof image === "string" && image.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
-    if (!m) throw new HttpError(400, "Gambar referensi harus JPG, PNG, atau WEBP.");
-    if (m[2].length > 1_300_000) throw new HttpError(413, "Gambar referensi terlalu besar.");
+  // 4) Gambar referensi (1-5) → prompt gaya + spesifikasi desain slide (model vision gratis, ±4 neuron per gambar).
+  async function describeImage({ image, images, notes }) {
+    const list = Array.isArray(images) ? images : image != null ? [image] : [];
+    if (!list.length) throw new HttpError(400, "Gambar referensi kosong.");
+    if (list.length > MAX_REF_IMAGES) throw new HttpError(400, `Maksimal ${MAX_REF_IMAGES} gambar referensi.`);
+    let total = 0;
+    for (const u of list) {
+      const m = typeof u === "string" && u.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+      if (!m) throw new HttpError(400, "Gambar referensi harus JPG, PNG, atau WEBP.");
+      total += m[2].length;
+    }
+    if (total > 1_300_000) throw new HttpError(413, "Gambar referensi terlalu besar.");
     const ai = imageAI || workersAI;
     if (!ai) throw new HttpError(501, "Penerjemah gambar belum tersambung (butuh Workers AI).");
     const n = cleanNotes(notes);
-    const ask = `Describe this reference image as an English prompt for an AI image generator, max 80 words, one paragraph.
-Cover: main subject and how it looks, setting, composition and camera angle, lighting, color palette, mood, photographic or artistic style.
-Ignore and do not mention any text, letters, logos, or watermarks in the image.${n ? `\nThe final image will be used for this content brief (keep it in mind, but describe what you SEE): "${n}"` : ""}
-Answer with the prompt only.`;
+    const many = list.length > 1;
+    const ask = `You are an art director. Study ${many ? `these ${list.length} reference images as ONE mood board` : "this reference image"} for an Instagram post design.
+Return ONLY a JSON object with these keys:
+- "imageStyle": English prompt (max 60 words) describing the shared photographic/artistic style: lighting, color grading, palette, texture, mood, camera feel. No specific objects.
+- "subject": English (max 30 words): the main subject/product and setting that appear.
+- "font": one of ${DESIGN_ENUMS.font.join(" | ")}
+- "case": upper | normal
+- "weight": light | regular | bold | black
+- "textPosition": top | center | bottom
+- "align": left | center | right
+- "textColor", "accentColor", "bgColor": hex colors (#RRGGBB) taken from the images
+- "overlay": gradient | box | band | none
+- "layout": full-photo | split | framed | minimal
+If the references contain text/typography, copy its font feel, case, weight, placement, and colors. Otherwise choose typography that fits their mood.
+Never mention the actual words, logos, or watermarks.${n ? `\nThe design will be used for this content brief (keep it in mind, but describe what you SEE): "${n}"` : ""}`;
     let out;
     try {
       out = await ai.run(DEFAULT_WORKERS_AI_MODEL, {
-        messages: [{ role: "user", content: [{ type: "text", text: ask }, { type: "image_url", image_url: { url: image } }] }],
-        max_tokens: 300,
+        messages: [{ role: "user", content: [{ type: "text", text: ask }, ...list.map((url) => ({ type: "image_url", image_url: { url } }))] }],
+        max_tokens: 500,
         temperature: 0.3,
         chat_template_kwargs: { enable_thinking: false },
       });
     } catch (err) {
       throw quotaOr(err, "Gagal membaca gambar referensi");
     }
-    const prompt = String(out?.choices?.[0]?.message?.content ?? out?.response ?? "")
-      .replace(/^["'\s]*(prompt:)?\s*/i, "")
-      .replace(/["'\s]+$/, "")
-      .trim();
+    const raw = String(out?.choices?.[0]?.message?.content ?? out?.response ?? "");
+    let d = null;
+    try {
+      d = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
+    } catch {}
+    const str = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+    const imageStyle = str(d?.imageStyle, 450).replace(/[.\s]+$/, "");
+    const subject = str(d?.subject, 250);
+    let prompt = [imageStyle, subject && `Subject: ${subject}`].filter(Boolean).join(". ");
+    // Kalau AI tidak membalas JSON, teks balasannya dipakai sebagai prompt (spec desain memakai bawaan).
+    if (!d) prompt = raw.replace(/^["'\s]*(prompt:)?\s*/i, "").replace(/["'\s]+$/, "").trim().slice(0, 700);
     if (prompt.length < 20) throw new HttpError(502, "AI tidak bisa menerjemahkan gambar ini.");
-    return { prompt: prompt.slice(0, 700) };
+    return { prompt: prompt.slice(0, 700), design: cleanDesign(d), count: list.length };
   }
 
   function quotaOr(err, label) {
@@ -665,7 +789,7 @@ Answer with the prompt only.`;
       }
       if (method === "POST" && pathname === "/api/describe") {
         const body = await readBody();
-        requireFields(body, ["image"]);
+        if (body?.image == null && body?.images == null) throw new HttpError(400, 'Field "images" wajib diisi.');
         return { status: 200, json: await describeImage(body) };
       }
       return null;
