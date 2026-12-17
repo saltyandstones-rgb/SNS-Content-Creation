@@ -20,14 +20,14 @@ Kalau ada file yang salah format, halaman awal akan menampilkan nama file dan ko
 | `tone` | tidak | 2-4 kata gaya bahasa |
 | `avoid` | tidak | Kata/klaim yang dilarang |
 | `hashtags` | tidak | Hashtag wajib brand (tanpa `#`) |
-| `topics` | ya | Bahan konten, minimal 1 (lihat di bawah) |
+| `topics` | tidak | Bahan template cadangan saat AI tidak tersedia. AI tidak memakainya: isi konten AI 100% dari arahan konten di langkah 2 |
 | `design` | tidak | Gaya desain slide (lihat bagian Desain di bawah). Kosong = desain klasik |
 
 Setiap item `topics`:
 
 | Kolom | Keterangan |
 |-------|-----------|
-| `pillar` | Pilar konten. Topik dengan pilar yang sama dikelompokkan di langkah 2 |
+| `pillar` | Pilar konten (untuk template cadangan) |
 | `subject` | Topik spesifik, huruf kecil |
 | `pain` | Masalah audiens; sering dipakai sebagai hook |
 | `stat` | Angka pendukung: `v` (angka, maks 6 karakter), `label` (keterangan), `src` (sumber). **Isi dengan data asli.** Kalau `src` kosong, slide menampilkan "isi sumber data asli" |

@@ -54,12 +54,12 @@ Environment Variables di Vercel (Project → Settings → Environment Variables)
 Project Vercel tersambung ke repo GitHub: push ke `main` = production, push ke branch lain = link preview.
 
 ## Cara kerjanya
-1. **Brief**: tim menjawab 3 pertanyaan: brand, **arahan konten** (wajib, kunci utama: tema, pesan, promo, suasana) + pilar pendukung (opsional), dan jumlah per format.
+1. **Brief**: tim menjawab 3 pertanyaan: brand, **arahan konten** (wajib, satu-satunya sumber isi: tema, pesan, fakta, promo, suasana), **gambar referensi** (opsional) dan **gaya gambar** (Tanpa gaya, Cinematic, Creative, Dynamic, Fashion, Portrait, Stock Photo, Vibrant), lalu jumlah per format. Knowledge brand (topik/pilar) tidak dipakai AI lagi.
 2. **Ide** (1 panggilan AI): Claude membuat judul + angle + ringkasan untuk semua slot sekaligus, supaya topiknya bervariasi.
 3. **Script** (1 panggilan AI per konten, 3 berjalan bersamaan): hook, teks per slide, caption & hashtag, dan deskripsi gambar cover. Semuanya mengikuti arahan konten; kalau kata kunci khas arahan tidak muncul di hasil, AI diminta menulis ulang sekali.
-4. **Gambar** (Workers AI FLUX schnell, gratis, ±60 neuron per gambar): foto cover dibuat dari deskripsi AI sesuai arahan, tanpa tulisan dan tanpa kartun. Dipakai di cover (dan CTA tema klasik). Kalau gagal, slide tetap rapi tanpa gambar.
+4. **Gambar** (Workers AI FLUX schnell, gratis, ±60 neuron per gambar): prompt = adegan dari arahan + terjemahan gambar referensi + kata kunci gaya, tanpa tulisan dan tanpa kartun. Tema/warna brand tidak ikut ke prompt. Setiap gambar adalah permintaan baru tanpa riwayat. Gambar referensi diterjemahkan jadi prompt oleh model vision Gemma 4 di Workers AI (`/api/describe`, ±5 neuron), dan prompt itu bisa diedit di langkah 2. Kalau filter keamanan model menolak prompt, halaman menampilkan pesannya. Dipakai di cover (dan CTA tema klasik). Kalau gagal, slide tetap rapi tanpa gambar.
 5. **Desain**: teks & gambar dimasukkan ke template HTML (tema klasik atau nocturne).
-6. **Pengaman di kode** (`polishScript` di `src/core.js`): angka di slide stat harus ada di knowledge brand (kalau tidak, slide diubah jadi poin biasa), sumber hanya yang tertulis di knowledge, highlight harus potongan persis dari headline, hashtag wajib brand selalu ikut.
+6. **Pengaman di kode** (`polishScript` di `src/core.js`): angka di slide stat harus tertulis di arahan konten (kalau tidak, slide diubah jadi poin biasa), sumber hanya yang tertulis di arahan, highlight harus potongan persis dari headline, hashtag wajib brand selalu ikut.
 7. **Review**: edit teks langsung (preview ikut berubah), ganti gambar (AI), acak layout, tulis ulang (AI), unduh PNG, salin caption (satu atau semua sekaligus).
 
 Hasil racikan terakhir disimpan di browser, jadi kalau halaman tertutup atau dimuat ulang bisa dibuka lagi lewat tombol **Buka hasil terakhir**.
@@ -81,10 +81,10 @@ Semua file di `knowledge/` dibaca ulang setiap permintaan, jadi bisa diedit tanp
 
 ## Menambah klien
 1. Salin `knowledge/brands/_contoh-brand-baru.json`, beri nama baru (mis. `kopikita.json`).
-2. Isi profil, gaya bahasa, dan topik (dengan angka & studi kasus asli).
+2. Isi profil, gaya bahasa, hashtag, dan CTA. `topics` opsional: hanya dipakai template cadangan saat AI tidak tersedia.
 3. Muat ulang halaman: brand langsung muncul di langkah 1. Kalau ada yang salah format, halaman menunjukkan file dan kolomnya.
 
-Catatan: Toko Rapi, Dapur Senja, dan Contoh Go adalah brand contoh; angkanya bukan data asli. AI diinstruksikan untuk tidak mengarang angka, hanya memakai yang ada di knowledge brand.
+Catatan: Toko Rapi, Dapur Senja, dan Contoh Go adalah brand contoh; angkanya bukan data asli. AI diinstruksikan untuk tidak mengarang angka, hanya memakai yang tertulis di arahan konten.
 
 ## Dokumen
 1. [Analisa video contoh](docs/01-analisa-video.md) — apa yang terjadi di video, transkrip, dan apa yang aku tangkap (+ pertanyaan konfirmasi)
