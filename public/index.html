@@ -242,15 +242,13 @@
 .sl.d.ov-gradient.p-bottom .ov{background:linear-gradient(180deg,rgba(var(--bgA),.35) 0%,rgba(var(--bgA),0) 22%,rgba(var(--bgA),0) 38%,rgba(var(--bgA),.94) 100%)}
 .sl.d.ov-gradient.p-top .ov{background:linear-gradient(0deg,rgba(var(--bgA),.25) 0%,rgba(var(--bgA),0) 25%,rgba(var(--bgA),0) 45%,rgba(var(--bgA),.94) 100%)}
 .sl.d.ov-gradient.p-center .ov{background:rgba(var(--bgA),.52)}
-.sl.d.ov-none .ov{background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.05) 30%,rgba(0,0,0,.05) 50%,rgba(0,0,0,.6))}
-.sl.d.ov-none.p-top .ov{background:linear-gradient(0deg,rgba(0,0,0,.25),rgba(0,0,0,.05) 40%,rgba(0,0,0,.6))}
-.sl.d.ov-none.p-center .ov{background:radial-gradient(ellipse at center,rgba(0,0,0,.55) 0%,rgba(0,0,0,.3) 70%,rgba(0,0,0,.2) 100%)}
-.sl.d.ov-none .hd,.sl.d.ov-none .bd,.sl.d.ov-none .meta,.sl.d.ov-none .kick,.sl.d.ov-none .ls{text-shadow:0 3px 24px rgba(0,0,0,.6),0 1px 4px rgba(0,0,0,.4)}
+.sl.d.ov-none.p-bottom .ov{background:linear-gradient(180deg,rgba(var(--bgA),.2),rgba(var(--bgA),0) 30%,rgba(var(--bgA),.1) 45%,rgba(var(--bgA),.85) 100%)}
+.sl.d.ov-none.p-top .ov{background:linear-gradient(0deg,rgba(var(--bgA),.15),rgba(var(--bgA),.1) 40%,rgba(var(--bgA),.85) 100%)}
+.sl.d.ov-none.p-center .ov{background:radial-gradient(ellipse at center,rgba(var(--bgA),.7) 0%,rgba(var(--bgA),.4) 70%,rgba(var(--bgA),.2) 100%)}
+.sl.d.ov-none.v-hero .hd,.sl.d.ov-none.v-hero .bd,.sl.d.ov-none.v-hero .meta,.sl.d.ov-none.v-hero .kick,.sl.d.ov-none.v-hero .ls{text-shadow:var(--sh)}
 .sl.d.ov-box .ov,.sl.d.ov-band .ov{background:rgba(var(--bgA),.12)}
-.sl.d.ov-box.v-hero .tx,.sl.d.ov-box.v-crop .tx{background:rgba(var(--bgA),.86);padding:52px 56px;border-radius:var(--rad)}
-.sl.d.ov-band.v-hero .tx,.sl.d.ov-band.v-crop .tx{background:rgba(var(--bgA),.9);margin:0 -84px;padding:56px 84px;width:1080px;max-width:none}
-.sl.d.v-blur .ov{background:rgba(var(--bgA),.58)}
-.sl.d.v-blur .bg{transform:scale(1.08)}
+.sl.d.ov-box.v-hero .tx{background:rgba(var(--bgA),.86);padding:52px 56px;border-radius:var(--rad)}
+.sl.d.ov-band.v-hero .tx{background:rgba(var(--bgA),.9);margin:0 -84px;padding:56px 84px;width:1080px;max-width:none}
 /* foto + panel */
 .sl.d.v-split .bg{bottom:auto;height:56%}
 .sl.d.v-split.rev .bg{top:auto;bottom:0}
@@ -272,13 +270,24 @@
 .sl.d.tall.v-frame .lay{top:60%;padding-bottom:300px}
 .sl.d.tall.v-frame.rev .lay{top:0;bottom:58%;padding-top:250px}
 /* warna polos + foto bulat / dekorasi */
-.sl.d .dot{position:absolute;width:420px;height:420px;border-radius:50%;background-size:cover;background-position:center;right:-70px;top:120px;box-shadow:0 0 0 14px var(--ac)}
-.sl.d.p-top .dot{top:auto;bottom:120px}
-.sl.d.p-center .dot{width:300px;height:300px;right:70px;top:110px}
-.sl.d.tall .dot{top:230px}
-.sl.d.tall.p-top .dot{top:auto;bottom:300px}
-.sl.d .deco{position:absolute;width:760px;height:760px;border-radius:50%;background:var(--ac);opacity:.16;right:-260px;top:-240px}
-.sl.d.p-top .deco{top:auto;bottom:-260px}
+/* ikon 3D / ilustrasi milik slide itu sendiri */
+.sl.d .card{position:absolute;width:520px;height:520px;left:50%;margin-left:-260px;top:150px;border-radius:48px;background-size:cover;background-position:center;box-shadow:0 30px 70px rgba(0,0,0,.22)}
+.sl.d.rev .card{top:auto;bottom:130px}
+.sl.d.al-left .card{left:84px;margin-left:0}
+.sl.d.tall .card{width:600px;height:600px;margin-left:-300px;top:270px}
+.sl.d.tall.al-left .card{margin-left:0}
+.sl.d.tall.rev .card{top:auto;bottom:330px}
+.sl.d.v-icon .lay{top:670px;padding-top:30px;padding-bottom:110px;justify-content:center}
+.sl.d.v-icon.rev .lay{top:0;bottom:680px;padding-top:140px;padding-bottom:20px}
+.sl.d.tall.v-icon .lay{top:900px;padding-bottom:320px}
+.sl.d.tall.v-icon.rev .lay{top:0;bottom:960px;padding-top:260px}
+/* slide tipografi (tanpa visual): huruf besar, highlight marker, angka/ikon samar */
+.sl.d.v-type .bd{font-size:42px}
+.sl.d.v-type .ls li{font-size:48px}
+.sl.d.v-type .ghost{position:absolute;right:-30px;bottom:-110px;font-family:var(--hf);font-weight:var(--hw);font-size:640px;line-height:1;color:var(--ac);opacity:.12}
+.sl.d.v-type.p-bottom .ghost{bottom:auto;top:60px;right:auto;left:-20px}
+.sl.d.v-type .hd .hl,.sl.d.v-icon .hd .hl{color:var(--tc);background:linear-gradient(180deg,transparent 58%,rgba(var(--acA),var(--mk)) 58%,rgba(var(--acA),var(--mk)) 92%,transparent 92%);padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sl.d.v-type .kick,.sl.d.v-type .big,.sl.d.v-type .qm2,.sl.d.v-type .ls li i{color:var(--ac)}
 .sl.motion.d .ph{animation:slZoom 3.6s ease infinite both}
 </style>
 </head>
@@ -464,47 +473,52 @@ function makeDesign(brief){
   // tanpa referensi: posisi & perataan teks dimainkan per konten
   return {...base, textPosition: Math.random()<.5 ? base.textPosition : rnd(['top','center','bottom']), align: Math.random()<.6 ? base.align : rnd(['left','center'])};
 }
-const POOLS = {'full-photo':['hero','blur','crop','solid'], split:['split','solid','blur','hero'], framed:['frame','solid','blur','crop'], minimal:['solid','frame','blur','solid']};
 const COVER_V = {'full-photo':'hero', split:'split', framed:'frame', minimal:'frame'};
-// Tiap slide mendapat variasi layout, posisi teks, dan perataan sendiri (tidak kaku, tidak berulang).
+// Slide 1 memakai foto cover. Slide lain TIDAK memakai ulang foto cover: masing-masing punya visual sendiri
+// (foto baru / ikon 3D / ilustrasi, dipilih AI per slide) atau tampil sebagai slide tipografi dengan highlight.
 function assignDesign(item, shuffle){
   const d = item.design; if(!d) return;
-  const pool = POOLS[d.layout] || POOLS['full-photo'];
-  let prevV = '', prevPos = '';
+  let prevPos = '', typeN = 0;
   item.slides.forEach((s,i)=>{
+    const vis = i===0 ? 'photo' : (s.visual||'none');
     let v;
     if(i===0) v = shuffle ? rnd(['hero','hero',COVER_V[d.layout]==='hero'?'split':COVER_V[d.layout]]) : COVER_V[d.layout] || 'hero';
-    else if(s.role==='cta') v = rnd(['blur','hero','solid'].filter(x=>x!==prevV));
-    else v = rnd(pool.filter(x=>x!==prevV));
-    if(s.role==='list' && (v==='split'||v==='frame' || ((v==='hero'||v==='crop') && d.overlay!=='box'))) v = rnd(['blur','solid'].filter(x=>x!==prevV));
-    s.v = v; prevV = v;
+    else if(vis==='photo') v = s.role==='list' ? 'frame' : rnd(['split','frame']);
+    else if(vis==='icon'||vis==='illustration') v = 'icon';
+    else v = 'type';
+    s.v = v;
     s.pos = i===0 && !shuffle ? d.textPosition : rnd(['top','center','bottom'].filter(p=>p!==prevPos));
     s.al = i===0 && !shuffle ? d.align : (Math.random()<.65 ? d.align : rnd(['left','center']));
-    s.fx = `${rnd([20,35,50,65,80])}% ${rnd([25,40,55,70])}%`;
     s.rev = Math.random()<.5;
+    s.inv = v==='type' ? (typeN++ + (shuffle?Math.round(Math.random()):0)) % 2 === 1 : false; // slide teks berselang warna
     prevPos = s.pos;
   });
 }
-function designVars(d){
+function designVars(d, inv){
   const f = FONT_SET[d.font] || FONT_SET['sans-modern'];
   let tc = d.textColor, bg = d.bgColor, ac = d.accentColor;
   if(contrast(tc,bg) < 4) tc = lum(bg) > .4 ? '#141414' : '#FFFFFF';
+  if(inv) [tc, bg] = [bg, tc];
   if(contrast(ac,bg) < 1.8) ac = tc;
   let w = f.w || WEIGHTS[d.weight] || 700;
   if(d.font==='mono') w = w>=600 ? 700 : 400;
   const rad = /serif|mono/.test(d.font) ? '0px' : '28px';
-  return `--hf:${f.h};--bf:${f.b};--tc:${tc};--bg:${bg};--ac:${ac};--bgA:${hexRGB(bg).join(',')};--hw:${w};--lh:${f.lh};--ls:${f.ls};--rad:${rad}`;
+  const sh = lum(tc) > .5 ? '0 3px 24px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.35)' : '0 2px 22px rgba(255,255,255,.75),0 0 2px rgba(255,255,255,.6)';
+  return `--hf:${f.h};--bf:${f.b};--tc:${tc};--bg:${bg};--ac:${ac};--bgA:${hexRGB(bg).join(',')};--acA:${hexRGB(ac).join(',')};--hw:${w};--lh:${f.lh};--ls:${f.ls};--rad:${rad};--sh:${sh};--mk:${lum(bg)<.2?.8:.45}`;
 }
 function designHTML(item, idx, still){
   const fmt = FORMATS.find(f=>f.id===item.fmt), brand = brandOf(item.brand);
   const s = item.slides[idx], d = item.design, total = item.slides.length;
   const f = FONT_SET[d.font] || FONT_SET['sans-modern'], up = d.case==='upper';
-  const img = item.image, soft = item.imageSoft || item.image;
-  let v = s.v || 'hero'; if(!img) v = 'solid';
-  const pos = (v==='split'||v==='frame') ? 'center' : (s.pos || 'bottom');
+  // gambar milik slide ini saja: cover = foto utama, slide lain = visualnya sendiri (tidak memakai ulang foto cover)
+  const img = idx===0 ? item.image : s.img;
+  let v = s.v || 'hero';
+  if(idx>0 && !['hero','split','frame','icon','type'].includes(v)) v = 'type'; // hasil lama
+  if(!img && v!=='type') v = 'type';
+  const pos = (v==='split'||v==='frame'||v==='icon') ? 'center' : (s.pos || 'bottom');
   const cls = ['sl','d','v-'+v,'p-'+pos,'al-'+(s.al||'left'),'ov-'+d.overlay,'f-'+d.font, s.rev?'rev':'', up?'up':'', fmt.tall?'tall':'', fmt.motion?'motion':'', still?'noanim':''].join(' ');
   const u = x => `url('${esc(x)}')`;
-  const k = f.k * (up ? (f.up || .86) : 1) * (v==='split'||v==='frame' ? .82 : 1);
+  const k = f.k * (up ? (f.up || .86) : 1) * (v==='split'||v==='frame'||v==='icon' ? .82 : v==='type' ? (s.role==='list'?1.15:1.5) : 1);
   const H = (t, base) => `<h2 class="hd a2" style="font-size:${Math.round(fitH(t, base)*k)}px">${hlText(t, s.hl)}</h2>`;
   const B = s.body ? `<p class="bd a3">${esc(s.body)}</p>` : '';
   let tx = '';
@@ -518,14 +532,13 @@ function designHTML(item, idx, still){
   }
   let bg = '';
   if(v==='hero') bg = `<div class="bg ph" style="background-image:${u(img)}"></div><div class="ov"></div>`;
-  else if(v==='blur') bg = `<div class="bg ph" style="background-image:${u(soft)}"></div><div class="ov"></div>`;
-  else if(v==='crop') bg = `<div class="bg ph" style="background-image:${u(img)};background-size:175%;background-position:${s.fx||'50% 50%'}"></div><div class="ov"></div>`;
   else if(v==='split') bg = `<div class="bg ph" style="background-image:${u(img)}"></div>`;
   else if(v==='frame') bg = `<div class="frm ph"><div style="background-image:${u(img)}"></div></div>`;
-  else bg = img ? `<div class="dot ph" style="background-image:${u(img)}"></div>` : '<div class="deco"></div>';
+  else if(v==='icon') bg = `<div class="card ph ${s.imgKind==='illustration'?'ill':''}" style="background-image:${u(img)}"></div>`;
+  else bg = `<div class="ghost">${s.role==='quote'?'“':s.role==='list'?'✓':s.role==='cta'?'→':String(s.n||idx).padStart(2,'0')}</div>`;
   const meta = `<div class="meta"><span>${esc(brand.name)}</span><span>${total>1?`${idx+1}/${total}`:''}</span></div>`;
   const swipe = idx<total-1 ? '<div class="swipe">Geser →</div>' : '';
-  return `<div class="${cls}" style="${designVars(d)}">${bg}<div class="lay"><div class="tx">${tx}</div></div>${meta}${swipe}</div>`;
+  return `<div class="${cls}" style="${designVars(d, v==='type' && s.inv)}">${bg}<div class="lay"><div class="tx">${tx}</div></div>${meta}${swipe}</div>`;
 }
 const designLabel = d => d ? `${FONT_LABEL[d.font]||d.font}${d.case==='upper'?' · huruf besar':''} · teks ${({top:'atas',center:'tengah',bottom:'bawah'})[d.textPosition]} · rata ${({left:'kiri',center:'tengah',right:'kanan'})[d.align]}` : '';
 
@@ -713,11 +726,28 @@ async function makeImage(item, variant){
     const refImages = state.brief?.refImages || [];
     const {image, prompt, shot, aspect, refs} = await api('/api/image', {prompt:item.imagePrompt, style:item.imgStyle||'none', reference:item.imgRef||'', variant, aspect:fmt.tall?'9:16':'4:5', refImages});
     // gambar sudah seukuran rasio konten (4:5 / 9:16); versi blur kecil untuk slide latar
-    item.image = await shrinkImage(image, 1280, .86); item.imageSoft = await shrinkImage(image, 300, .7, 9);
+    item.image = await shrinkImage(image, 1280, .86);
     item.imageFinal = prompt; item.imageShot = shot; item.imageAspect = aspect; item.imageRefs = refs||0; delete item.imageError;
   } catch(e){ if(!state.stop){ item.imageError = e.message; console.warn('gambar gagal:', e); } }
   pickCover(item);
   return !!item.image;
+}
+// Visual milik tiap slide (selain cover): foto baru, ikon 3D, atau ilustrasi sesuai pilihan AI.
+// Gagal / tanpa visual → slide tipografi (foto cover tidak pernah dipakai ulang).
+async function makeVisuals(item, onEach){
+  const fmt = FORMATS.find(f=>f.id===item.fmt), d = item.design || {};
+  for(const [i, s] of item.slides.entries()){
+    delete s.img; delete s.imgKind;
+    if(i===0 || !s.visual || s.visual==='none' || !s.visualPrompt || state.stop) continue;
+    try {
+      const body = {prompt:s.visualPrompt, kind:s.visual, palette:[d.bgColor, d.accentColor, d.textColor].filter(Boolean),
+        style:item.imgStyle||'none', reference:item.imgRef||'', aspect:fmt.tall?'9:16':'4:5'};
+      if(s.visual==='photo'){ body.variant = Math.floor(Math.random()*100); body.refImages = state.brief?.refImages || []; }
+      const {image, prompt} = await api('/api/image', body);
+      s.img = await shrinkImage(image, s.visual==='photo'?1280:640, .86); s.imgKind = s.visual; s.imgPrompt = prompt;
+    } catch(e){ if(state.stop) return; console.warn('visual slide gagal:', e); s.imgError = e.message; }
+    onEach?.();
+  }
 }
 // Kata sandi aplikasi (hanya dipakai versi online di Cloudflare). Disimpan di browser ini saja.
 const authHeaders = () => { const p = localStorage.getItem('appPassword'); return p ? {'x-app-password':p} : {}; };
@@ -747,7 +777,7 @@ async function runAI(brand, queue, upd){
         const {script} = await api('/api/script', {format:fmt, notes, reference:item.imgRef,
           idea:{angle:item.angle, title:item.title, summary:item.summary}});
         applyAIScript(item, fmt, script);
-        if(state.images && !state.stop) await makeImage(item, (state.brief.shotStart||0) + state.items.indexOf(item));
+        if(state.images && !state.stop){ await makeImage(item, (state.brief.shotStart||0) + state.items.indexOf(item)); await makeVisuals(item); }
       } catch(e){
         if(state.stop) continue;
         failed++; console.error(e);
@@ -784,6 +814,7 @@ function applyAIScript(item, fmt, sc){
     if(role==='point') out.n = ++n;
     if(role==='list') out.items = s.items.slice(0,4);
     if(fmt.motion && s.motion) out.motion = s.motion;
+    out.visual = slides.indexOf(s)===0 ? 'photo' : (s.visual||'none'); out.visualPrompt = s.visualPrompt||'';
     return out;
   });
   item.hook = sc.hook;
@@ -824,7 +855,8 @@ function renderModal(){
     <div class="controls">
       <button class="btn soft" onclick="shuffleLayout()">Acak layout</button>
       ${it.design?`<button class="btn soft" onclick="cycleFont()">Ganti font</button>`:''}
-      ${state.images&&it.imagePrompt?`<button class="btn soft" id="imgBtn" onclick="redoImage()">${it.image?'Ganti gambar (AI)':'Buat gambar (AI)'}</button>`:''}
+      ${state.images&&it.imagePrompt?`<button class="btn soft" id="imgBtn" onclick="redoImage()">${it.image?'Ganti gambar cover (AI)':'Buat gambar (AI)'}</button>`:''}
+      ${state.images&&it.slides.some((s,i)=>i>0&&s.visual&&s.visual!=='none')?`<button class="btn soft" id="visBtn" onclick="redoVisuals()">Ganti visual slide (AI)</button>`:''}
       ${state.ai?'<button class="btn soft" id="redesignBtn" onclick="redesign()">Tulis ulang (AI)</button>':''}
       <button class="btn soft ${ed?'on':''}" onclick="toggleEdit()">${ed?'✓ Selesai edit':'✎ Edit teks'}</button>
     </div>
@@ -838,7 +870,7 @@ function renderModal(){
     ${it.imagePrompt?`<div class="note">Gambar · gaya <b>${esc(styleName(it.imgStyle||'none', it.imgRef))}</b>${it.imageRefs?` · meniru ${it.imageRefs} gambar referensi`:it.imgRef?' · + prompt referensi':''}${it.imageAspect?` · rasio ${it.imageAspect}`:''}${it.imageShot?` · shot: ${esc(it.imageShot)}`:''}${it.design?`<br>Desain teks: ${esc(designLabel(it.design))}`:''}<br>${esc(it.imageFinal||it.imagePrompt)}</div>`:''}
     ${ed?'<div class="note">Ubah teks di bawah; preview ikut berubah. Highlight = potongan persis dari teks utama yang diberi warna.</div>':''}
     <div class="box"><small>Hook</small><div>${esc(it.hook)}</div></div>
-    <ol class="script">${it.slides.map((s,i)=>`<li><div>${ed?editFields(s,i):`<b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}`}<em>Layout: ${s.v?`${s.v} · teks ${s.pos}`:s.layout}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
+    <ol class="script">${it.slides.map((s,i)=>`<li><div>${ed?editFields(s,i):`<b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}`}<em>Layout: ${s.v?`${s.v}${s.v==='type'?' (tulisan saja, highlight: '+esc(s.hl||'-')+')':''} · teks ${s.pos}`:s.layout}${i>0&&s.visual&&s.visual!=='none'?` · Visual: ${({photo:'foto baru',icon:'ikon 3D',illustration:'ilustrasi'})[s.visual]}${s.img?'':' (gagal, jadi tulisan)'} — ${esc(s.visualPrompt)}`:''}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
     <div class="box"><small>Caption</small>${ed?`<textarea class="ed-cap" oninput="editCaption(this.value)">${esc(it.caption)}</textarea>`:`<div style="font-weight:400;white-space:pre-wrap;font-size:13px">${esc(it.caption)}</div>`}</div>`;
 }
 
@@ -868,7 +900,7 @@ function saveResults(){
   const data = {at:Date.now(), items:state.items, brief};
   try { localStorage.setItem('lastRun', JSON.stringify(data)); }
   catch(e){ // memori browser penuh: simpan tanpa gambar
-    try { localStorage.setItem('lastRun', JSON.stringify({...data, items:state.items.map(({image, imageSoft, ...it})=>it)})); } catch(e2){}
+    try { localStorage.setItem('lastRun', JSON.stringify({...data, items:state.items.map(({image, imageSoft, ...it})=>({...it, slides:it.slides.map(({img, ...x})=>x)}))})); } catch(e2){}
   }
 }
 // Ringkasan brief di atas hasil, untuk dicocokkan dengan konten yang jadi.
@@ -909,6 +941,13 @@ async function redoImage(){
   if(state.open===it.id) refresh(); else renderCard(it,false);
   toast(ok ? 'Gambar baru dibuat' : 'Gambar gagal: '+(it.imageError||''), ok?2200:5000);
 }
+async function redoVisuals(){
+  const it=cur(), btn=$('visBtn'); if(btn){ btn.disabled=true; btn.textContent='Membuat visual…'; }
+  state.ctrl = new AbortController(); state.stop = false;
+  await makeVisuals(it);
+  if(state.open===it.id) refresh(); else renderCard(it,false);
+  toast('Visual slide dibuat ulang');
+}
 function shuffleLayout(){
   const it=cur(); let changed=false;
   if(it.design){ assignDesign(it, true); refresh(); toast('Layout & posisi teks diacak'); return; }
@@ -924,7 +963,7 @@ async function redesign(){
       const {script} = await api('/api/script', {format:fmt, previous:it.source==='ai'?it.hook:'', notes:state.brief?.notes||'', reference:it.imgRef||'',
         idea:{angle:it.angle, title:it.title, summary:it.summary}});
       applyAIScript(it, fmt, script);
-      if(state.images){ if(btn) btn.textContent='Membuat gambar…'; await makeImage(it); }
+      if(state.images){ if(btn) btn.textContent='Membuat gambar…'; await makeImage(it); await makeVisuals(it); }
       if(state.open===it.id) refresh(); else renderCard(it,false);
       toast('Ditulis ulang oleh AI');
     } catch(e){ toast('AI gagal: '+e.message, 5000); if(btn){ btn.disabled=false; btn.textContent='Tulis ulang (AI)'; } }

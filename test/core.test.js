@@ -285,3 +285,37 @@ test("referensi ganda: maks 5 gambar dibaca sekaligus jadi prompt gaya + spec de
   assert.equal((await app.handleApi("POST", "/api/describe", async () => ({ images: Array(6).fill(image) }))).status, 400);
   assert.equal(cleanDesign(null).font, "sans-modern");
 });
+
+test("visual per slide: cover foto, slide lain foto baru/ikon/ilustrasi dibatasi, highlight diisi", () => {
+  const sl = (o) => slide({ headline: "Diskon 20% minggu ini", ...o });
+  const out = polishScript(
+    { hook: "h", caption: "c", hashtags: [], slides: [
+      sl({ role: "cover", visual: "none" }),
+      sl({ visual: "photo", visualPrompt: "wool scarf close-up" }),
+      sl({ role: "list", visual: "photo", visualPrompt: "suitcase" }),
+      sl({ visual: "photo", visualPrompt: "snowy street" }),
+      sl({ role: "cta", visual: "illustration", visualPrompt: "gift box" }),
+    ] },
+    { hashtags: [] }, { slides: 5 }, "Diskon 20% minggu ini",
+  );
+  assert.deepEqual(out.slides.map((x) => x.visual), ["photo", "photo", "icon", "icon", "none"]); // maks 1 foto tambahan, maks 3 visual
+  assert.equal(out.slides[0].visualPrompt, "");
+  assert.equal(out.slides[4].visualPrompt, "");
+  assert.equal(out.slides[1].highlight, "20%"); // highlight kosong → angka dari headline
+  const one = polishScript({ hook: "h", caption: "c", hashtags: [], slides: [sl({ role: "single", visual: "icon", visualPrompt: "x" })] }, { hashtags: [] }, { slides: 1 });
+  assert.equal(one.slides[0].visual, "photo");
+});
+
+test("gambar ikon 3D / ilustrasi: persegi 512, tanpa referensi, warna dari desain slide", async () => {
+  const img = fakeImageAI();
+  const app = createApp({ client: null, workersAI: fakeAI({}), imageAI: img, knowledgeFiles, brandFiles });
+  const r = await app.handleApi("POST", "/api/image", async () => ({ prompt: "knitted wool scarf", kind: "icon", palette: ["#F7F6F2", "#8B1A1A"], aspect: "9:16", refImages: [tinyJpeg(100, 100)] }));
+  assert.equal(r.status, 200);
+  assert.equal(r.json.kind, "icon");
+  assert.deepEqual([img.calls[0].width, img.calls[0].height, img.calls[0].refs], [512, 512, 0]);
+  assert.match(img.calls[0].prompt, /^A single 3D icon of knitted wool scarf.*plain solid (white|pale \w+) background.*deep red.*No text/s);
+  const il = await app.handleApi("POST", "/api/image", async () => ({ prompt: "two coats compared", kind: "illustration" }));
+  assert.match(img.calls[1].prompt, /^Flat editorial vector illustration of two coats compared/);
+  assert.equal(il.status, 200);
+  assert.equal((await app.handleApi("POST", "/api/image", async () => ({ prompt: "x", kind: "video" }))).status, 400);
+});

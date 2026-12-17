@@ -265,6 +265,32 @@ export function refInputs(list) {
     return bytes;
   });
 }
+// Nama warna kasar dari hex (FLUX lebih paham "deep red" daripada "#8B1A1A").
+export function colorName(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+  if (!m) return "";
+  const n = parseInt(m[1], 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  if (sat < 0.15 || d < 0.08) return l > 0.9 ? "white" : l > 0.7 ? "light grey" : l > 0.35 ? "grey" : l > 0.12 ? "charcoal" : "black";
+  let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+  const hue = h < 15 || h >= 345 ? "red" : h < 40 ? "orange" : h < 65 ? "yellow" : h < 160 ? "green" : h < 195 ? "teal" : h < 255 ? "blue" : h < 290 ? "purple" : "pink";
+  const tone = l > 0.82 ? "pale " : l > 0.62 ? "light " : l < 0.35 ? "deep " : "";
+  if (hue === "orange" && l > 0.6 && sat < 0.6) return "warm beige";
+  if (hue === "orange" && l < 0.4) return "brown";
+  return tone + hue;
+}
+export function graphicPrompt(kind, desc, palette) {
+  const cols = (Array.isArray(palette) ? palette : []).slice(0, 3).map(colorName).filter(Boolean);
+  const [bg, ...rest] = cols;
+  const plain = `plain solid ${bg || "soft neutral"} background`;
+  const tones = rest.length ? `Color accents: ${[...new Set(rest)].join(" and ")}.` : "";
+  const clean = "No text, no letters, no words, no numbers, no logos, no watermark.";
+  return kind === "icon"
+    ? `A single 3D icon of ${desc}, centered, glossy clay 3D render, soft rounded shapes, soft studio lighting, gentle shadow, ${plain}, minimal, generous empty space around it. ${tones} ${clean}`
+    : `Flat editorial vector illustration of ${desc}, simple bold shapes, clean minimal composition, centered, ${plain}. ${tones} ${clean}`;
+}
 // Kalimat pembuka prompt saat gambar referensi ikut dikirim ke FLUX.2 klein.
 export function refStyleLead(n, style = "none") {
   const imgs = n > 1 ? `images ${Array.from({ length: n }, (_, i) => i).join(", ")}` : "image 0";
@@ -296,6 +322,7 @@ export function imagePromptFor(desc, { style = "none", reference = "", shot = ""
 // ---------------------------------------------------------------------------
 // Rapikan script dari AI (berlaku untuk Claude maupun Workers AI)
 // ---------------------------------------------------------------------------
+export const VISUALS = ["photo", "icon", "illustration", "none"];
 const numbersIn = (s) => (String(s).match(/\d+(?:[.,]\d+)*/g) || []).map((n) => n.replace(/[.,]/g, ""));
 
 /** Aturan agency yang dijaga di kode, bukan hanya di prompt. */
@@ -311,9 +338,26 @@ export function polishScript(sc, brand, format, notes = "") {
     }
     // Sumber hanya boleh yang tertulis di arahan (halaman menampilkan pengingat kalau kosong).
     if (out.source && !(noteText && noteText.includes(out.source.trim().toLowerCase()))) out.source = "";
-    // Highlight harus potongan persis dari headline.
+    // Highlight harus potongan persis dari headline. Kosong → angka/promo di headline (kalau ada).
     if (out.highlight && !out.headline.toLowerCase().includes(out.highlight.trim().toLowerCase())) out.highlight = "";
+    if (!out.highlight && out.role !== "stat") out.highlight = (out.headline.match(/\d+(?:[.,]\d+)*\s?(?:%|rb|ribu|jt|juta|k)?/i) || [""])[0].trim();
     return out;
+  });
+  // Visual per slide: cover selalu foto utama; slide lain foto BARU / ikon 3D / ilustrasi / tanpa visual (teks saja).
+  // Dibatasi supaya hemat kuota: maks 1 foto tambahan dan 3 visual tambahan per konten.
+  let photos = 0, extras = 0;
+  slides.forEach((x, i) => {
+    let v = VISUALS.includes(x.visual) ? x.visual : "none";
+    const vp = String(x.visualPrompt || "").trim().slice(0, 300);
+    if (i === 0) v = "photo";
+    else if (format.slides === 1 || x.role === "stat" || vp.length < 3) v = "none";
+    else {
+      if (v === "photo" && (x.role === "list" || photos >= 1)) v = "icon";
+      if (v !== "none" && extras >= 3) v = "none";
+    }
+    if (i > 0 && v !== "none") { extras++; if (v === "photo") photos++; }
+    x.visual = v;
+    x.visualPrompt = i > 0 && v !== "none" ? vp : "";
   });
   // Hashtag: tanpa #/spasi, tanpa duplikat, hashtag wajib brand selalu ikut, maksimal 10.
   const seen = new Set();
@@ -492,6 +536,8 @@ ${arahanEnd(notes, "ide")}`;
           source: z.string(),
           items: z.array(z.string()),
           motion: z.string(),
+          visual: z.enum(["photo", "icon", "illustration", "none"]),
+          visualPrompt: z.string(),
         }),
       ),
       caption: z.string(),
@@ -510,7 +556,13 @@ ${previous ? `\nIni permintaan DESAIN ULANG. Versi sebelumnya memakai hook: "${p
 
 Ketentuan:
 - slides harus berisi tepat ${format.slides} item dan mengikuti struktur di aturan copywriting.
-- highlight harus potongan persis dari headline slide yang sama (kosongkan untuk slide stat).
+- highlight: potongan PERSIS dari headline slide yang sama (2-5 kata) berisi inti pesan slide itu: benefit, kata kunci, angka, atau promo. Wajib diisi (kecuali slide stat), terutama untuk slide tanpa visual karena highlight jadi penarik matanya.
+- visual per slide (slide pertama otomatis memakai foto cover, isi "photo"). Nilai TIAP slide berikutnya: visual apa yang paling mewakili isinya?
+  - "icon": ikon/objek 3D tunggal yang mewakili poin itu (contoh: syal rajut, kalender, tas belanja, gembok, jam pasir). Cocok untuk poin, tips, list, cta.
+  - "illustration": ilustrasi/grafis datar sederhana untuk konsep atau perbandingan.
+  - "photo": foto BARU yang berbeda dari cover (adegan/detail khusus slide itu). Maks satu slide.
+  - "none": cukup tulisan (kalimat kuat, kutipan, slide angka). Jangan memaksakan visual; minimal satu slide tengah sebaiknya "none" supaya ritmenya enak.
+  visualPrompt: deskripsi visual dalam BAHASA INGGRIS (maks 15 kata, objek konkret, tanpa tulisan/angka), kosongkan kalau visual "none".
 - imagePrompt: deskripsi gambar untuk cover dalam BAHASA INGGRIS (maks 60 kata) yang memvisualkan ${cleanNotes(notes) ? "arahan konten" : "isi konten"} lewat adegan khas untuk ide/judul ini: objek/produk, setting, aksi atau momen, suasana. Jangan tulis gaya foto, lensa, atau sudut kamera (ditambahkan terpisah sesuai gaya pilihan tim). BUKAN kartun. Jangan sebut kata/tulisan/angka/logo yang harus muncul di gambar, dan hindari layar berisi tulisan.${ref ? `\n- Tim melampirkan GAMBAR REFERENSI, terjemahannya: "${ref}". imagePrompt memakai subjek/produk dan suasana yang senada dengan referensi ini, TAPI adegannya khas untuk konten ini (setting, aksi, momen berbeda dari referensi). Jangan menulis gaya foto/kamera di imagePrompt; gaya ditambahkan terpisah.` : ""}
 - Gaya bahasa: casual ala kreator sosmed Indonesia yang lagi works sekarang (ngobrol, "kamu", gaul ringan: gak, udah, banget, sih, nih). Hook pakai pola yang bikin berhenti scroll (POV:, Jujur ya, Ternyata, Gak ada yang bilang…). Hindari bahasa iklan kaku (Anda, dapatkan, solusi terbaik).
 - motion: ${format.motion ? "arahan animasi singkat per slide (contoh: 'headline masuk dari bawah, gambar membesar pelan')." : 'isi "" (bukan konten motion).'}
@@ -530,6 +582,8 @@ ${arahanEnd(notes, "script", format)}`;
         source: str(x?.source),
         items: Array.isArray(x?.items) ? x.items.map(str) : [],
         motion: str(x?.motion),
+        visual: ["photo", "icon", "illustration", "none"].includes(x?.visual) ? x.visual : "none",
+        visualPrompt: str(x?.visualPrompt),
       })),
       caption: str(d?.caption),
       hashtags: Array.isArray(d?.hashtags) ? d.hashtags.map(str) : [],
@@ -546,6 +600,8 @@ ${arahanEnd(notes, "script", format)}`;
         source: "",
         items: [],
         motion: "",
+        visual: i === 0 ? "photo" : "<icon | illustration | photo | none>",
+        visualPrompt: i === 0 ? "" : "<English: what the visual shows, max 15 words, or empty if none>",
       })),
       caption: "<caption, 3-5 kalimat pendek>",
       hashtags: ["<hashtag tanpa #>"],
@@ -582,18 +638,27 @@ ${arahanEnd(notes, "script", format)}`;
   // 3) Gambar (Workers AI FLUX.2 klein, kuota gratis harian).
   // Setiap panggilan adalah sesi baru: tanpa riwayat (noise acak tiap kali), prompt dibangun ulang dari arahan + referensi + gaya.
   // aspect: rasio konten ("4:5" feed, "9:16" story). refImages: gambar referensi (JPEG ≤512px) yang gayanya ditiru.
-  async function generateImage({ prompt, style = "none", reference, variant, aspect = "4:5", refImages }) {
+  async function generateImage({ prompt, style = "none", reference, variant, aspect = "4:5", refImages, kind = "photo", palette }) {
     if (!imageAI) throw new HttpError(501, "Pembuat gambar belum tersambung (butuh Workers AI).");
     if (typeof prompt !== "string" || !prompt.trim()) throw new HttpError(400, "Deskripsi gambar kosong.");
     if (style != null && !(style in IMAGE_STYLES)) throw new HttpError(400, "Gaya gambar tidak dikenal.");
-    const size = IMAGE_SIZES[aspect];
+    if (!["photo", "icon", "illustration"].includes(kind)) throw new HttpError(400, "Jenis gambar tidak dikenal.");
+    let size = IMAGE_SIZES[aspect];
     if (!size) throw new HttpError(400, "Rasio gambar tidak dikenal.");
-    const refs = refInputs(refImages);
-    const ref = typeof reference === "string" ? reference.trim().slice(0, 700) : "";
-    const shot = shotFor(variant);
     const scene = prompt.trim().slice(0, 500);
-    let finalPrompt = (await composeImagePrompt({ scene, style, reference: ref, shot, refCount: refs.length })) || imagePromptFor(prompt, { style, reference: ref, shot });
-    if (refs.length) finalPrompt = `${refStyleLead(refs.length, style)} ${finalPrompt}`;
+    let refs = [], shot = "", finalPrompt;
+    if (kind === "photo") {
+      refs = refInputs(refImages);
+      const ref = typeof reference === "string" ? reference.trim().slice(0, 700) : "";
+      shot = shotFor(variant);
+      finalPrompt = (await composeImagePrompt({ scene, style, reference: ref, shot, refCount: refs.length })) || imagePromptFor(prompt, { style, reference: ref, shot });
+      if (refs.length) finalPrompt = `${refStyleLead(refs.length, style)} ${finalPrompt}`;
+    } else {
+      // Ikon 3D / ilustrasi untuk slide dalam: persegi kecil (±26 neuron), tanpa referensi foto, warna dari desain slide.
+      size = [512, 512];
+      aspect = "1:1";
+      finalPrompt = graphicPrompt(kind, scene, palette);
+    }
     const nsfw = (err) => /NSFW|flagged|safety/i.test(String(err?.message || err));
     const quota = (err) => /3036|daily|allocation|neuron/i.test(String(err?.message || err));
     let out, model = imageModel;
@@ -614,7 +679,7 @@ ${arahanEnd(notes, "script", format)}`;
     const b64 = out?.image;
     if (typeof b64 !== "string" || b64.length < 100) throw new HttpError(502, "Gambar dari AI kosong.");
     const fallback = model !== imageModel;
-    return { image: `data:image/jpeg;base64,${b64}`, prompt: finalPrompt, shot, aspect: fallback ? "1:1" : aspect, model: model.split("/").pop(), refs: fallback ? 0 : refs.length };
+    return { image: `data:image/jpeg;base64,${b64}`, prompt: finalPrompt, shot, kind, aspect: fallback ? "1:1" : aspect, model: model.split("/").pop(), refs: fallback ? 0 : refs.length };
   }
 
   // Model FLUX.2 menerima multipart/form-data (binding env.AI dan REST sama-sama memakai { multipart }).
