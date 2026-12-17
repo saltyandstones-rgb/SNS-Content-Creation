@@ -9,9 +9,7 @@
 <!--
   SNS Content Studio (prototipe).
   - Online (Vercel / Cloudflare) atau `npm start`: ide & script ditulis AI lewat /api (lihat src/core.js).
-  - Dibuka langsung sebagai file: memakai generator template di file ini (lihat BRANDS & ANGLES).
-  - Talent memakai avatar placeholder (SVG). Ganti dengan foto asli (lihat docs/03).
-  - Angka/statistik di data contoh BUKAN data asli: ganti dengan data bersumber.
+  - Semua isi konten berasal dari arahan konten yang ditulis tim (tanpa knowledge brand, tanpa template isi).
   - Hasil racikan terakhir disimpan di browser (localStorage), jadi tidak hilang saat halaman dimuat ulang.
 -->
 <style>
@@ -192,129 +190,6 @@
 @keyframes slPop{0%{transform:scale(.6);opacity:0}20%{transform:scale(1.06);opacity:1}30%,85%{transform:scale(1)}100%{opacity:0}}
 @keyframes slZoom{0%{transform:scale(1.06);opacity:.4}25%,100%{transform:none;opacity:1}}
 .sl.noanim *{animation:none !important}
-/* ===== Tema "nocturne": gelap-ungu, tipografi ringan + tebal (lihat design.theme di file brand) ===== */
-@font-face{font-family:NJ;font-weight:200;src:url(fonts/jakarta-200.woff2) format("woff2")}
-@font-face{font-family:NJ;font-weight:300;src:url(fonts/jakarta-300.woff2) format("woff2")}
-@font-face{font-family:NJ;font-weight:700;src:url(fonts/jakarta-700.woff2) format("woff2")}
-@font-face{font-family:NJ;font-weight:800;src:url(fonts/jakarta-800.woff2) format("woff2")}
-@font-face{font-family:NF;font-weight:500;src:url(fonts/firacond-500.woff2) format("woff2")}
-@font-face{font-family:NF;font-weight:600;src:url(fonts/firacond-600.woff2) format("woff2")}
-.sl.nx{--v:#ae90fb;--v2:#c4a6ff;--glow:#7c3aed;--bg:#110a1b;padding:0;display:block;background:var(--bg);color:#fff;font-family:NJ,Inter,system-ui,sans-serif;font-weight:300}
-.nx .stage{position:absolute;left:0;top:0;width:1080px;height:1350px}
-.nx.tall .stage{top:285px}
-.nx.tall .ft{top:1500px}
-.nx .abs{position:absolute}
-.nx .hl{color:var(--v);font-weight:800}
-.nx .st{font-weight:800;color:#fff}
-.nx .h{margin:0;font-weight:300;letter-spacing:-.04em;word-spacing:.1em;line-height:1.02;font-size:78px}
-.nx .lab{font:800 16px/1 NJ;letter-spacing:.22em;text-transform:uppercase}
-.nx .ft{font-size:14px;letter-spacing:.2em;position:absolute;left:88px;right:88px;top:1256px;display:flex;justify-content:space-between;color:#c3bad2}
-.nx .ft .pg{color:#a79fb5}
-.nx svg.flip{transform:scaleX(-1)}
-.nx svg.i{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
-.nx .nsub{font:600 34px/1.2 NF;color:#ddd1f3;letter-spacing:.005em}
-.nx .wm{display:inline-flex;align-items:center;gap:12px;font:800 48px/1 NJ;letter-spacing:-.06em;color:#fff}
-.nx .wm b{font:800 30px/1 NJ;letter-spacing:-.04em;background:#fff;color:#110a1b;border-radius:999px;padding:7px 15px 8px}
-.nx .glow{position:absolute;border-radius:50%;pointer-events:none}
-/* checklist */
-.nx.n-check .bgl{left:-200px;right:-200px;top:700px;height:900px;background:radial-gradient(ellipse 50% 45% at 60% 55%,rgba(118,52,230,.55),rgba(80,30,170,.25) 45%,transparent 72%)}
-.nx.n-check .h{left:88px;right:88px;top:196px}
-.nx .rows{left:88px;right:89px;top:331px;border-bottom:1px solid rgba(255,255,255,.075)}
-.nx .nrow{height:111px;border-top:1px solid rgba(255,255,255,.075);display:flex;align-items:center;gap:29px}
-.nx .cb{flex:none;width:32px;height:32px;border:1.5px solid rgba(190,165,245,.55);border-radius:8px}
-.nx .nrow span{flex:1;font:600 40px/1 NF;letter-spacing:.003em;margin-top:-3px}
-.nx .nrow svg{width:26px;height:26px;color:var(--v)}
-.nx .plus{left:88px;right:89px;top:945px;height:198px;border-radius:27px;border:1.5px solid rgba(255,255,255,.13);background:radial-gradient(ellipse 48% 115% at 70% 100%,rgba(135,72,240,.95),rgba(98,52,190,.6) 45%,transparent 80%),linear-gradient(90deg,#29222f,#33274a 55%,#4a3384);overflow:hidden}
-.nx .plus .cb{position:absolute;left:41px;top:83px;border-color:rgba(205,185,255,.7)}
-.nx .plus .lab{position:absolute;left:101px;top:38px;font-size:15px;color:#bd9dff}
-.nx .plus p{position:absolute;left:101px;top:70px;margin:0;font:600 40px/47px NF;width:640px;opacity:1;color:#fff}
-.nx .plus svg{position:absolute;right:42px;top:78px;width:36px;height:36px;color:#e3d7ff}
-/* orbit / stat */
-.nx.n-orbit .h{left:60px;right:60px;top:180px;text-align:center;font-size:72px}
-.nx.n-orbit .nsub{left:60px;right:60px;top:293px;text-align:center}
-.nx .orb{left:250px;top:415px;width:580px;height:580px;border-radius:50%;border:1.5px solid rgba(190,160,250,.5);background:radial-gradient(circle,#8a45f5 0,#6631d3 18%,#4a22a3 38%,#2c1462 62%,#1c0e3a 82%,#170b2c 100%)}
-.nx .orb-g{left:90px;top:255px;width:900px;height:900px;background:radial-gradient(circle,rgba(80,34,170,.7) 30%,rgba(50,22,110,.4) 46%,transparent 64%)}
-.nx .orb-d{left:179px;top:344px;width:722px;height:722px;border-radius:50%;border:1.5px dashed rgba(170,140,230,.22)}
-.nx .dots{left:250px;top:415px;width:580px;height:580px;border-radius:50%;background-image:radial-gradient(circle,rgba(255,255,255,.1) 1.3px,transparent 1.8px);background-size:27px 27px;background-position:4px 4px;-webkit-mask:radial-gradient(circle,transparent 0,#000 30%,#000 70%,transparent 72%);mask:radial-gradient(circle,transparent 0,#000 30%,#000 70%,transparent 72%)}
-.nx .bdg{left:692px;top:445px;width:74px;height:74px;border-radius:50%;background:#160e22;border:1.5px solid rgba(190,160,250,.45);box-shadow:0 0 34px rgba(140,80,255,.45);display:grid;place-items:center;color:#efe8ff}
-.nx .bdg svg{width:26px;height:26px}
-.nx .bdg-l{left:783px;top:474px;font-size:15px;color:var(--v2)}
-.nx .nnum{left:0;right:0;top:590px;display:flex;justify-content:center;align-items:flex-start;gap:16px;padding-left:20px}
-.nx .nnum i{font-style:normal;font:300 62px/1 NJ;color:#b394ff;margin-top:28px;letter-spacing:-.03em}
-.nx .nnum b{font:200 196px/1 NJ;letter-spacing:-.04em;color:#fff}
-.nx .unit{left:0;right:0;top:807px;text-align:center;font-size:19px;color:#cdbaf7;letter-spacing:.24em}
-.nx .div{left:351px;width:378px;top:1100px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent)}
-.nx .srcl{left:60px;right:60px;top:1129px;text-align:center;font:500 24px/1.2 NF;color:#bcb2cc}
-/* cover */
-.nx.n-cover .wm{position:absolute;left:0;right:0;top:92px;justify-content:center}
-.nx.n-cover .h{left:40px;right:40px;top:238px;text-align:center;font-size:78px;line-height:77px}
-.nx.n-cover .h.solo{top:400px}
-.nx .cv-img{left:150px;right:150px;border-radius:44px;background-size:cover;background-position:center;border:2px solid rgba(190,160,250,.5);box-shadow:0 0 0 10px rgba(30,18,52,.7),0 0 90px rgba(120,60,230,.5)}
-.nx.motion .cv-img{animation:slZoom 3.6s ease infinite both}
-.nx .cv-g{left:-120px;top:520px;width:1320px;height:900px;background:radial-gradient(ellipse 45% 50% at 50% 60%,rgba(105,48,215,.75),rgba(70,30,160,.35) 50%,transparent 75%)}
-.nx .cv-o{left:196px;top:570px;width:770px;height:670px;border-radius:50%;border:1.5px solid rgba(190,160,250,.32)}
-.nx .cv-d{left:128px;top:534px;width:902px;height:760px;border-radius:50%;border:1.5px dashed rgba(170,140,230,.2)}
-.nx .scene{left:0;top:0;width:1080px;height:1350px;perspective:1500px;perspective-origin:540px 700px}
-.nx .plane{position:absolute;left:250px;top:560px;width:660px;height:580px;transform-style:preserve-3d;transform:rotateX(40deg) rotateZ(-17deg)}
-.nx .calc{position:absolute;left:0;top:0;width:410px;height:575px;border-radius:44px;background:linear-gradient(160deg,#3a2a64 0%,#1d1333 22%,#150d24 60%,#1a1030);border:2px solid rgba(190,160,250,.45);box-shadow:0 0 0 10px rgba(30,18,52,.85),0 40px 80px rgba(0,0,0,.5);padding:28px 26px}
-.nx .calc .ctop{display:flex;justify-content:space-between;align-items:flex-end;color:#b9adcf}
-.nx .calc .lab{font-size:12px;letter-spacing:.2em}
-.nx .calc .disp{font:200 64px/1 NJ;letter-spacing:-.03em;text-align:right;margin:8px 0 18px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.12);white-space:nowrap}
-.nx .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 14px}
-.nx .keys span{aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(255,255,255,.14);display:grid;place-items:center;font:300 30px/1 NJ;color:#e6e0f0}
-.nx .keys span.op{color:#c4a6ff}
-.nx .keys span.go{background:radial-gradient(circle at 40% 35%,#9a6bff,#6c32e6);border-color:rgba(230,215,255,.7);color:#fff;font-weight:700;box-shadow:0 0 30px rgba(140,80,255,.7)}
-.nx .tag{position:absolute;width:250px;height:62px;text-transform:uppercase;border-radius:18px;background:linear-gradient(100deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1.5px solid rgba(220,200,255,.25);display:flex;align-items:center;gap:14px;padding:0 24px;font:800 20px/1 NJ;letter-spacing:.14em;color:#fff;box-shadow:0 14px 30px rgba(10,0,30,.35)}
-.nx .tag em{font-style:normal;font-weight:300;color:#c4a6ff;font-size:24px}
-/* cta */
-.nx.n-cta .wm{position:absolute;left:88px;top:92px}
-.nx.n-cta .h{left:88px;top:212px;width:820px;font-size:68px;line-height:64px}
-.nx.n-cta .nsub{left:88px;top:445px;font-size:35px;color:#e7def8}
-.nx .ct-g{left:300px;top:330px;width:1100px;height:900px;background:radial-gradient(ellipse 40% 34% at 60% 40%,rgba(120,60,230,.5),transparent 70%)}
-.nx .ct-o{left:460px;top:460px;width:660px;height:660px;border-radius:50%;border:1.5px solid rgba(190,160,250,.22)}
-.nx .dash{position:absolute;left:331px;top:520px;width:860px;height:532px;transform-origin:0 50%;transform:perspective(1300px) rotateY(-13deg);border-radius:38px;border:2px solid rgba(190,160,250,.35);background:#140c20;padding:15px;box-shadow:0 0 90px rgba(120,60,230,.35)}
-.nx .dash .scr{position:relative;width:100%;height:100%;border-radius:26px;background:radial-gradient(ellipse 60% 55% at 12% 0%,#4a3482,transparent 70%),linear-gradient(180deg,#1c1230,#120b1f);overflow:hidden}
-.nx .dash .lab{position:absolute;left:52px;top:60px;color:#cfc3e6;font-size:15px}
-.nx .dash svg.ch{position:absolute;left:52px;top:120px;width:810px;height:240px}
-.nx .steps{position:absolute;left:52px;right:0;bottom:46px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:34px}
-.nx .steps .lab{position:static;color:#d9cdee;font-size:15px;display:block;margin-bottom:18px}
-.nx .steps i{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.12)}
-.nx .steps i b{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#7a45e6,#b18cff)}
-.nx .pill{left:88px;top:1146px;height:74px;padding:0 40px 0 38px;border-radius:40px;background:linear-gradient(90deg,#6a2cdc,#8649f2);border:2px solid rgba(225,205,255,.75);box-shadow:0 0 44px rgba(130,70,255,.55);display:flex;align-items:center;gap:22px;font:800 27px/1 NJ;letter-spacing:-.03em;color:#fff;white-space:nowrap}
-.nx .pill svg{width:24px;height:24px;stroke-width:2}
-.nx.n-cta .ft{top:1177px}
-.nx.n-cta .ft .nm{visibility:hidden}
-/* testimoni */
-.sl.nx.n-testi{background:radial-gradient(ellipse 85% 60% at 50% 48%,#2e0b50,#250840 55%,#1c0329)}
-.nx .chipx{left:71px;top:64px;height:49px;padding:0 22px;border-radius:25px;background:rgba(255,255,255,.1);display:flex;align-items:center;font:700 21px/1 NJ;letter-spacing:0;word-spacing:.06em;color:#dccbea}
-.nx .qt{left:71px;top:142px;width:760px;margin:0;font:700 52px/63.5px NJ;letter-spacing:-.025em;word-spacing:.06em}
-.nx .qt .hl{color:var(--v2);font-weight:700}
-.nx .qt.solo{top:300px;width:920px;font-size:68px;line-height:80px}
-.nx .att{left:71px;top:421px;font:300 23px/1 NJ;color:#b5a1c8;letter-spacing:.02em;word-spacing:.08em;-webkit-text-stroke:.3px currentColor}
-.nx .att.solo{top:auto;bottom:430px}
-.nx .ph{top:494px;width:458px;height:661px;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#3b2a50,#1d1328);background-size:cover;background-position:center}
-.nx .ph .empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;color:rgba(255,255,255,.35);font:500 22px/1.3 NF;text-align:center;padding:40px}
-.nx .ph .empty svg{width:56px;height:56px}
-.nx .ph .tg{position:absolute;left:19px;top:22px;height:48px;padding:0 20px;border-radius:24px;background:rgba(22,8,32,.82);display:flex;align-items:center;font:700 21px/1 NJ;letter-spacing:-.01em;color:#fff}
-.nx .ph.b .tg{background:#7b2ff0}
-.nx .bt{left:71px;top:1210px;width:760px;margin:0;font:300 27px/39px NJ;color:#ece3f6;letter-spacing:.015em;word-spacing:.08em;-webkit-text-stroke:.35px currentColor}
-.nx .bt.solo{top:1050px}
-.nx .wm.sm{position:absolute;right:75px;top:1252px;font-size:30px;gap:8px}
-.nx .wm.sm b{background:none;color:#fff;padding:0;font-size:24px;font-weight:700;letter-spacing:-.03em}
-/* point */
-.nx.n-point .bgl{left:-200px;right:-200px;top:600px;height:1000px;background:radial-gradient(ellipse 50% 40% at 50% 60%,rgba(118,52,230,.45),transparent 70%)}
-.nx.n-point .no{left:88px;top:300px;color:var(--v2);font-size:18px}
-.nx.n-point .h{left:88px;top:350px;width:900px;font-size:84px;line-height:84px}
-.nx.n-point .bd{left:88px;width:860px;margin:0;font:500 38px/1.3 NF;color:#ddd1f3}
-.nx .pt{left:88px;right:88px;height:220px;border-radius:30px;border:1.5px solid rgba(255,255,255,.1);background:linear-gradient(100deg,rgba(255,255,255,.07),rgba(255,255,255,.015));display:flex;align-items:center;gap:40px;padding:0 50px;overflow:hidden}
-.nx .pt .ic{flex:none;width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#9a6bff,#5b26c9);box-shadow:0 0 50px rgba(140,80,255,.55);color:#fff}
-.nx .pt .ic svg{width:52px;height:52px}
-.nx .pt .lab{color:#cdbaf7;font-size:17px;display:block;margin-bottom:16px}
-.nx .pt b{font:600 40px/1.15 NF;color:#fff;display:block}
-/* motion */
-.nx.noanim .cv-img{animation:none}
-.nx.motion .a1,.nx.motion .a2,.nx.motion .a3{animation:slUp 3.6s ease infinite both}
-.nx.motion .a2{animation-delay:.25s}.nx.motion .a3{animation-delay:.5s}
 </style>
 </head>
 <body>
@@ -324,9 +199,8 @@
   <section id="landing">
     <div class="kicker">SNS Content Studio</div>
     <h1 class="hero">Konten yang konsisten,<br><em>tanpa harus nulis prompt.</em></h1>
-    <p class="sub">Jawab tiga pertanyaan. Semua konten diracik dari arahan yang kamu tulis.</p>
-    <button class="btn" onclick="go(1)">Mulai →</button>
-    <button class="btn ghost" onclick="showDemo()">Lihat contoh desain</button>
+    <p class="sub">Tulis arahan, pilih jumlah konten. Semua konten diracik dari arahan yang kamu tulis.</p>
+    <button class="btn" onclick="go(2)">Mulai →</button>
     <button class="btn ghost hidden" id="lastBtn" onclick="showLast()"></button>
     <div class="foot-note" id="refNote"></div>
     <div class="ai-pill" id="aiPill"><i></i>Memeriksa koneksi AI…</div>
@@ -338,24 +212,14 @@
   </section>
 
   <!-- STEP 1 -->
-  <section id="step1" class="hidden">
-    <div class="steps-bar"><i class="on"></i><i></i><i></i></div>
-    <div class="kicker center">Langkah 1</div>
-    <h2 class="q">Untuk brand <em>yang mana?</em></h2>
-    <div class="panel" id="brandList"></div>
-    <div class="meta" id="brandSrc"></div>
-    <div class="nav"><button class="btn ghost" onclick="go(0)">Kembali</button><button class="btn" id="n1" onclick="go(2)" disabled>Lanjut →</button></div>
-  </section>
-
-  <!-- STEP 2 -->
+  <!-- LANGKAH 1: arahan -->
   <section id="step2" class="hidden">
-    <div class="steps-bar"><i class="on"></i><i class="on"></i><i></i></div>
-    <div class="kicker center">Langkah 2</div>
+    <div class="steps-bar"><i class="on"></i><i></i></div>
+    <div class="kicker center">Langkah 1</div>
     <h2 class="q">Mau konten <em>tentang apa?</em></h2>
     <div class="panel">
       <label class="arahan-l" for="notes">Arahan konten <span>wajib · kunci utama semua konten</span></label>
       <textarea id="notes" class="arahan" oninput="checkNotes()" placeholder="Tulis tema, pesan, promo, atau suasana yang diinginkan. Contoh: &quot;Promo gratis setup akun iklan sampai akhir bulan, tekankan hemat waktu buat owner yang sibuk. Suasana tenang, profesional.&quot;"></textarea>
-      <div class="arahan-ex" id="notesEx"></div>
       <div class="pill-l">Gambar referensi <span>opsional · diterjemahkan AI jadi prompt gambar</span></div>
       <input type="file" id="refFile" accept="image/jpeg,image/png,image/webp" hidden onchange="pickRef(this.files[0]); this.value=''">
       <div class="ref-box" id="refBox"></div>
@@ -365,13 +229,13 @@
       <div class="style-kw" id="styleKw"></div>
     </div>
     <div class="meta" id="notesMeta">Teks, gambar, dan caption semua konten mengikuti arahan ini.</div>
-    <div class="nav"><button class="btn ghost" onclick="go(1)">Kembali</button><button class="btn" id="n2" onclick="go(3)" disabled>Lanjut →</button></div>
+    <div class="nav"><button class="btn ghost" onclick="go(0)">Kembali</button><button class="btn" id="n2" onclick="go(3)" disabled>Lanjut →</button></div>
   </section>
 
-  <!-- STEP 3 -->
+  <!-- LANGKAH 2: jumlah konten -->
   <section id="step3" class="hidden">
-    <div class="steps-bar"><i class="on"></i><i class="on"></i><i class="on"></i></div>
-    <div class="kicker center">Langkah 3</div>
+    <div class="steps-bar"><i class="on"></i><i class="on"></i></div>
+    <div class="kicker center">Langkah 2</div>
     <h2 class="q">Mau bikin <em>berapa konten?</em></h2>
     <div class="panel" id="formatList"></div>
     <div class="meta" id="totalNote"></div>
@@ -400,328 +264,16 @@
 
 <script>
 /* =========================================================
-   1. KNOWLEDGE BASE (contoh). Di sistem asli: dari knowledge/*.md
+   1. DATA
    ========================================================= */
-// Data contoh offline (dipakai kalau halaman dibuka tanpa server).
-// Saat lewat `npm start`, data diganti dengan isi knowledge/brands/*.json.
-let BRANDS = [
-  {
-    "id": "contohgo",
-    "name": "Contoh Go",
-    "handle": "@contohgo",
-    "color": "#8b5cf6",
-    "desc": "Brand demo tema nocturne (gelap-ungu): jasa advertiser tanpa rekrut",
-    "cta": "Ngobrol dulu lewat DM sama Contoh",
-    "audience": "Pemilik toko online & brand kecil yang mempertimbangkan merekrut advertiser in-house",
-    "tone": [
-      "tenang",
-      "lugas",
-      "berbasis angka"
-    ],
-    "avoid": [
-      "dijamin ROAS",
-      "pasti laku",
-      "tanpa biaya"
-    ],
-    "hashtags": [
-      "iklandigital",
-      "advertiser",
-      "tokoonline"
-    ],
-    "design": {
-      "theme": "nocturne",
-      "wordmark": "contoh",
-      "badge": "GO!"
-    },
-    "topics": [
-      {
-        "pillar": "Biaya tersembunyi",
-        "subject": "biaya advertiser in-house",
-        "pain": "Mengira biaya advertiser cuma gaji bulanan",
-        "stat": {
-          "v": "Rp 5,5–8 juta per bulan",
-          "label": "gaji advertiser rata-rata",
-          "src": ""
-        },
-        "tips": [
-          "BPJS",
-          "THR",
-          "Tools iklan",
-          "Waktu rekrut dan training",
-          "Risiko resign mendadak"
-        ],
-        "analogy": [
-          "Merekrut advertiser sendiri",
-          "beli mobil",
-          "Harga di brosur belum termasuk bensin dan servis"
-        ],
-        "caseStudy": {
-          "who": "Owner toko online fashion",
-          "before": "tiap malam cek iklan sendiri",
-          "after": "malam dipakai buat keluarga"
-        },
-        "trend": "Biaya iklan naik tiap kuartal, siapa yang mantengin dashboard-mu?",
-        "moment": "Awal tahun"
-      },
-      {
-        "pillar": "Cara kerja",
-        "subject": "alur kerja advertiser",
-        "pain": "Tidak tahu iklan sedang jalan atau tidak",
-        "stat": {
-          "v": "3 langkah",
-          "label": "setup, iklan jalan, pantau",
-          "src": ""
-        },
-        "tips": [
-          "Setup akun & pixel",
-          "Iklan jalan dengan budget harian",
-          "Pantau lewat dashboard",
-          "Laporan mingguan"
-        ],
-        "analogy": [
-          "Iklan tanpa dipantau",
-          "nyetir sambil merem",
-          "Jalan sih, tapi entah ke mana"
-        ],
-        "caseStudy": {
-          "who": "Brand skincare lokal",
-          "before": "iklan dimatikan-nyalakan tanpa data",
-          "after": "budget dipindah ke iklan yang terbukti jalan"
-        },
-        "trend": "Platform iklan makin otomatis, tapi tetap butuh yang mengarahkan",
-        "moment": "Harbolnas"
-      }
-    ]
-  },
-  {
-    "id": "tokorapi",
-    "name": "Toko Rapi",
-    "handle": "@tokorapi.id",
-    "color": "#ff5a36",
-    "desc": "Jasa kelola toko online & marketplace",
-    "cta": "Ngobrol dulu sama Toko Rapi",
-    "audience": "Pemilik toko online & seller marketplace (UMKM) umur 25-40 yang mulai kewalahan mengurus toko sendiri",
-    "tone": [
-      "santai",
-      "tajam",
-      "praktis"
-    ],
-    "avoid": [
-      "dijamin laris",
-      "pasti untung",
-      "rahasia sukses"
-    ],
-    "hashtags": [
-      "tokoonline",
-      "tipsjualan",
-      "sellermarketplace"
-    ],
-    "topics": [
-      {
-        "pillar": "Operasional toko",
-        "subject": "serah terima shift admin",
-        "pain": "Chat pelanggan hilang di jam pergantian shift",
-        "stat": {
-          "v": "3/10",
-          "label": "chat di jam ganti shift telat dibalas lebih dari 1 jam",
-          "src": ""
-        },
-        "tips": [
-          "Daftar chat yang belum selesai",
-          "Pesanan yang menunggu konfirmasi",
-          "Komplain yang perlu ditindaklanjuti",
-          "Stok yang hampir habis"
-        ],
-        "analogy": [
-          "Serah terima shift",
-          "lari estafet",
-          "Tongkatnya jatuh, semua mulai dari nol"
-        ],
-        "caseStudy": {
-          "who": "Toko perlengkapan bayi",
-          "before": "banyak chat terlewat",
-          "after": "semua chat terbalas di hari yang sama"
-        },
-        "trend": "Jam operasional CS makin panjang, siapa jaga tokomu di malam hari?",
-        "moment": "Akhir tahun"
-      },
-      {
-        "pillar": "Affiliate & KOL",
-        "subject": "kirim sampel ke affiliate",
-        "pain": "Kamu kirim sampel ke 50 affiliate, yang posting cuma dua",
-        "stat": {
-          "v": "+60%",
-          "label": "pertumbuhan transaksi lewat affiliate tahun ini",
-          "src": ""
-        },
-        "tips": [
-          "Cek rata-rata views 10 video terakhir",
-          "Pastikan audiensnya cocok",
-          "Ajak ngobrol sebelum kirim barang",
-          "Sepakati jadwal posting di awal"
-        ],
-        "analogy": [
-          "Affiliate itu",
-          "calon mertua",
-          "Kenalan dulu, baru kirim seserahan"
-        ],
-        "caseStudy": {
-          "who": "Brand skincare lokal",
-          "before": "2 dari 50 affiliate posting",
-          "after": "18 dari 25 affiliate posting"
-        },
-        "trend": "Komisi affiliate naik, apakah sampelmu masih dikirim asal-asalan?",
-        "moment": "12.12"
-      },
-      {
-        "pillar": "Iklan marketplace",
-        "subject": "cek iklan marketplace",
-        "pain": "Masih begadang cek iklan jam 11 malam",
-        "stat": {
-          "v": "40%",
-          "label": "anggaran iklan habis di jam sepi pembeli",
-          "src": ""
-        },
-        "tips": [
-          "Pasang batas anggaran harian",
-          "Jadwalkan iklan di jam ramai",
-          "Matikan kata kunci yang boros",
-          "Cek laporan sekali sehari"
-        ],
-        "analogy": [
-          "Iklan tanpa jadwal",
-          "keran bocor",
-          "Airnya jalan terus walau tidak ada yang minum"
-        ],
-        "caseStudy": {
-          "who": "Klien fashion",
-          "before": "cek iklan tiap malam",
-          "after": "laporan otomatis tiap pagi"
-        },
-        "trend": "Biaya per klik naik jelang akhir tahun, iklanmu sudah dijadwal?",
-        "moment": "Harbolnas"
-      },
-      {
-        "pillar": "Momen belanja",
-        "subject": "pasang iklan 12.12",
-        "pain": "Iklan 12.12 nyala, tapi etalase belum siap",
-        "stat": {
-          "v": "2x",
-          "label": "lonjakan trafik toko di tanggal kembar",
-          "src": ""
-        },
-        "tips": [
-          "Rapikan foto & judul produk terlaris",
-          "Siapkan voucher toko",
-          "Pastikan stok aman",
-          "Atur balasan chat otomatis"
-        ],
-        "analogy": [
-          "Kampanye tanpa persiapan",
-          "sprint tanpa pemanasan",
-          "Cepat di awal, cedera di tengah"
-        ],
-        "caseStudy": {
-          "who": "Toko peralatan dapur",
-          "before": "stok habis di jam pertama",
-          "after": "penjualan stabil sampai tengah malam"
-        },
-        "trend": "Marketplace mulai umumkan kampanye 12.12, tokomu sudah siap?",
-        "moment": "12.12"
-      }
-    ]
-  },
-  {
-    "id": "dapursenja",
-    "name": "Dapur Senja",
-    "handle": "@dapursenja",
-    "color": "#2e7d5b",
-    "desc": "Pendamping usaha kuliner rumahan (contoh kedua)",
-    "cta": "Pesan sekarang di Dapur Senja",
-    "audience": "Pemilik usaha kuliner rumahan & kedai kecil",
-    "tone": [
-      "hangat",
-      "jujur",
-      "membumi"
-    ],
-    "avoid": [
-      "termurah",
-      "paling enak se-Indonesia"
-    ],
-    "hashtags": [
-      "bisniskuliner",
-      "umkmkuliner",
-      "tipsfnb"
-    ],
-    "topics": [
-      {
-        "pillar": "Operasional outlet",
-        "subject": "hitung food cost",
-        "pain": "Outlet ramai, tapi untungnya kok tipis",
-        "stat": {
-          "v": "35%",
-          "label": "batas aman food cost dari harga jual",
-          "src": ""
-        },
-        "tips": [
-          "Timbang porsi, jangan pakai feeling",
-          "Catat bahan terbuang tiap hari",
-          "Cek harga supplier tiap bulan",
-          "Hitung ulang harga menu"
-        ],
-        "analogy": [
-          "Jualan tanpa hitung food cost",
-          "masak tanpa resep",
-          "Kadang enak, seringnya rugi"
-        ],
-        "caseStudy": {
-          "who": "Kedai kopi di Bandung",
-          "before": "porsi tidak seragam",
-          "after": "margin naik setelah porsi distandarkan"
-        },
-        "trend": "Harga cabai naik lagi, menu kamu masih untung?",
-        "moment": "Musim hujan"
-      },
-      {
-        "pillar": "Ulasan & reputasi",
-        "subject": "balas ulasan pelanggan",
-        "pain": "Satu ulasan bintang 1 bikin sepi seminggu",
-        "stat": {
-          "v": "1x24",
-          "label": "jam maksimal ideal membalas ulasan negatif",
-          "src": ""
-        },
-        "tips": [
-          "Balas dengan nama pelanggan",
-          "Akui masalahnya, jangan defensif",
-          "Tawarkan solusi konkret",
-          "Pindahkan ke chat pribadi"
-        ],
-        "analogy": [
-          "Ulasan buruk yang didiamkan",
-          "piring kotor di meja depan",
-          "Semua tamu baru langsung lihat"
-        ],
-        "caseStudy": {
-          "who": "Warung bakmi",
-          "before": "ulasan negatif dibiarkan",
-          "after": "rating naik dalam dua bulan"
-        },
-        "trend": "Pembeli makin sering cek ulasan sebelum pesan, kamu sudah balas semua?",
-        "moment": "Akhir pekan panjang"
-      }
-    ]
-  }
-];
-
-// Disimpan supaya galeri contoh tetap jalan walau brand dari server tidak memuat contohgo.
-const OFFLINE_DEMO_BRAND = BRANDS.find(b=>b.id==='contohgo');
+// Tanpa pilihan brand: semua konten memakai identitas netral (tanpa nama/handle di slide).
+const DEFAULT_BRAND = {id:'umum', name:'', handle:'', color:'#ff5a36', cta:'', hashtags:[]};
+const brandOf = () => DEFAULT_BRAND;
 
 const FORMATS = [
   {id:'carousel', name:'Carousel', plat:'Feed Instagram', slides:5, tall:false, motion:false, angles:['tips','relatable','studi']},
   {id:'single', name:'Single image', plat:'Feed Instagram', slides:1, tall:false, motion:false, angles:['tren','studi','relatable']},
   {id:'story', name:'Story', plat:'Instagram', slides:1, tall:true, motion:false, angles:['momentum','tips','tren']},
-  {id:'tiktok', name:'Photo carousel', plat:'TikTok', slides:5, tall:true, motion:false, angles:['relatable','tips']},
   {id:'motion', name:'Motion', plat:'Feed Instagram', slides:3, tall:false, motion:true, angles:['bts','momentum']},
   {id:'mstatic', name:'Motion Static', plat:'Feed Instagram', slides:1, tall:false, motion:true, angles:['momentum','tren']},
 ];
@@ -729,70 +281,9 @@ const FORMATS = [
 const ANGLE_NAMES = {tips:'Checklist & tips', relatable:'Relatable', tren:'Tren & berita', studi:'Studi kasus', bts:'Bukti & di balik layar', momentum:'Momentum'};
 
 /* =========================================================
-   2. GENERATOR (pengganti AI). Ganti generateIdea/buildScript dengan panggilan API.
+   2. LAYOUT
    ========================================================= */
 const rnd = a => a[Math.floor(Math.random()*a.length)];
-const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
-const SMALL = ['ke','di','yang','dan','untuk','dari','itu','kayak'];
-const title = s => s.split(' ').map((w,i)=> i>0 && SMALL.includes(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
-const subj = a => a.replace(/\s+itu$/i,'');
-
-const ANGLES = {
-  tips: t => ({ title:`${t.tips.length} Hal Soal ${title(t.subject)} yang Sering Terlewat`,
-    summary:t.pain+'.', hook:`${t.pain}? Cek ${t.tips.length} hal ini.`, hl:`${t.tips.length} hal ini` }),
-  relatable: t => ({ title:`${subj(t.analogy[0])} Itu Kayak ${title(t.analogy[1])}: ${t.analogy[2]}`,
-    summary:t.pain+'.', hook:t.pain, hl:t.pain.split(', ').pop() }),
-  tren: t => ({ title:t.trend, summary:`Tren terbaru soal ${t.subject}, dan apa yang perlu kamu siapkan.`,
-    hook:t.trend, hl:t.trend.split(', ').pop() }),
-  studi: t => ({ title:`${t.caseStudy.who} Ini Dulu ${cap(t.caseStudy.before)}, Sekarang ${cap(t.caseStudy.after)}`,
-    summary:`Studi kasus ${t.subject}: dari ${t.caseStudy.before} ke ${t.caseStudy.after}.`,
-    hook:`Dulu ${t.caseStudy.before}. Sekarang ${t.caseStudy.after}.`, hl:`Sekarang ${t.caseStudy.after}.` }),
-  bts: t => ({ title:`Yang Kami Cek Sebelum ${title(t.subject)}`,
-    summary:`Di balik layar: proses kami sebelum ${t.subject}.`,
-    hook:`Sebelum ${t.subject}, ini yang kami cek dulu.`, hl:'ini yang kami cek dulu.' }),
-  momentum: t => ({ title:`${t.moment}: Hitung Dulu Sebelum ${title(t.subject)}`,
-    summary:`Momen ${t.moment} sudah dekat. ${t.pain}.`,
-    hook:`${t.pain}, kayak ${t.analogy[1]}.`, hl:`kayak ${t.analogy[1]}.` }),
-};
-
-function generateIdea(brand, fmt, pillars, used){
-  let pool = brand.topics.filter(t => !pillars.length || pillars.includes(t.pillar));
-  if(!pool.length) pool = brand.topics;
-  // hindari kombinasi topik+angle yang sama dalam satu racikan
-  for(let i=0;i<30;i++){
-    const t = rnd(pool), a = rnd(fmt.angles), key = t.subject+'|'+a;
-    if(!used.has(key) || i===29){ used.add(key); return {topic:t, angle:a}; }
-  }
-}
-
-function buildScript(brand, fmt, topic, angle){
-  const base = ANGLES[angle](topic);
-  const t = topic, total = fmt.slides;
-  const S = [];
-  const cover = {role: total===1 ? 'single':'cover', headline:base.hook, hl:base.hl, body: total===1 ? base.summary : '', chip:ANGLE_NAMES[angle]};
-  S.push(cover);
-  if(total===3){
-    S.push({role:'stat', headline:t.stat.label, stat:t.stat.v, body:'', src:t.stat.src||'Sumber: (isi sumber data asli)'});
-    S.push({role:'cta', headline:t.analogy[2]+'.', hl:t.analogy[2].split(', ').pop()+'.', body:t.tips[0]+'. Mulai dari situ.'});
-  } else if(total===5){
-    if(angle==='relatable' || angle==='studi')
-      S.push({role:'quote', headline:`${subj(t.analogy[0])} itu kayak ${t.analogy[1]}.`, hl:t.analogy[1], body:t.analogy[2]+'.'});
-    else
-      S.push({role:'stat', headline:t.stat.label, stat:t.stat.v, body:'', src:t.stat.src||'Sumber: (isi sumber data asli)'});
-    S.push({role:'point', n:1, headline:t.tips[0], hl:'', body:`Langkah paling dasar supaya ${t.subject} tidak berantakan.`});
-    S.push({role:'list', headline:'Lalu jangan lupa:', hl:'jangan lupa', items:t.tips.slice(1)});
-    S.push({role:'cta', headline:'Simpan dulu, pakai minggu ini.', hl:'pakai minggu ini.', body:brand.cta+'.'});
-  }
-  const motionNotes = ['Headline masuk dari bawah, gambar membesar pelan (loop 4:5, 3,6 dtk)','Angka pop-in lalu label fade-up','CTA fade-up, logo tetap'];
-  S.forEach((s,i)=>{ s.layout = rnd(LAYOUTS[s.role]); if(fmt.motion) s.motion = motionNotes[Math.min(i,2)]; });
-  return {
-    id: Math.random().toString(36).slice(2,8), brand:brand.id, fmt:fmt.id, angle, pillar:t.pillar,
-    title:base.title, summary:base.summary, hook:base.hook, slides:S,
-    caption:`${base.hook}\n\n${t.tips.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\n${brand.cta} 👉 link di bio\n\n${(brand.hashtags&&brand.hashtags.length?brand.hashtags:[brand.name.replace(/\s/g,'').toLowerCase(),'tipsbisnis']).map(h=>'#'+h).join(' ')}`,
-    image:null,
-  };
-}
-
 const LAYOUTS = {
   // Gambar AI ada → cover-photo / cover-split bergambar (lihat pickCover); tanpa gambar → tipografi.
   cover:['cover-type','cover-split'], single:['cover-type','cover-split'],
@@ -816,158 +307,16 @@ function hlText(text, hl){
   return i<0 ? e : e.slice(0,i)+`<span class="hl">${e.slice(i,i+h.length)}</span>`+e.slice(i+h.length);
 }
 
-/* =========================================================
-   3b. TEMA "NOCTURNE" (brand dengan "design": {"theme": "nocturne"})
-   Meniru gaya carousel gelap-ungu: judul tipis + kata kunci tebal,
-   checklist ber-ikon, angka di dalam orbit, kalkulator 3D, dashboard + tombol CTA.
-   Ikon: Lucide (ISC). Font: Plus Jakarta Sans & Fira Sans Condensed (OFL), di public/fonts/.
-   ========================================================= */
-const NX_ICONS = {"shield":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"M9 12h6\" /> <path d=\"M12 9v6\" />","gift":"<path d=\"M12 7v14\" /> <path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" /> <path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\" /> <rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\" />","sliders":"<path d=\"M10 5H3\" /> <path d=\"M12 19H3\" /> <path d=\"M14 3v4\" /> <path d=\"M16 17v4\" /> <path d=\"M21 12h-9\" /> <path d=\"M21 19h-5\" /> <path d=\"M21 5h-7\" /> <path d=\"M8 10v4\" /> <path d=\"M8 12H3\" />","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />","logout":"<path d=\"m16 17 5-5-5-5\" /> <path d=\"M21 12H9\" /> <path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />","monitor":"<path d=\"M12 17v4\" /> <path d=\"M18 10h-2.315a1 1 0 0 0-.932.64l-.787 2.034a.5.5 0 0 1-.932 0l-2.068-5.348a.5.5 0 0 0-.932 0l-.787 2.035a1 1 0 0 1-.932.639H6\" /> <path d=\"M8 21h8\" /> <rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\" />","receipt":"<path d=\"M13 16H8\" /> <path d=\"M14 8H8\" /> <path d=\"M16 12H8\" /> <path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\" />","arrow":"<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />","plus":"<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","trend":"<path d=\"M16 7h6v6\" /> <path d=\"m22 7-8.5 8.5-5-5L2 17\" />","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />","calendar":"<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" />","percent":"<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76\" /> <path d=\"m15 9-6 6\" /> <path d=\"M9 9h.01\" /> <path d=\"M15 15h.01\" />","chart":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /> <path d=\"m19 9-5 5-4-4-3 3\" />","quote":"<path d=\"M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z\" /> <path d=\"M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z\" />"};
-const nxIcon = (k, cls='') => `<svg xmlns="http://www.w3.org/2000/svg" class="i ${cls}" viewBox="0 0 24 24">${NX_ICONS[k]||NX_ICONS.check}</svg>`;
-const NX_ICON_WORDS = [
-  [/bpjs|asuransi|aman|lindung|garansi/i,'shield'], [/thr|bonus|hadiah|gratis|promo/i,'gift'],
-  [/tool|alat|aplikasi|setting|atur/i,'sliders'], [/waktu|jam|training|lama|cepat/i,'clock'],
-  [/resign|keluar|risiko|hilang|kabur/i,'logout'], [/dashboard|pantau|laporan|monitor/i,'monitor'],
-  [/gaji|biaya|uang|bayar|harga|modal/i,'wallet'], [/tim|orang|pelanggan|admin|karyawan/i,'users'],
-  [/naik|tumbuh|omzet|penjualan|laris/i,'trend'], [/jadwal|tanggal|bulan|minggu/i,'calendar'],
-  [/diskon|persen|potong/i,'percent'], [/data|grafik|statistik|angka/i,'chart'],
-];
-const nxPick = (txt, i) => (NX_ICON_WORDS.find(([re])=>re.test(txt))||[0,['shield','gift','sliders','clock','logout'][i%5]])[1];
-
-// Teks judul: `strong` = tebal putih, `hl` = tebal ungu.
-function nxText(text, hl, strong){
-  let e = esc(text);
-  const wrap = (needle, cls) => { if(!needle) return; const n = esc(needle), i = e.toLowerCase().indexOf(n.toLowerCase()); if(i>=0) e = e.slice(0,i)+`<span class="${cls}">${e.slice(i,i+n.length)}</span>`+e.slice(i+n.length); };
-  wrap(strong,'st'); wrap(hl,'hl');
-  return e.replace(/\n/g,'<br/>'); // <br/>: ekspor PNG memakai XHTML
-}
-// "Rp 5,5–8 juta per bulan" → {pre:'Rp', num:'5,5–8', unit:'juta per bulan'}
-function nxStat(str){
-  const m = String(str||'').match(/^\s*(Rp\.?|IDR|US\$|\$)?\s*([0-9][0-9.,\/x×%–\-]*)\s*(.*)$/i);
-  return m ? {pre:m[1]||'', num:m[2].replace(/-$/,''), unit:m[3]} : {pre:'', num:String(str||''), unit:''};
-}
-function nxWordmark(brand, small){
-  const d = brand.design||{};
-  const word = d.wordmark || brand.name.split(' ')[0].toLowerCase();
-  if(d.logo) return `<span class="wm ${small?'sm':''}"><img src="${esc(d.logo)}" alt="" style="height:${small?34:52}px"/></span>`;
-  return `<span class="wm ${small?'sm':''}">${esc(word)}${d.badge?`<b>${esc(small?d.badge.replace(/!$/,'').toLowerCase().replace(/^./,c=>c.toUpperCase()):d.badge)}</b>`:''}</span>`;
-}
-const nxFit = (txt, big, small, limit) => String(txt||'').length > limit ? small : big;
-
-function nocturneHTML(item, idx, still, brand, fmt){
-  const s = item.slides[idx], total = item.slides.length;
-  const role = s.role==='single' ? 'cover' : s.role;
-  const kind = {cover:'n-cover', stat:'n-orbit', list:'n-check', cta:'n-cta', quote:'n-testi', point:'n-point'}[role] || 'n-point';
-  const pg = total>1 ? `${String(idx+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}` : '';
-  const foot = `<div class="ft lab"><span class="nm">${esc(brand.name)}</span><span class="pg">${pg}</span></div>`;
-  const cls = ['sl','nx',kind, fmt.tall?'tall':'', fmt.motion?'motion':'', still?'noanim':''].join(' ');
-  let inner = '';
-  switch(kind){
-    case 'n-check': {
-      const items = (s.items||[]).slice(0,5);
-      inner = `<div class="glow bgl"></div>
-        <div class="abs h a1" style="font-size:${nxFit(s.headline,66,56,26)}px">${nxText(s.headline, s.hl, s.strong)}</div>
-        <div class="abs rows a2">${items.map((x,i)=>`<div class="nrow"><i class="cb"></i><span>${esc(x)}</span>${(k=>nxIcon(k, k==='logout'?'flip':''))(s.icons?.[i]||nxPick(x,i))}</div>`).join('')}</div>
-        ${s.body?`<div class="abs plus a3" style="top:${331+items.length*111+59}px"><i class="cb"></i><span class="lab">${esc(s.plusLabel||'Plus')}</span><p>${nxText(s.body)}</p>${nxIcon(s.plusIcon||'monitor')}</div>`:''}
-        ${foot}`;
-      break;
-    }
-    case 'n-orbit': {
-      const st = nxStat(s.stat), unit = s.unit || st.unit;
-      const nfs = st.num.length<=5 ? 180 : Math.round(180*5/st.num.length);
-      inner = `<div class="glow orb-g"></div><div class="abs orb-d"></div><div class="abs orb"></div><div class="abs dots"></div>
-        <div class="abs h a1" style="font-size:${nxFit(s.headline,67,56,30)}px">${nxText(s.headline, s.hl, s.strong)}</div>
-        ${s.body?`<div class="abs nsub a1">${esc(s.body)}</div>`:''}
-        ${s.tag?`<div class="abs bdg">${nxIcon(s.tagIcon||'receipt')}</div><div class="abs lab bdg-l">${esc(s.tag)}</div>`:''}
-        <div class="abs nnum a2">${st.pre?`<i>${esc(st.pre)}</i>`:''}<b style="font-size:${nfs}px">${esc(st.num)}</b></div>
-        ${unit?`<div class="abs lab unit a2">${esc(unit)}</div>`:''}
-        <div class="abs div"></div><div class="abs srcl a3">${esc(s.src||'')}</div>${foot}`;
-      break;
-    }
-    case 'n-cover': {
-      const calc = !!s.stat;
-      if(!calc && item.image){
-        // Cover dengan gambar AI: judul → teks pendukung → kartu gambar.
-        const hfs = nxFit(s.headline,72,62,64), lines = Math.ceil(String(s.headline).length/22) + (String(s.headline).match(/\n/g)||[]).length;
-        const subTop = 238 + lines*(hfs+6) + 28, bLines = s.body ? Math.ceil(s.body.length/40) : 0;
-        const imgTop = Math.max(560, subTop + bLines*44 + 50), imgH = Math.max(380, 1190 - imgTop);
-        inner = `${nxWordmark(brand)}<div class="glow cv-g"></div>
-          <div class="abs h a1" style="font-size:${hfs}px">${nxText(s.headline, s.hl, s.strong)}</div>
-          ${s.body?`<div class="abs nsub a2" style="left:120px;right:120px;top:${subTop}px;text-align:center">${esc(s.body)}</div>`:''}
-          <div class="abs cv-img" style="top:${imgTop}px;height:${imgH}px;background-image:url('${esc(item.image)}')"></div>
-          ${foot}`;
-        break;
-      }
-      const keys = ['7','8','9','÷','4','5','6','×','1','2','3','−','0',',','=','+'];
-      inner = `${nxWordmark(brand)}<div class="glow cv-g"></div>
-        <div class="abs cv-d" ${calc?'':'style="top:720px;height:640px"'}></div><div class="abs cv-o" ${calc?'':'style="top:760px;height:560px"'}></div>
-        <div class="abs h a1 ${calc?'':'solo'}" style="font-size:${nxFit(s.headline,72,62,64)}px">${nxText(s.headline, s.hl, s.strong)}</div>
-        ${calc?`<div class="abs scene a2"><div class="plane">
-          <div class="calc"><div class="ctop"><span class="lab">${esc(s.statLabel||'Total')}</span><span class="lab">${esc(s.unit||'')}</span></div>
-            <div class="disp">${esc(s.stat)}</div>
-            <div class="keys">${keys.map((k,i)=>`<span class="${i===15?'go':(i%4===3||i===14)?'op':''}">${k}</span>`).join('')}</div></div>
-          ${(s.items||[]).slice(0,3).map((x,i)=>`<div class="tag" style="left:${450+i*42}px;top:${10+i*100}px"><em>+</em>${esc(x)}</div>`).join('')}
-        </div></div>`:(s.body?`<div class="abs nsub a2" style="left:120px;right:120px;top:${400+Math.ceil(s.headline.length/20)*77+40}px;text-align:center">${esc(s.body)}</div>`:'')}
-        ${foot}`;
-      break;
-    }
-    case 'n-cta': {
-      const steps = (s.items&&s.items.length?s.items:['Mulai','Berjalan','Pantau']).slice(0,3);
-      // Tata letak mengikuti panjang teks: judul → teks pendukung → dashboard (dipendekkan kalau perlu).
-      const hfs = nxFit(s.headline,64,56,80);
-      const hLines = String(s.headline).split('\n').reduce((n,l)=>n+Math.max(1,Math.ceil(l.length/(hfs>60?25:29))),0);
-      const subTop = Math.max(445, 212 + hLines*hfs + 36);
-      const bfs = String(s.body||'').length>70 ? 29 : 35;
-      const bLines = s.body ? Math.ceil(s.body.length/(bfs>30?40:50)) : 0;
-      const dashTop = Math.max(520, subTop + bLines*bfs*1.2 + 50), dashH = Math.max(400, Math.min(532, 1110 - dashTop));
-      inner = `${nxWordmark(brand)}<div class="glow ct-g"></div><div class="abs ct-o"></div>
-        <div class="abs h a1" style="font-size:${hfs}px">${nxText(s.headline, s.hl, s.strong)}</div>
-        ${s.body?`<div class="abs nsub a2" style="top:${subTop}px;width:860px;font-size:${bfs}px">${esc(s.body)}</div>`:''}
-        <div class="dash a2" style="top:${Math.round(dashTop)}px;height:${Math.round(dashH)}px"><div class="scr"><span class="lab">${esc(s.panel||'Dashboard')}</span>
-          <svg xmlns="http://www.w3.org/2000/svg" class="ch" viewBox="0 0 810 240" preserveAspectRatio="none"><g stroke="rgba(255,255,255,.06)" stroke-width="1.5"><path d="M0 40H810M0 115H810M0 190H810"/></g><path d="M0 225C60 215 110 190 180 186S280 180 330 168 420 120 490 122 590 140 640 132 720 100 760 80 790 66 810 66" fill="none" stroke="#a98bfa" stroke-width="2.4"/></svg>
-          <div class="steps">${steps.map((x,i)=>`<div><span class="lab">${esc(x)}</span><i><b style="width:${[100,72,78][i]}%"></b></i></div>`).join('')}</div></div></div>
-        <div class="abs pill a3">${esc(s.button||brand.cta)}${nxIcon('arrow')}</div>${foot}`;
-      break;
-    }
-    case 'n-testi': {
-      const photos = s.photos || null;
-      const panel = (p, i) => `<div class="abs ph ${i?'b':''}" style="left:${i?548:71}px;${p.src?`background-image:url('${esc(p.src)}')`:''}">${p.src?'':`<div class="empty">${nxIcon('users')}<span>Slot foto ${i+1}<br>${esc(p.hint||'')}</span></div>`}<span class="tg">${esc(p.label||'')}</span></div>`;
-      inner = `<div class="abs chipx a1">${esc(s.chip||('Cerita klien '+brand.name))}</div>
-        <div class="abs qt a1 ${photos?'':'solo'}">“${nxText(s.headline, s.hl)}”</div>
-        ${s.src?`<div class="abs att a2 ${photos?'':'solo'}">— ${esc(s.src)}</div>`:''}
-        ${photos?photos.slice(0,2).map(panel).join(''):''}
-        ${s.body?`<div class="abs bt a3 ${photos?'':'solo'}">${nxText(s.body)}</div>`:''}
-        ${nxWordmark(brand, true)}`;
-      break;
-    }
-    default: {
-      const lines = Math.ceil(String(s.headline).length/19) + (String(s.headline).match(/\n/g)||[]).length;
-      const bodyTop = 350+lines*84+50, bodyEnd = bodyTop + (s.body ? Math.ceil(s.body.length/42)*50 : 0);
-      const cardTop = Math.max(bodyEnd+70, 900);
-      // Kartu penegas di bawah: ikon + kata kunci, supaya slide tidak kosong.
-      const key = s.hl || s.strong || '';
-      const card = cardTop+220 <= 1200 && key ? `<div class="abs pt a3" style="top:${cardTop}px"><span class="ic">${nxIcon(nxPick(s.headline+' '+s.body, idx))}</span><div><span class="lab">Intinya</span><b>${esc(cap(key.replace(/[.:,]$/,'').replace(/\n/g,' ')))}</b></div></div>` : '';
-      inner = `<div class="glow bgl"></div>
-        <div class="abs lab no a1">${String(s.n||idx).padStart(2,'0')}</div>
-        <div class="abs h a2">${nxText(s.headline, s.hl, s.strong)}</div>
-        ${s.body?`<div class="abs bd a3" style="top:${bodyTop}px">${esc(s.body)}</div>`:''}
-        ${card}${foot}`;
-    }
-  }
-  return `<div class="${cls}"><div class="stage">${inner}</div></div>`;
-}
-
 // Judul panjang dikecilkan supaya tidak keluar slide.
 const fitH = (txt, base) => { const n = String(txt||'').length; return n>95 ? Math.round(base*.66) : n>75 ? Math.round(base*.74) : n>55 ? Math.round(base*.84) : base; };
 function slideHTML(item, idx, still){
-  const brand = BRANDS.find(b=>b.id===item.brand), fmt = FORMATS.find(f=>f.id===item.fmt);
-  if(brand.design?.theme==='nocturne') return nocturneHTML(item, idx, still, brand, fmt);
+  const brand = brandOf(item.brand), fmt = FORMATS.find(f=>f.id===item.fmt);
   const s = item.slides[idx], L = s.layout, total = item.slides.length;
   const dark = /-dark$/.test(L);
   let base = L.replace(/-dark$/,'');
   if(base==='cover-photo' && !item.image) base = 'cover-type'; // gambar belum/gagal dibuat → tipografi
   const cls = ['sl', base, fmt.tall?'tall':'', dark?'dark':'', base==='cover-type'?'accent':'', fmt.motion?'motion':'', still?'noanim':''].join(' ');
-  const top = `<div class="top"><span class="logo"><i></i>${esc(brand.name)}</span><span class="pg">${total>1?`${idx+1}/${total}`:''}</span></div>`;
+  const top = `<div class="top"><span class="logo">${brand.name?`<i></i>${esc(brand.name)}`:''}</span><span class="pg">${total>1?`${idx+1}/${total}`:''}</span></div>`;
   const foot = `<div class="foot"><span>${esc(brand.handle)}</span><span>${idx<total-1?'Geser →':''}</span></div>`;
   const img = item.image ? `url('${esc(item.image)}')` : '';
   let inner='';
@@ -980,7 +329,7 @@ function slideHTML(item, idx, still){
     case 'plain': inner = `${top}<div class="body"><div class="badge-n a1">${s.n||idx}</div><h2 class="a2" style="font-size:${fitH(s.headline,76)}px">${hlText(s.headline,s.hl)}</h2>${s.body?`<p class="a3">${esc(s.body)}</p>`:''}</div>${foot}`; break;
     case 'numbered': inner = `${top}<div class="body"><div class="num a1">0${s.n||idx}</div><h2 class="a2" style="font-size:${fitH(s.headline,76)}px">${hlText(s.headline,s.hl)}</h2>${s.body?`<p class="a3">${esc(s.body)}</p>`:''}</div>${foot}`; break;
     case 'list': inner = `${top}<div class="body"><h2 class="a1" style="font-size:${fitH(s.headline,76)}px">${hlText(s.headline,s.hl)}</h2><ul class="a2">${(s.items||[]).map(x=>`<li><i>✓</i><span>${esc(x)}</span></li>`).join('')}</ul></div>${foot}`; break;
-    case 'cta': inner = `${top}<div class="body">${img?`<div class="ctapic a1" style="background-image:${img}"></div>`:''}<h2 class="a1" style="font-size:${fitH(s.headline,img?64:76)}px">${hlText(s.headline,s.hl)}</h2>${s.body?`<p class="a2">${esc(s.body)}</p>`:''}<span class="cta-pill a3">${esc(brand.cta)}\u00a0→</span></div>${foot}`; break;
+    case 'cta': inner = `${top}<div class="body">${img?`<div class="ctapic a1" style="background-image:${img}"></div>`:''}<h2 class="a1" style="font-size:${fitH(s.headline,img?64:76)}px">${hlText(s.headline,s.hl)}</h2>${s.body?`<p class="a2">${esc(s.body)}</p>`:''}${brand.cta?`<span class="cta-pill a3">${esc(brand.cta)}\u00a0→</span>`:''}</div>${foot}`; break;
   }
   return `<div class="${cls}" style="--acc:${brand.color}">${inner}</div>`;
 }
@@ -994,29 +343,21 @@ function frame(item, idx, width){
 /* =========================================================
    4. WIZARD STATE
    ========================================================= */
-const state = { ai:false, model:'', brandSource:'offline', brandProblems:[], step:0, brand:null, counts:{}, ref:null, refBusy:false, style:(()=>{try{return localStorage.getItem('imgStyle')||'none'}catch(e){return 'none'}})(), items:[], running:false, stop:false, open:null };
+const state = { ai:false, model:'', step:0, counts:{}, ref:null, refBusy:false, style:(()=>{try{return localStorage.getItem('imgStyle')||'none'}catch(e){return 'none'}})(), items:[], running:false, stop:false, open:null };
 FORMATS.forEach(f=>state.counts[f.id]=0);
 const $ = id => document.getElementById(id);
 const MAX = 20;
 
+// Halaman: 0 awal · 2 langkah 1 (arahan) · 3 langkah 2 (jumlah) · 4 hasil. (Langkah pilih brand sudah dihapus.)
 function go(n){
+  if(n===1) n = 2;
   state.step = n;
-  ['landing','step1','step2','step3','run'].forEach((id,i)=>$(id).classList.toggle('hidden', i!==n));
+  ['landing',null,'step2','step3','run'].forEach((id,i)=>id && $(id).classList.toggle('hidden', i!==n));
   if(n===0) renderLastBtn();
-  if(n===1) renderBrands();
-  if(n===2){ renderRef(); renderStyles(); $('notesEx').innerHTML = NOTE_EXAMPLES.map((x,i)=>`<button type="button" onclick="useExample(${i})">+ ${esc(x)}</button>`).join(''); checkNotes(); }
+  if(n===2){ renderRef(); renderStyles(); checkNotes(); }
   if(n===3) renderFormats();
   window.scrollTo(0,0);
 }
-
-function renderBrands(){
-  const probs = state.brandProblems.map(p=>`<div class="row" style="background:#fff8ec"><div><b style="color:#9a5b00">⚠ ${esc(p.file)} tidak dimuat</b><small>${esc(p.error)}</small></div></div>`).join('');
-  const empty = BRANDS.length ? '' : '<div class="row"><div><b>Belum ada brand</b><small>Tambahkan file di knowledge/brands/ (lihat README di folder itu).</small></div></div>';
-  $('brandSrc').textContent = state.brandSource==='server' ? `${BRANDS.length} brand dari knowledge/brands/` : 'Data contoh offline (jalankan npm start untuk memakai knowledge/brands/)';
-  $('brandList').innerHTML = probs + empty + BRANDS.map(b=>`<div class="choice ${state.brand===b.id?'sel':''}" onclick="pickBrand('${b.id}')"><span class="dot"></span><div><b style="font-size:15px">${esc(b.name)}</b><small style="color:var(--muted);display:block">${esc(b.desc)}</small></div></div>`).join('');
-  $('n1').disabled = !state.brand;
-}
-function pickBrand(id){ state.brand=id; document.documentElement.style.setProperty('--acc', BRANDS.find(b=>b.id===id).color); store('lastBrand', id); renderBrands(); }
 
 /* Gaya gambar: id dikirim ke server; kata kunci di bawah sama dengan IMAGE_STYLES di src/core.js */
 const IMAGE_STYLES = [
@@ -1068,13 +409,11 @@ async function describeRef(){
   state.refBusy = false; renderRef();
 }
 function clearRef(){ state.ref = null; state.refBusy = false; renderRef(); }
-const NOTE_EXAMPLES = ['Promo akhir bulan, tekankan hemat waktu', 'Edukasi ringan untuk pemula, suasana santai', 'Momen Ramadan, nada hangat dan tulus', 'Testimoni klien, fokus hasil nyata'];
 function checkNotes(){
   const ok = $('notes').value.trim().length >= 8;
   $('n2').disabled = !ok;
   $('notesMeta').textContent = ok ? 'Teks, gambar, dan caption semua konten mengikuti arahan ini.' : 'Isi arahan minimal satu kalimat pendek (8 karakter) untuk lanjut.';
 }
-function useExample(i){ const t=$('notes'); t.value = (t.value.trim() ? t.value.trim()+'. ' : '') + NOTE_EXAMPLES[i]; checkNotes(); t.focus(); }
 
 function renderFormats(){
   const total = Object.values(state.counts).reduce((a,b)=>a+b,0);
@@ -1089,60 +428,51 @@ function bump(id,d){ state.counts[id]=Math.max(0,state.counts[id]+d); renderForm
    ========================================================= */
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 async function startRun(){
+  if(!state.ai){ toast('AI belum aktif. Masukkan kata sandi aplikasi di halaman awal.', 5000); go(0); return; }
   go(4);
-  const brand = BRANDS.find(b=>b.id===state.brand);
+  const brand = DEFAULT_BRAND;
   const queue = []; FORMATS.forEach(f=>{ for(let i=0;i<state.counts[f.id];i++) queue.push(f); });
   // Sesi baru setiap racik: hasil, gambar, dan permintaan lama dibuang (tidak ada "memori" dari racikan sebelumnya).
-  state.ctrl?.abort(); state.items=[]; state.open=null; state.demo=false; $('copyAllBtn').classList.remove('hidden'); state.stop=false; state.running=true; state.ctrl = new AbortController();
+  state.ctrl?.abort(); state.items=[]; state.open=null; $('copyAllBtn').classList.remove('hidden'); state.stop=false; state.running=true; state.ctrl = new AbortController();
   $('grid').innerHTML=''; $('progBlock').classList.remove('hidden'); $('doneBar').classList.add('hidden');
-  const used = new Set(), total = queue.length;
-  state.brief = {brand:brand.id, notes:$('notes').value.trim(), style:state.style, reference:(state.ref?.prompt||'').trim(), refThumb:state.ref?.thumb||'', counts:{...state.counts}};
+  const total = queue.length;
+  state.brief = { notes:$('notes').value.trim(), style:state.style, reference:(state.ref?.prompt||'').trim(), refThumb:state.ref?.thumb||'', counts:{...state.counts}};
   const upd = d => { $('progNum').innerHTML = `${d}<span>/${total}</span>`; $('progBar').style.width = (d/total*100)+'%'; };
   upd(0);
   let done = 0;
-  if(state.ai){
-    try { done = await runAI(brand, queue, upd); }
-    catch(e){
-      if(state.stop){ done = state.items.length; }
-      else { toast('AI gagal: '+e.message+' Memakai template.', 6000); console.error(e); $('grid').innerHTML=''; state.items=[]; upd(0); done = await runTemplate(brand, queue, used, upd); }
+  try { done = await runAI(brand, queue, upd); }
+  catch(e){
+    if(state.stop){ done = state.items.length; }
+    else {
+      // Ide gagal dibuat: semua konten jadi draf darurat dari arahan (bisa ditulis ulang AI satu per satu).
+      toast('AI gagal: '+e.message, 6000); console.error(e); $('grid').innerHTML=''; state.items=[];
+      queue.forEach((fmt,i)=>{ const it = newItem(brand, fmt, {angle:fmt.angles[i%fmt.angles.length]}); draftFromNotes(it, fmt, state.brief.notes, e.message); state.items.push(it); renderCard(it,false); });
+      done = state.items.length; upd(done);
     }
-  } else {
-    done = await runTemplate(brand, queue, used, upd);
   }
   state.running=false;
   $('progBlock').classList.add('hidden'); $('doneBar').classList.remove('hidden');
-  $('doneTitle').textContent = `${done} konten untuk ${brand.name}`;
+  $('doneTitle').textContent = `${done} konten`;
   renderBrief();
   saveResults();
 }
 
-/* Mode template (tanpa AI): arahan dimasukkan ke slide terakhir & awal caption */
-function applyNotesToTemplate(item, notes){
-  if(!notes) return;
-  const last = item.slides[item.slides.length-1];
-  if(last && item.slides.length>1) last.body = notes;
-  item.caption = notes + '\n\n' + item.caption;
+/* Draf darurat saat AI gagal: isi diambil dari arahan apa adanya, supaya kartu tetap bisa ditulis ulang. */
+function newItem(brand, fmt, idea){
+  const notes = state.brief?.notes || '';
+  return {id:Math.random().toString(36).slice(2,8), brand:brand.id, fmt:fmt.id, angle:idea.angle,
+    title:idea.title || notes.slice(0,80), summary:idea.summary || notes.slice(0,140), hook:'', slides:[], caption:'', image:null, source:'ai',
+    imgStyle:state.brief?.style||'none', imgRef:state.brief?.reference||''};
 }
-async function runTemplate(brand, queue, used, upd){
-  if(state.brief?.notes) toast('AI tidak tersambung: arahan hanya dimasukkan ke slide terakhir & caption, tanpa gambar.', 5000);
-  // tahap 1: tulis ide (kartu muncul dengan judul)
-  $('progLabel').textContent = 'Menulis ide & script…';
-  for(const fmt of queue){
-    if(state.stop) break;
-    const {topic, angle} = generateIdea(brand, fmt, [], used);
-    const item = buildScript(brand, fmt, topic, angle);
-    applyNotesToTemplate(item, state.brief?.notes); item.source = 'template';
-    state.items.push(item); renderCard(item, true);
-    await sleep(450);
+function draftFromNotes(item, fmt, notes, err){
+  const parts = String(notes).split(/(?<=[.!?])\s+|[,;]\s+/).map(x=>x.trim()).filter(Boolean);
+  const total = fmt.slides, mk = (role, headline, body='') => ({role, headline, hl:'', body, layout:rnd(LAYOUTS[role])});
+  if(total===1) item.slides = [{...mk('single', item.title, item.summary), chip:ANGLE_NAMES[item.angle]}];
+  else {
+    const mid = Array.from({length:total-2}, (_,i)=>({...mk('point', parts[i] || item.summary), n:i+1}));
+    item.slides = [{...mk('cover', item.title), chip:ANGLE_NAMES[item.angle]}, ...mid, mk('cta', parts[parts.length-1] || item.title)];
   }
-  // tahap 2: desain
-  $('progLabel').textContent = 'Mendesain…';
-  let done = 0;
-  for(const item of state.items){
-    if(state.stop) break;
-    await sleep(650); renderCard(item, false); upd(++done);
-  }
-  return done;
+  item.hook = item.title; item.caption = notes; item.imagePrompt = ''; item.source = 'draft'; item.error = err;
 }
 
 /* Mode AI: 1 panggilan untuk semua ide, lalu script per ide (paralel, maks 3 sekaligus) */
@@ -1176,18 +506,11 @@ async function runAI(brand, queue, upd){
   $('progLabel').textContent = 'AI menyusun ide dari arahanmu…';
   const slots = queue.map((f,i)=>({slot:i, formatName:f.name, platform:f.plat, slides:f.slides, angles:f.angles}));
   const notes = state.brief.notes;
-  const {ideas} = await api('/api/ideas', {brandId:brand.id, notes, slots, angles:ANGLE_LIST});
-  const used = new Set();
+  const {ideas} = await api('/api/ideas', {notes, slots, angles:ANGLE_LIST});
   queue.forEach((fmt,i)=>{
-    let idea = ideas.find(x=>x.slot===i);
-    if(!idea){
-      // AI tidak memberi ide untuk slot ini: ambil dari template supaya jumlah konten tetap sesuai brief.
-      const {topic, angle} = generateIdea(brand, fmt, [], used), b = buildScript(brand, fmt, topic, angle);
-      idea = {angle, title:b.title, summary:b.summary};
-    }
-    const item = {id:Math.random().toString(36).slice(2,8), brand:brand.id, fmt:fmt.id, angle:idea.angle,
-      title:idea.title, summary:idea.summary, hook:'', slides:[], caption:'', image:null, source:'ai',
-      imgStyle:state.brief.style, imgRef:state.brief.reference};
+    // Slot tanpa ide dari AI: judul diambil dari arahan, script tetap ditulis AI (jumlah konten sesuai brief).
+    const idea = ideas.find(x=>x.slot===i) || {angle:fmt.angles[i%fmt.angles.length]};
+    const item = newItem(brand, fmt, idea);
     state.items.push(item); renderCard(item, true);
   });
   $('progLabel').textContent = 'AI menulis script, lalu mendesain…';
@@ -1196,18 +519,14 @@ async function runAI(brand, queue, upd){
     while(next < state.items.length && !state.stop){
       const item = state.items[next++], fmt = FORMATS.find(f=>f.id===item.fmt);
       try {
-        const {script} = await api('/api/script', {brandId:brand.id, format:fmt, notes, reference:item.imgRef,
+        const {script} = await api('/api/script', {format:fmt, notes, reference:item.imgRef,
           idea:{angle:item.angle, title:item.title, summary:item.summary}});
         applyAIScript(item, fmt, script);
         if(state.images && !state.stop) await makeImage(item);
       } catch(e){
         if(state.stop) continue;
         failed++; console.error(e);
-        // cadangan: isi dari template supaya kartu tetap jadi
-        const t = rnd(brand.topics);
-        const fb = buildScript(brand, fmt, t, item.angle);
-        Object.assign(item, {hook:fb.hook, slides:fb.slides, caption:fb.caption, source:'template', error:e.message});
-        applyNotesToTemplate(item, notes);
+        draftFromNotes(item, fmt, notes, e.message);
       }
       if(state.stop && !item.slides.length) continue;
       renderCard(item, false); upd(++done);
@@ -1216,7 +535,7 @@ async function runAI(brand, queue, upd){
   await Promise.all([work(), work(), work()]);
   // buang kartu yang belum selesai saat dihentikan
   state.items = state.items.filter(it=>{ if(it.slides.length) return true; document.getElementById('c_'+it.id)?.remove(); return false; });
-  if(failed) toast(`${failed} konten gagal ditulis AI dan diisi dari template.`, 5000);
+  if(failed) toast(`${failed} konten gagal ditulis AI (jadi draf darurat). Buka kartunya lalu tekan "Tulis ulang (AI)".`, 6000);
   return done;
 }
 
@@ -1249,7 +568,7 @@ function applyAIScript(item, fmt, sc){
   item.source = 'ai'; delete item.error;
 }
 function stopRun(){ state.stop=true; state.ctrl?.abort(); toast('Dihentikan, konten yang sudah jadi tetap tersimpan.'); }
-function resetAll(){ FORMATS.forEach(f=>state.counts[f.id]=0); state.items=[]; go(state.brand && BRANDS.some(b=>b.id===state.brand) ? 3 : 1); }
+function resetAll(){ FORMATS.forEach(f=>state.counts[f.id]=0); state.items=[]; go(2); }
 
 function renderCard(item, pending){
   const fmt = FORMATS.find(f=>f.id===item.fmt);
@@ -1270,18 +589,17 @@ const cur = () => state.items.find(i=>i.id===state.open);
 
 function renderModal(){
   const it = cur(), fmt = FORMATS.find(f=>f.id===it.fmt);
-  const nocturne = isNocturne(it);
   const ed = state.editing;
   $('modal').innerHTML = `
     <button class="x" onclick="closeModal()">✕</button>
-    <span class="badge">${fmt.name} · ${fmt.plat} · ${ANGLE_NAMES[it.angle]}</span><span class="src-tag">${it.source==='ai'?'✦ Ditulis AI':'Template'}</span>
-    ${it.error?`<div class="note warn">AI gagal untuk konten ini (${esc(it.error)}), isinya diambil dari template.</div>`:''}
+    <span class="badge">${fmt.name} · ${fmt.plat} · ${ANGLE_NAMES[it.angle]}</span><span class="src-tag">${it.source==='ai'?'✦ Ditulis AI':'Draf darurat'}</span>
+    ${it.error?`<div class="note warn">AI gagal menulis konten ini (${esc(it.error)}). Isinya draf darurat dari arahanmu: tekan "Tulis ulang (AI)".</div>`:''}
     <h3>${esc(it.title)}</h3>
     <div class="strip">${it.slides.map((_,i)=>frame(it,i,fmt.tall?190:240)).join('')}</div>
     <div class="controls">
-      ${nocturne?'':`<button class="btn soft" onclick="shuffleLayout()">Acak layout</button>`}
+      <button class="btn soft" onclick="shuffleLayout()">Acak layout</button>
       ${state.images&&it.imagePrompt?`<button class="btn soft" id="imgBtn" onclick="redoImage()">${it.image?'Ganti gambar (AI)':'Buat gambar (AI)'}</button>`:''}
-      <button class="btn soft" id="redesignBtn" onclick="redesign()">${state.ai?'Tulis ulang (AI)':'Desain ulang'}</button>
+      ${state.ai?'<button class="btn soft" id="redesignBtn" onclick="redesign()">Tulis ulang (AI)</button>':''}
       <button class="btn soft ${ed?'on':''}" onclick="toggleEdit()">${ed?'✓ Selesai edit':'✎ Edit teks'}</button>
     </div>
     <div class="controls">
@@ -1294,12 +612,11 @@ function renderModal(){
     ${it.imagePrompt?`<div class="note">Gambar: ${esc(it.imagePrompt)} · gaya ${esc(styleName(it.imgStyle||'none'))}${it.imgRef?' · + gambar referensi':''}</div>`:''}
     ${ed?'<div class="note">Ubah teks di bawah; preview ikut berubah. Highlight = potongan persis dari teks utama yang diberi warna.</div>':''}
     <div class="box"><small>Hook</small><div>${esc(it.hook)}</div></div>
-    <ol class="script">${it.slides.map((s,i)=>`<li><div>${ed?editFields(s,i):`<b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}`}<em>Layout: ${layoutName(it,s)}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
+    <ol class="script">${it.slides.map((s,i)=>`<li><div>${ed?editFields(s,i):`<b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}`}<em>Layout: ${s.layout}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
     <div class="box"><small>Caption</small>${ed?`<textarea class="ed-cap" oninput="editCaption(this.value)">${esc(it.caption)}</textarea>`:`<div style="font-weight:400;white-space:pre-wrap;font-size:13px">${esc(it.caption)}</div>`}</div>`;
 }
 
 /* Edit teks manual sebelum unduh */
-const isNocturne = it => BRANDS.find(b=>b.id===it.brand)?.design?.theme==='nocturne';
 function editFields(s, i){
   const f = (k, label, v, rows=1) => `<label class="ed-l">${label}</label><textarea class="ed" rows="${rows}" oninput="editSlide(${i},'${k}',this.value)">${esc(v||'')}</textarea>`;
   return (s.role==='stat'?f('stat','Angka',s.stat):'') + f('headline','Teks utama',s.headline,2)
@@ -1320,7 +637,7 @@ function editCaption(v){ cur().caption = v; saveResults(); }
 /* Simpan hasil terakhir di browser ini */
 function store(k, v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k, typeof v==='string'?v:JSON.stringify(v)); }catch(e){} }
 function saveResults(){
-  if(state.demo || !state.items.length) return;
+  if(!state.items.length) return;
   const data = {at:Date.now(), items:state.items, brief:state.brief};
   try { localStorage.setItem('lastRun', JSON.stringify(data)); }
   catch(e){ // memori browser penuh: simpan tanpa gambar
@@ -1330,19 +647,21 @@ function saveResults(){
 // Ringkasan brief di atas hasil, untuk dicocokkan dengan konten yang jadi.
 function renderBrief(){
   const b = state.brief, el = $('briefLine');
-  if(!b || state.demo){ el.innerHTML=''; return; }
+  if(!b){ el.innerHTML=''; return; }
   const want = FORMATS.filter(f=>b.counts[f.id]).map(f=>{
     const got = state.items.filter(it=>it.fmt===f.id).length;
     return `${b.counts[f.id]} ${f.name}${got<b.counts[f.id]?` <span style="color:#b3261e">(jadi ${got})</span>`:''}`;
   }).join(', ');
-  el.innerHTML = `Brief: <b>${esc(BRANDS.find(x=>x.id===b.brand)?.name||b.brand)}</b> · ${want} · Gaya gambar: <b>${esc(styleName(b.style||'none'))}</b>${b.reference?' · dengan gambar referensi':''}${b.notes?`<br>Arahan: “${esc(b.notes)}”`:''}`;
+  el.innerHTML = `Brief: ${want} · Gaya gambar: <b>${esc(styleName(b.style||'none'))}</b>${b.reference?' · dengan gambar referensi':''}${b.notes?`<br>Arahan: “${esc(b.notes)}”`:''}`;
 }
 function loadLast(){ try{ const j = JSON.parse(localStorage.getItem('lastRun')||'null'); return j && Array.isArray(j.items) && j.items.length ? j : null; }catch(e){ return null; } }
 function showLast(){
   const last = loadLast(); if(!last) return;
-  const items = last.items.filter(it=>BRANDS.some(b=>b.id===it.brand) && FORMATS.some(f=>f.id===it.fmt));
-  if(!items.length){ toast('Brand untuk hasil terakhir sudah tidak ada.'); return; }
-  state.items = items; state.demo = false; state.brand = items[0].brand; state.brief = last.brief || null;
+  // hanya hasil dengan format & layout yang masih ada (hasil lama bertema nocturne dilewati)
+  const known = new Set([...Object.values(LAYOUTS).flat(), 'cover-photo']);
+  const items = last.items.filter(it=>FORMATS.some(f=>f.id===it.fmt) && it.slides?.every(s=>known.has(s.layout)));
+  if(!items.length){ toast('Format hasil terakhir sudah tidak tersedia.'); return; }
+  state.items = items; state.brief = last.brief || null;
   go(4);
   $('grid').innerHTML=''; $('progBlock').classList.add('hidden'); $('doneBar').classList.remove('hidden'); $('copyAllBtn').classList.remove('hidden');
   $('doneTitle').textContent = `${items.length} konten terakhir · ${new Date(last.at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}`;
@@ -1369,12 +688,12 @@ function shuffleLayout(){
   refresh(); toast('Layout diacak');
 }
 async function redesign(){
-  const it=cur(), brand=BRANDS.find(b=>b.id===it.brand), fmt=FORMATS.find(f=>f.id===it.fmt);
+  const it=cur(), fmt=FORMATS.find(f=>f.id===it.fmt);
   if(state.ai){
     const btn = document.getElementById('redesignBtn'); if(btn){ btn.disabled=true; btn.textContent='AI menulis ulang…'; }
     try {
       state.ctrl = new AbortController(); state.stop = false;
-      const {script} = await api('/api/script', {brandId:brand.id, format:fmt, previous:it.hook, notes:state.brief?.notes||'', reference:it.imgRef||'',
+      const {script} = await api('/api/script', {format:fmt, previous:it.source==='ai'?it.hook:'', notes:state.brief?.notes||'', reference:it.imgRef||'',
         idea:{angle:it.angle, title:it.title, summary:it.summary}});
       applyAIScript(it, fmt, script);
       if(state.images){ if(btn) btn.textContent='Membuat gambar…'; await makeImage(it); }
@@ -1383,11 +702,6 @@ async function redesign(){
     } catch(e){ toast('AI gagal: '+e.message, 5000); if(btn){ btn.disabled=false; btn.textContent='Tulis ulang (AI)'; } }
     return;
   }
-  const used = new Set(state.items.map(x=>BRANDS.find(b=>b.id===x.brand).topics.find(t=>t.pillar===x.pillar)?.subject+'|'+x.angle));
-  const {topic, angle} = generateIdea(brand, fmt, [], used);
-  const n = buildScript(brand, fmt, topic, angle);
-  Object.assign(n, {id:it.id, source:'template'}); applyNotesToTemplate(n, state.brief?.notes);
-  state.items[state.items.indexOf(it)] = n; refresh(); toast('Didesain ulang');
 }
 function copyCaption(){ navigator.clipboard?.writeText(cur().caption).then(()=>toast('Caption disalin')).catch(()=>toast('Gagal menyalin')); }
 function downloadJSON(){ const it=cur(); saveBlob(new Blob([JSON.stringify(it,null,2)],{type:'application/json'}), `${slug(it.title)}.json`); }
@@ -1427,47 +741,8 @@ async function downloadAll(){
   }catch(e){ toast('Browser ini belum mendukung ekspor PNG: coba Chrome.'); console.error(e); }
 }
 
-/* =========================================================
-   7. CONTOH DESAIN (galeri tema nocturne, brand demo "Contoh Go")
-   ========================================================= */
-const NX_KIND = {cover:'n-cover', single:'n-cover', stat:'n-orbit', list:'n-check', cta:'n-cta', quote:'n-testi', point:'n-point'};
-function layoutName(it, s){ return isNocturne(it) ? 'nocturne/'+NX_KIND[s.role] : s.layout; }
-const DEMO_ITEMS = () => [
-  {fmt:'carousel', angle:'tips', pillar:'Biaya tersembunyi', title:'Biaya advertiser in-house ngga cuma gaji', summary:'Carousel 4 slide: kalkulator biaya, gaji rata-rata, checklist biaya tersembunyi, lalu CTA.',
-   hook:'Biaya advertiser in-house itu ngga berhenti cuma di gaji.', slides:[
-    {role:'cover', headline:'Biaya advertiser\nin-house itu ngga\nberhenti cuma di gaji.', hl:'cuma di gaji.', stat:'5.500.000', statLabel:'Gaji / bulan', unit:'IDR', items:['BPJS','THR','Tools']},
-    {role:'stat', headline:'Yang kelihatan:', strong:'kelihatan:', body:'gaji advertiser rata-rata', stat:'Rp 5,5–8', unit:'juta per bulan', tag:'Slip gaji', src:'Sumber: Indeed, Jobstreet, Glassdoor 2026'},
-    {role:'list', headline:'Yang sering kelewat:', hl:'kelewat:', items:['BPJS','THR','Tools iklan','Waktu rekrut dan training','Risiko resign mendadak'], plusLabel:'Plus', body:'Waktu kamu sendiri\nbuat mantengin dashboard.'},
-    {role:'cta', headline:'Contoh Go: advertiser\nyang setup dan jalankan\niklan, tanpa kamu rekrut.', strong:'Contoh Go:', hl:'tanpa kamu rekrut.', body:'Pantau lewat dashboard kapan saja.', panel:'Dashboard iklan', items:['Setup','Iklan jalan','Pantau']},
-   ], caption:'Gaji cuma bagian yang kelihatan. Geser untuk lihat biaya yang sering kelewat.\n\n#iklandigital #advertiser #tokoonline'},
-  {fmt:'single', angle:'studi', pillar:'Biaya tersembunyi', title:'Cerita klien: malam buat keluarga', summary:'Testimoni dengan 2 slot foto (dulu & sekarang). Foto diisi dari pustaka foto brand.',
-   hook:'Dulu tiap malam saya cek iklan sendiri.', slides:[
-    {role:'quote', chip:'Cerita klien Contoh Go', headline:'Dulu tiap malam saya\ncek iklan sendiri.\nSekarang malam saya\nbuat keluarga.', hl:'Sekarang malam saya\nbuat keluarga.', src:'Owner toko online, brand fashion',
-     photos:[{label:'Dulu · jam 23.00', hint:'begadang cek iklan di laptop'},{label:'Sekarang', hint:'santai bersama keluarga'}],
-     body:'Jalankan iklan seperti punya advertiser sendiri,\ntanpa harus merekrut karyawan baru.'},
-   ], caption:'Cerita klien kami.\n\n#iklandigital #tokoonline'},
-];
-function showDemo(){
-  if(!BRANDS.some(b=>b.id==='contohgo')) BRANDS.push(OFFLINE_DEMO_BRAND);
-  state.items = DEMO_ITEMS().map(d=>({...d, id:Math.random().toString(36).slice(2,8), brand:'contohgo', image:null, source:'template',
-    slides:d.slides.map(s=>({...s, layout:NX_KIND[s.role]}))}));
-  state.demo = true;
-  go(4);
-  $('grid').innerHTML=''; $('progBlock').classList.add('hidden'); $('doneBar').classList.remove('hidden'); $('copyAllBtn').classList.add('hidden');
-  $('doneTitle').textContent = 'Contoh desain · tema nocturne'; $('briefLine').innerHTML='';
-  state.items.forEach(it=>renderCard(it,false));
-}
-
 let tt; function toast(m, ms=2200){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='toast'; d.textContent=m; document.body.appendChild(d); clearTimeout(tt); tt=setTimeout(()=>d.remove(),ms); }
 
-async function loadServerBrands(){
-  if(!location.protocol.startsWith('http')) return;
-  try {
-    const r = await fetch('/api/brands', {headers:authHeaders()}); if(!r.ok) return;
-    const j = await r.json();
-    BRANDS = j.brands; state.brandSource = 'server'; state.brandProblems = j.problems || [];
-  } catch(e){}
-}
 async function checkAI(){
   const pill = $('aiPill');
   if(location.protocol.startsWith('http')){
@@ -1476,10 +751,10 @@ async function checkAI(){
       $('pwForm').classList.toggle('hidden', !j.locked);
       if(j.locked && localStorage.getItem('appPassword')){ $('pwMsg').textContent = 'Kata sandi salah, coba lagi.'; localStorage.removeItem('appPassword'); }
       if(j.ai){ state.ai = true; state.images = !!j.images; state.model = j.model; pill.className='ai-pill on'; pill.innerHTML = `<i></i>Isi ditulis AI · ${esc(j.model)}${j.images?' · gambar AI':''}`; return; }
-      pill.className='ai-pill'; pill.innerHTML = `<i></i>AI belum tersambung: ${esc(j.reason||'')} Sementara memakai template.`; return;
+      pill.className='ai-pill'; pill.innerHTML = `<i></i>AI belum tersambung: ${esc(j.reason||'')}`; return;
     } catch(e){}
   }
-  pill.className='ai-pill'; pill.innerHTML = '<i></i>Mode contoh: isi dari template. Jalankan <code>npm start</code> untuk menyambung ke AI.';
+  pill.className='ai-pill'; pill.innerHTML = '<i></i>AI belum tersambung. Buka lewat server (<code>npm start</code>) atau versi online.';
 }
 async function unlock(e){
   e.preventDefault();
@@ -1493,9 +768,6 @@ function renderLastBtn(){
   if(last) b.textContent = `Buka hasil terakhir (${last.items.length})`;
 }
 async function init(){
-  await loadServerBrands();
-  const lb = localStorage.getItem('lastBrand');
-  if(!state.brand && lb && BRANDS.some(b=>b.id===lb)) pickBrand(lb);
   renderLastBtn();
   $('refNote').textContent = `Isi konten 100% dari arahanmu, dengan ${Object.keys(ANGLE_NAMES).length} angle penyampaian. Gambar mengikuti arahan, gambar referensi, dan gaya pilihanmu.`;
   await checkAI();

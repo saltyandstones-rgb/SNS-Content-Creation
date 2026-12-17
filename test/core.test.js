@@ -185,3 +185,18 @@ test("gambar referensi: diterjemahkan jadi prompt lewat model vision, format dic
   assert.equal((await app.handleApi("POST", "/api/describe", async () => ({ image: "data:text/html;base64,AAAA" }))).status, 400);
 });
 
+
+test("tanpa brandId: brand netral, tanpa profil brand di prompt", async () => {
+  const ai = fakeAI({ ideas: [{ slot: 0, angle: "tips", title: "Diskon parfum 20%", summary: "S" }] });
+  const app = createApp({ client: null, workersAI: ai, knowledgeFiles, brandFiles });
+  const out = await app.handleApi("POST", "/api/ideas", async () => ({
+    notes: "Promo diskon parfum 20% minggu ini",
+    slots: [{ slot: 0, formatName: "Carousel", platform: "IG", slides: 5, angles: ["tips"] }],
+    angles,
+  }));
+  assert.equal(out.status, 200);
+  assert.equal(out.json.ideas[0].title, "Diskon parfum 20%");
+  const prompt = JSON.stringify(ai.inputs[0]);
+  assert.match(prompt, /Tidak ada profil brand/);
+  assert.doesNotMatch(prompt, /Toko Rapi|<brand>/);
+});

@@ -125,7 +125,12 @@ ${ROLE_GUIDE}`,
   ];
 }
 
+// Dipakai halaman (tanpa pilihan brand): konten tanpa nama/handle brand, semua dari arahan.
+export const NEUTRAL_BRAND = { id: "umum", name: "", handle: "", color: "#ff5a36", desc: "", cta: "", audience: "", tone: [], avoid: [], hashtags: [], topics: [] };
+
 function brandBlock(brand) {
+  if (!brand.name)
+    return `Tidak ada profil brand. Nama brand/produk, sasaran, nada, dan ajakan (CTA) diambil dari arahan konten tim; kalau arahan tidak menyebut nama brand, jangan mengarang nama. Jangan mengarang angka, nama klien, atau berita yang tidak tertulis di arahan.`;
   return `<brand>
 Nama: ${brand.name}
 Handle: ${brand.handle}
@@ -580,22 +585,22 @@ Answer with the prompt only.`;
       if (method === "GET" && pathname === "/api/brands") return { status: 200, json: await loadBrands() };
       if (method === "POST" && pathname === "/api/ideas") {
         const body = await readBody();
-        requireFields(body, ["brandId", "slots", "angles"]);
+        requireFields(body, ["slots", "angles"]);
         if (!Array.isArray(body.slots) || body.slots.length < 1 || body.slots.length > 20)
           throw new HttpError(400, "Jumlah konten harus 1-20.");
         if (!Array.isArray(body.angles) || !body.angles.length || !body.angles.every((a) => typeof a?.id === "string" && a.id))
           throw new HttpError(400, "Daftar angle tidak valid.");
         if (!body.slots.every((s) => Number.isInteger(s?.slot) && Array.isArray(s.angles) && s.angles.length))
           throw new HttpError(400, "Data slot tidak valid.");
-        const brand = await getBrand(body.brandId);
+        const brand = body.brandId ? await getBrand(body.brandId) : NEUTRAL_BRAND;
         return { status: 200, json: await generateIdeas({ ...body, brand }) };
       }
       if (method === "POST" && pathname === "/api/script") {
         const body = await readBody();
-        requireFields(body, ["brandId", "idea", "format"]);
+        requireFields(body, ["idea", "format"]);
         const n = body.format?.slides;
         if (!Number.isInteger(n) || n < 1 || n > 10) throw new HttpError(400, "Jumlah slide harus 1-10.");
-        const brand = await getBrand(body.brandId);
+        const brand = body.brandId ? await getBrand(body.brandId) : NEUTRAL_BRAND;
         return { status: 200, json: await generateScript({ ...body, brand }) };
       }
       if (method === "POST" && pathname === "/api/image") {
