@@ -72,6 +72,17 @@
   .arahan-ex{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 14px}
   .arahan-ex button{border:1px dashed var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;color:var(--muted)}
   .pill-l{padding:14px 18px 0;border-top:1px solid var(--line);font-weight:600;font-size:13px}
+  .ref-box{padding:12px 18px 4px}
+  .ref-full{display:flex;gap:12px;align-items:flex-start}
+  .ref-full img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);flex:none}
+  .ref-full>div{flex:1;min-width:0}
+  textarea.ref-p{min-height:110px;font-size:12.5px;line-height:1.45;margin:0}
+  .ref-acts{display:flex;gap:10px;margin-top:6px}
+  .ref-acts button{border:0;background:none;padding:0;font-size:12px;color:var(--muted);text-decoration:underline;cursor:pointer}
+  .ref-st{font-size:12px;color:var(--muted);padding:6px 18px 0;line-height:1.45}
+  .ref-st.err{color:#b3261e}
+  .style-kw{padding:0 18px 16px;font-size:12px;color:var(--muted);line-height:1.45}
+  .style-kw code{font-family:inherit;background:#f4f1ec;border-radius:6px;padding:2px 6px}
   textarea{width:calc(100% - 36px);margin:0 18px 18px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:13px;min-height:70px;resize:vertical}
   /* processing + results */
   .prog-num{font-size:56px;font-weight:750;letter-spacing:-.04em;text-align:center;line-height:1}
@@ -313,7 +324,7 @@
   <section id="landing">
     <div class="kicker">SNS Content Studio</div>
     <h1 class="hero">Konten yang konsisten,<br><em>tanpa harus nulis prompt.</em></h1>
-    <p class="sub">Jawab tiga pertanyaan. Sisanya diracik dari knowledge brand-mu.</p>
+    <p class="sub">Jawab tiga pertanyaan. Semua konten diracik dari arahan yang kamu tulis.</p>
     <button class="btn" onclick="go(1)">Mulai →</button>
     <button class="btn ghost" onclick="showDemo()">Lihat contoh desain</button>
     <button class="btn ghost hidden" id="lastBtn" onclick="showLast()"></button>
@@ -345,8 +356,13 @@
       <label class="arahan-l" for="notes">Arahan konten <span>wajib · kunci utama semua konten</span></label>
       <textarea id="notes" class="arahan" oninput="checkNotes()" placeholder="Tulis tema, pesan, promo, atau suasana yang diinginkan. Contoh: &quot;Promo gratis setup akun iklan sampai akhir bulan, tekankan hemat waktu buat owner yang sibuk. Suasana tenang, profesional.&quot;"></textarea>
       <div class="arahan-ex" id="notesEx"></div>
-      <div class="pill-l">Bahan dari knowledge brand <span>opsional</span></div>
-      <div class="chips" id="pillarChips"></div>
+      <div class="pill-l">Gambar referensi <span>opsional · diterjemahkan AI jadi prompt gambar</span></div>
+      <input type="file" id="refFile" accept="image/jpeg,image/png,image/webp" hidden onchange="pickRef(this.files[0]); this.value=''">
+      <div class="ref-box" id="refBox"></div>
+      <div class="ref-st" id="refStatus"></div>
+      <div class="pill-l" style="margin-top:12px">Gaya gambar <span>diterjemahkan jadi prompt</span></div>
+      <div class="chips" id="styleChips" style="padding-bottom:8px"></div>
+      <div class="style-kw" id="styleKw"></div>
     </div>
     <div class="meta" id="notesMeta">Teks, gambar, dan caption semua konten mengikuti arahan ini.</div>
     <div class="nav"><button class="btn ghost" onclick="go(1)">Kembali</button><button class="btn" id="n2" onclick="go(3)" disabled>Lanjut →</button></div>
@@ -978,7 +994,7 @@ function frame(item, idx, width){
 /* =========================================================
    4. WIZARD STATE
    ========================================================= */
-const state = { ai:false, model:'', brandSource:'offline', brandProblems:[], step:0, brand:null, pillars:[], counts:{}, items:[], running:false, stop:false, open:null };
+const state = { ai:false, model:'', brandSource:'offline', brandProblems:[], step:0, brand:null, counts:{}, ref:null, refBusy:false, style:(()=>{try{return localStorage.getItem('imgStyle')||'none'}catch(e){return 'none'}})(), items:[], running:false, stop:false, open:null };
 FORMATS.forEach(f=>state.counts[f.id]=0);
 const $ = id => document.getElementById(id);
 const MAX = 20;
@@ -988,7 +1004,7 @@ function go(n){
   ['landing','step1','step2','step3','run'].forEach((id,i)=>$(id).classList.toggle('hidden', i!==n));
   if(n===0) renderLastBtn();
   if(n===1) renderBrands();
-  if(n===2){ renderPillars(); $('notesEx').innerHTML = NOTE_EXAMPLES.map((x,i)=>`<button type="button" onclick="useExample(${i})">+ ${esc(x)}</button>`).join(''); checkNotes(); }
+  if(n===2){ renderRef(); renderStyles(); $('notesEx').innerHTML = NOTE_EXAMPLES.map((x,i)=>`<button type="button" onclick="useExample(${i})">+ ${esc(x)}</button>`).join(''); checkNotes(); }
   if(n===3) renderFormats();
   window.scrollTo(0,0);
 }
@@ -997,16 +1013,61 @@ function renderBrands(){
   const probs = state.brandProblems.map(p=>`<div class="row" style="background:#fff8ec"><div><b style="color:#9a5b00">⚠ ${esc(p.file)} tidak dimuat</b><small>${esc(p.error)}</small></div></div>`).join('');
   const empty = BRANDS.length ? '' : '<div class="row"><div><b>Belum ada brand</b><small>Tambahkan file di knowledge/brands/ (lihat README di folder itu).</small></div></div>';
   $('brandSrc').textContent = state.brandSource==='server' ? `${BRANDS.length} brand dari knowledge/brands/` : 'Data contoh offline (jalankan npm start untuk memakai knowledge/brands/)';
-  $('brandList').innerHTML = probs + empty + BRANDS.map(b=>`<div class="choice ${state.brand===b.id?'sel':''}" onclick="pickBrand('${b.id}')"><span class="dot"></span><div><b style="font-size:15px">${esc(b.name)}</b><small style="color:var(--muted);display:block">${esc(b.desc)} · ${b.topics.length} topik di knowledge base</small></div></div>`).join('');
+  $('brandList').innerHTML = probs + empty + BRANDS.map(b=>`<div class="choice ${state.brand===b.id?'sel':''}" onclick="pickBrand('${b.id}')"><span class="dot"></span><div><b style="font-size:15px">${esc(b.name)}</b><small style="color:var(--muted);display:block">${esc(b.desc)}</small></div></div>`).join('');
   $('n1').disabled = !state.brand;
 }
-function pickBrand(id){ if(state.brand!==id) state.pillars=[]; state.brand=id; document.documentElement.style.setProperty('--acc', BRANDS.find(b=>b.id===id).color); store('lastBrand', id); renderBrands(); }
+function pickBrand(id){ state.brand=id; document.documentElement.style.setProperty('--acc', BRANDS.find(b=>b.id===id).color); store('lastBrand', id); renderBrands(); }
 
-function renderPillars(){
-  const b = BRANDS.find(x=>x.id===state.brand);
-  const ps = [...new Set(b.topics.map(t=>t.pillar))];
-  $('pillarChips').innerHTML = ps.map((p,i)=>`<button class="chip ${state.pillars.includes(p)?'sel':''}" onclick="togglePillar(${i})">${esc(p)}</button>`).join('');
+/* Gaya gambar: id dikirim ke server; kata kunci di bawah sama dengan IMAGE_STYLES di src/core.js */
+const IMAGE_STYLES = [
+  ['none','Tanpa gaya','foto realistis, cahaya natural'],
+  ['cinematic','Cinematic','cinematic film still, dramatic lighting, anamorphic lens, shallow depth of field, rich color grading'],
+  ['creative','Creative','creative artistic concept, imaginative composition, unusual perspective, artistic lighting'],
+  ['dynamic','Dynamic','dynamic composition, sense of motion, energetic diagonal angle, high contrast'],
+  ['fashion','Fashion','high-fashion editorial photography, styled wardrobe, studio lighting, magazine look'],
+  ['portrait','Portrait','portrait photography, 85mm lens, soft key light, creamy bokeh background'],
+  ['stock','Stock Photo','clean commercial stock photo, bright even lighting, simple background'],
+  ['vibrant','Vibrant','vibrant saturated colors, bold punchy palette, bright lighting'],
+];
+const styleName = id => (IMAGE_STYLES.find(x=>x[0]===id)||IMAGE_STYLES[0])[1];
+function renderStyles(){
+  $('styleChips').innerHTML = IMAGE_STYLES.map(([id,name])=>`<button type="button" class="chip ${state.style===id?'sel':''}" onclick="pickStyle('${id}')">${esc(name)}</button>`).join('');
+  const s = IMAGE_STYLES.find(x=>x[0]===state.style)||IMAGE_STYLES[0];
+  $('styleKw').innerHTML = state.images===false && state.ai ? 'Pembuat gambar belum tersambung.' : `Prompt gaya: <code>${esc(s[2])}</code>`;
 }
+function pickStyle(id){ state.style = id; store('imgStyle', id); renderStyles(); }
+
+/* Gambar referensi → prompt (AI vision di server). Gambar asli tidak dikirim ke pembuat gambar, hanya terjemahannya. */
+function renderRef(){
+  const r = state.ref;
+  if(!r){
+    $('refBox').innerHTML = `<button class="btn soft sm" type="button" ${state.ai?'':'disabled'} onclick="$('refFile').click()">+ Upload gambar referensi</button>`;
+    if(!state.refBusy) setRefStatus(state.ai ? 'Contoh: foto produk, mood board, atau gaya foto yang kamu suka. AI menerjemahkannya jadi prompt (bisa kamu edit).' : 'Butuh AI aktif (masukkan kata sandi aplikasi) untuk menerjemahkan gambar.');
+    return;
+  }
+  $('refBox').innerHTML = `<div class="ref-full"><img src="${r.thumb}" alt="Referensi"><div>
+    <textarea id="refPrompt" class="ref-p" placeholder="${state.refBusy?'AI sedang menerjemahkan gambar…':'Prompt dari gambar referensi'}" ${state.refBusy?'disabled':''} oninput="state.ref.prompt=this.value">${esc(r.prompt||'')}</textarea>
+    <div class="ref-acts"><button type="button" onclick="$('refFile').click()">Ganti gambar</button>${r.prompt||state.refBusy?'':`<button type="button" onclick="describeRef()">Terjemahkan lagi</button>`}<button type="button" onclick="clearRef()">Hapus</button></div></div></div>`;
+}
+function setRefStatus(t, err){ const el=$('refStatus'); el.textContent=t; el.classList.toggle('err', !!err); }
+async function pickRef(file){
+  if(!file) return;
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)){ setRefStatus('Format harus JPG, PNG, atau WEBP.', true); return; }
+  const url = await new Promise((ok,no)=>{ const fr=new FileReader(); fr.onload=()=>ok(fr.result); fr.onerror=no; fr.readAsDataURL(file); });
+  try { state.ref = {thumb: await shrinkImage(url, 220), image: await shrinkImage(url, 768), prompt:''}; }
+  catch(e){ setRefStatus('Gambar tidak bisa dibaca.', true); return; }
+  describeRef();
+}
+async function describeRef(){
+  const r = state.ref; if(!r) return;
+  state.refBusy = true; setRefStatus('AI menerjemahkan gambar jadi prompt…'); renderRef();
+  try {
+    const {prompt} = await api('/api/describe', {image:r.image, notes:$('notes').value.trim()}, null);
+    if(state.ref===r){ r.prompt = prompt; setRefStatus('Prompt ini dipakai untuk semua gambar cover, digabung dengan arahan & gaya. Boleh diedit.'); }
+  } catch(e){ if(state.ref===r) setRefStatus('Gagal menerjemahkan: '+e.message, true); }
+  state.refBusy = false; renderRef();
+}
+function clearRef(){ state.ref = null; state.refBusy = false; renderRef(); }
 const NOTE_EXAMPLES = ['Promo akhir bulan, tekankan hemat waktu', 'Edukasi ringan untuk pemula, suasana santai', 'Momen Ramadan, nada hangat dan tulus', 'Testimoni klien, fokus hasil nyata'];
 function checkNotes(){
   const ok = $('notes').value.trim().length >= 8;
@@ -1014,7 +1075,6 @@ function checkNotes(){
   $('notesMeta').textContent = ok ? 'Teks, gambar, dan caption semua konten mengikuti arahan ini.' : 'Isi arahan minimal satu kalimat pendek (8 karakter) untuk lanjut.';
 }
 function useExample(i){ const t=$('notes'); t.value = (t.value.trim() ? t.value.trim()+'. ' : '') + NOTE_EXAMPLES[i]; checkNotes(); t.focus(); }
-function togglePillar(n){ const b=BRANDS.find(x=>x.id===state.brand), p=[...new Set(b.topics.map(t=>t.pillar))][n]; const i=state.pillars.indexOf(p); i<0?state.pillars.push(p):state.pillars.splice(i,1); renderPillars(); }
 
 function renderFormats(){
   const total = Object.values(state.counts).reduce((a,b)=>a+b,0);
@@ -1032,10 +1092,11 @@ async function startRun(){
   go(4);
   const brand = BRANDS.find(b=>b.id===state.brand);
   const queue = []; FORMATS.forEach(f=>{ for(let i=0;i<state.counts[f.id];i++) queue.push(f); });
-  state.items=[]; state.demo=false; $('copyAllBtn').classList.remove('hidden'); state.stop=false; state.running=true; state.ctrl = new AbortController();
+  // Sesi baru setiap racik: hasil, gambar, dan permintaan lama dibuang (tidak ada "memori" dari racikan sebelumnya).
+  state.ctrl?.abort(); state.items=[]; state.open=null; state.demo=false; $('copyAllBtn').classList.remove('hidden'); state.stop=false; state.running=true; state.ctrl = new AbortController();
   $('grid').innerHTML=''; $('progBlock').classList.remove('hidden'); $('doneBar').classList.add('hidden');
   const used = new Set(), total = queue.length;
-  state.brief = {brand:brand.id, pillars:[...state.pillars], notes:$('notes').value.trim(), counts:{...state.counts}};
+  state.brief = {brand:brand.id, notes:$('notes').value.trim(), style:state.style, reference:(state.ref?.prompt||'').trim(), refThumb:state.ref?.thumb||'', counts:{...state.counts}};
   const upd = d => { $('progNum').innerHTML = `${d}<span>/${total}</span>`; $('progBar').style.width = (d/total*100)+'%'; };
   upd(0);
   let done = 0;
@@ -1068,7 +1129,7 @@ async function runTemplate(brand, queue, used, upd){
   $('progLabel').textContent = 'Menulis ide & script…';
   for(const fmt of queue){
     if(state.stop) break;
-    const {topic, angle} = generateIdea(brand, fmt, state.pillars, used);
+    const {topic, angle} = generateIdea(brand, fmt, [], used);
     const item = buildScript(brand, fmt, topic, angle);
     applyNotesToTemplate(item, state.brief?.notes); item.source = 'template';
     state.items.push(item); renderCard(item, true);
@@ -1097,7 +1158,7 @@ async function shrinkImage(dataURL, max=720){
 async function makeImage(item){
   if(!item.imagePrompt) return false;
   try {
-    const {image} = await api('/api/image', {brandId:item.brand, prompt:item.imagePrompt});
+    const {image} = await api('/api/image', {prompt:item.imagePrompt, style:item.imgStyle||'none', reference:item.imgRef||''});
     item.image = await shrinkImage(image); delete item.imageError;
   } catch(e){ if(!state.stop){ item.imageError = e.message; console.warn('gambar gagal:', e); } }
   pickCover(item);
@@ -1105,27 +1166,28 @@ async function makeImage(item){
 }
 // Kata sandi aplikasi (hanya dipakai versi online di Cloudflare). Disimpan di browser ini saja.
 const authHeaders = () => { const p = localStorage.getItem('appPassword'); return p ? {'x-app-password':p} : {}; };
-async function api(url, body){
-  const r = await fetch(url, {method:'POST', headers:{'content-type':'application/json', ...authHeaders()}, body:JSON.stringify(body), signal:state.ctrl?.signal});
+async function api(url, body, signal = state.ctrl?.signal){
+  const r = await fetch(url, {method:'POST', headers:{'content-type':'application/json', ...authHeaders()}, body:JSON.stringify(body), signal});
   const j = await r.json().catch(()=>({error:`HTTP ${r.status}`}));
   if(!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
   return j;
 }
 async function runAI(brand, queue, upd){
-  $('progLabel').textContent = 'AI menyusun ide dari knowledge brand…';
+  $('progLabel').textContent = 'AI menyusun ide dari arahanmu…';
   const slots = queue.map((f,i)=>({slot:i, formatName:f.name, platform:f.plat, slides:f.slides, angles:f.angles}));
   const notes = state.brief.notes;
-  const {ideas} = await api('/api/ideas', {brandId:brand.id, pillars:state.pillars, notes, slots, angles:ANGLE_LIST});
+  const {ideas} = await api('/api/ideas', {brandId:brand.id, notes, slots, angles:ANGLE_LIST});
   const used = new Set();
   queue.forEach((fmt,i)=>{
     let idea = ideas.find(x=>x.slot===i);
     if(!idea){
       // AI tidak memberi ide untuk slot ini: ambil dari template supaya jumlah konten tetap sesuai brief.
-      const {topic, angle} = generateIdea(brand, fmt, state.pillars, used), b = buildScript(brand, fmt, topic, angle);
-      idea = {angle, pillar:topic.pillar, title:b.title, summary:b.summary};
+      const {topic, angle} = generateIdea(brand, fmt, [], used), b = buildScript(brand, fmt, topic, angle);
+      idea = {angle, title:b.title, summary:b.summary};
     }
-    const item = {id:Math.random().toString(36).slice(2,8), brand:brand.id, fmt:fmt.id, angle:idea.angle, pillar:idea.pillar,
-      title:idea.title, summary:idea.summary, hook:'', slides:[], caption:'', image:null, source:'ai'};
+    const item = {id:Math.random().toString(36).slice(2,8), brand:brand.id, fmt:fmt.id, angle:idea.angle,
+      title:idea.title, summary:idea.summary, hook:'', slides:[], caption:'', image:null, source:'ai',
+      imgStyle:state.brief.style, imgRef:state.brief.reference};
     state.items.push(item); renderCard(item, true);
   });
   $('progLabel').textContent = 'AI menulis script, lalu mendesain…';
@@ -1134,15 +1196,15 @@ async function runAI(brand, queue, upd){
     while(next < state.items.length && !state.stop){
       const item = state.items[next++], fmt = FORMATS.find(f=>f.id===item.fmt);
       try {
-        const {script} = await api('/api/script', {brandId:brand.id, format:fmt, notes,
-          idea:{angle:item.angle, pillar:item.pillar, title:item.title, summary:item.summary}});
+        const {script} = await api('/api/script', {brandId:brand.id, format:fmt, notes, reference:item.imgRef,
+          idea:{angle:item.angle, title:item.title, summary:item.summary}});
         applyAIScript(item, fmt, script);
         if(state.images && !state.stop) await makeImage(item);
       } catch(e){
         if(state.stop) continue;
         failed++; console.error(e);
         // cadangan: isi dari template supaya kartu tetap jadi
-        const t = brand.topics.find(x=>x.pillar===item.pillar) || brand.topics[0];
+        const t = rnd(brand.topics);
         const fb = buildScript(brand, fmt, t, item.angle);
         Object.assign(item, {hook:fb.hook, slides:fb.slides, caption:fb.caption, source:'template', error:e.message});
         applyNotesToTemplate(item, notes);
@@ -1191,7 +1253,7 @@ function resetAll(){ FORMATS.forEach(f=>state.counts[f.id]=0); state.items=[]; g
 
 function renderCard(item, pending){
   const fmt = FORMATS.find(f=>f.id===item.fmt);
-  const html = `<div class="thumb">${pending?'':frame(item,0,78)}</div><div style="min-width:0"><span class="badge">${fmt.name} · ${ANGLE_NAMES[item.angle]}</span>${item.pillar?`<span class="src-tag">${esc(item.pillar)}</span>`:''}<h4>${esc(item.title)}</h4>${pending?'<div class="skel" style="width:90%"></div><div class="skel" style="width:60%"></div>':`<p>${esc(item.summary)}</p>`}</div>`;
+  const html = `<div class="thumb">${pending?'':frame(item,0,78)}</div><div style="min-width:0"><span class="badge">${fmt.name} · ${ANGLE_NAMES[item.angle]}</span><h4>${esc(item.title)}</h4>${pending?'<div class="skel" style="width:90%"></div><div class="skel" style="width:60%"></div>':`<p>${esc(item.summary)}</p>`}</div>`;
   let el = document.getElementById('c_'+item.id);
   if(!el){ el = document.createElement('div'); el.id='c_'+item.id; $('grid').appendChild(el); }
   el.className = 'card'+(pending?' pending':''); el.innerHTML = html;
@@ -1229,7 +1291,7 @@ function renderModal(){
     </div>
     ${fmt.motion?'<div class="note">Video MP4 belum dirender di prototipe ini: preview di atas adalah animasi CSS. Di sistem asli dirender dengan template Remotion.</div>':''}
     ${it.imageError?`<div class="note warn">Gambar belum berhasil dibuat (${esc(it.imageError)}). Slide memakai desain tanpa gambar.</div>`:''}
-    ${it.imagePrompt?`<div class="note">Gambar: ${esc(it.imagePrompt)}</div>`:''}
+    ${it.imagePrompt?`<div class="note">Gambar: ${esc(it.imagePrompt)} · gaya ${esc(styleName(it.imgStyle||'none'))}${it.imgRef?' · + gambar referensi':''}</div>`:''}
     ${ed?'<div class="note">Ubah teks di bawah; preview ikut berubah. Highlight = potongan persis dari teks utama yang diberi warna.</div>':''}
     <div class="box"><small>Hook</small><div>${esc(it.hook)}</div></div>
     <ol class="script">${it.slides.map((s,i)=>`<li><div>${ed?editFields(s,i):`<b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}`}<em>Layout: ${layoutName(it,s)}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
@@ -1273,8 +1335,7 @@ function renderBrief(){
     const got = state.items.filter(it=>it.fmt===f.id).length;
     return `${b.counts[f.id]} ${f.name}${got<b.counts[f.id]?` <span style="color:#b3261e">(jadi ${got})</span>`:''}`;
   }).join(', ');
-  const offPillar = b.pillars.length ? state.items.filter(it=>!b.pillars.includes(it.pillar)).length : 0;
-  el.innerHTML = `Brief: <b>${esc(BRANDS.find(x=>x.id===b.brand)?.name||b.brand)}</b> · Pilar: <b>${b.pillars.length?b.pillars.map(esc).join(', '):'semua'}</b>${offPillar?` <span style="color:#b3261e">(${offPillar} di luar pilar)</span>`:''} · ${want}${b.notes?`<br>Catatan: “${esc(b.notes)}”`:''}`;
+  el.innerHTML = `Brief: <b>${esc(BRANDS.find(x=>x.id===b.brand)?.name||b.brand)}</b> · ${want} · Gaya gambar: <b>${esc(styleName(b.style||'none'))}</b>${b.reference?' · dengan gambar referensi':''}${b.notes?`<br>Arahan: “${esc(b.notes)}”`:''}`;
 }
 function loadLast(){ try{ const j = JSON.parse(localStorage.getItem('lastRun')||'null'); return j && Array.isArray(j.items) && j.items.length ? j : null; }catch(e){ return null; } }
 function showLast(){
@@ -1313,8 +1374,8 @@ async function redesign(){
     const btn = document.getElementById('redesignBtn'); if(btn){ btn.disabled=true; btn.textContent='AI menulis ulang…'; }
     try {
       state.ctrl = new AbortController(); state.stop = false;
-      const {script} = await api('/api/script', {brandId:brand.id, format:fmt, previous:it.hook, notes:state.brief?.notes||'',
-        idea:{angle:it.angle, pillar:it.pillar, title:it.title, summary:it.summary}});
+      const {script} = await api('/api/script', {brandId:brand.id, format:fmt, previous:it.hook, notes:state.brief?.notes||'', reference:it.imgRef||'',
+        idea:{angle:it.angle, title:it.title, summary:it.summary}});
       applyAIScript(it, fmt, script);
       if(state.images){ if(btn) btn.textContent='Membuat gambar…'; await makeImage(it); }
       if(state.open===it.id) refresh(); else renderCard(it,false);
@@ -1323,7 +1384,7 @@ async function redesign(){
     return;
   }
   const used = new Set(state.items.map(x=>BRANDS.find(b=>b.id===x.brand).topics.find(t=>t.pillar===x.pillar)?.subject+'|'+x.angle));
-  const {topic, angle} = generateIdea(brand, fmt, state.pillars, used);
+  const {topic, angle} = generateIdea(brand, fmt, [], used);
   const n = buildScript(brand, fmt, topic, angle);
   Object.assign(n, {id:it.id, source:'template'}); applyNotesToTemplate(n, state.brief?.notes);
   state.items[state.items.indexOf(it)] = n; refresh(); toast('Didesain ulang');
@@ -1436,7 +1497,7 @@ async function init(){
   const lb = localStorage.getItem('lastBrand');
   if(!state.brand && lb && BRANDS.some(b=>b.id===lb)) pickBrand(lb);
   renderLastBtn();
-  $('refNote').textContent = `Diracik dari ${BRANDS.reduce((a,b)=>a+b.topics.length,0)} topik di ${state.brandSource==='server'?'knowledge base':'knowledge base contoh'}, dan ${Object.keys(ANGLE_NAMES).length} angle. Arahan kontenmu jadi kunci utama.`;
+  $('refNote').textContent = `Isi konten 100% dari arahanmu, dengan ${Object.keys(ANGLE_NAMES).length} angle penyampaian. Gambar mengikuti arahan, gambar referensi, dan gaya pilihanmu.`;
   await checkAI();
 }
 init();

@@ -24,7 +24,7 @@ Ini dibaca oleh AI setiap kali menulis. Edit sesuai standar agency-mu; perubahan
 
 ## Data & klaim
 - DILARANG mengarang angka, persentase, nama klien, atau berita.
-- Angka hanya boleh diambil dari knowledge brand. Tulis sumbernya di field source; kalau sumber tidak ada di knowledge, tulis "Sumber: (isi sumber data asli)".
+- Angka hanya boleh diambil dari arahan konten tim. Tulis sumbernya di field source kalau arahan menyebutkannya; kalau tidak, kosongkan.
 - Kalau tidak ada angka yang relevan, jangan pakai slide stat.
 
 ## Struktur

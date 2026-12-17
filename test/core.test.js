@@ -38,11 +38,12 @@ const brand = {
 };
 const slide = (o) => ({ role: "point", headline: "", highlight: "", body: "", stat: "", source: "", items: [], motion: "", ...o });
 
-test("polishScript: angka karangan diubah jadi poin, angka asli dipertahankan", () => {
+test("polishScript: angka di luar arahan diubah jadi poin, angka dari arahan dipertahankan", () => {
   const out = polishScript(
     { hook: "h", expression: [], caption: "c", hashtags: [], slides: [slide({ role: "stat", stat: "75%" }), slide({ role: "stat", stat: "+60%", source: "riset abc 2026" })] },
     brand,
     { slides: 5 },
+    "Penjualan naik 60% menurut riset ABC 2026, promo gratis ongkir",
   );
   assert.equal(out.slides[0].role, "point");
   assert.equal(out.slides[0].stat, "");
@@ -75,11 +76,11 @@ test("polishScript: hashtag dirapikan, hashtag brand ikut, slide dipotong sesuai
 
 // Workers AI tiruan: mengembalikan JSON yang "berantakan" seperti model kecil.
 function fakeAI(reply) {
-  return { calls: 0, async run() { this.calls++; return { choices: [{ message: { content: JSON.stringify(reply) } }] }; } };
+  return { calls: 0, inputs: [], async run(model, input) { this.calls++; this.inputs.push(input); return { choices: [{ message: { content: JSON.stringify(reply) } }] }; } };
 }
 const angles = [{ id: "tips" }, { id: "tren" }];
 
-test("ide dari Workers AI: angle & pilar yang salah dibetulkan", async () => {
+test("ide dari Workers AI: angle yang salah dibetulkan, tanpa pilar/knowledge brand", async () => {
   const ai = fakeAI({ ideas: [{ slot: 0, pillar: "operasional TOKO", angle: "ngawur", title: "Judul A", summary: "S" }, { slot: 1, pillar: "Pilar karangan", angle: "tren", title: "Judul B" }] });
   const app = createApp({ client: null, workersAI: ai, knowledgeFiles, brandFiles });
   const out = await app.handleApi("POST", "/api/ideas", async () => ({
@@ -90,9 +91,11 @@ test("ide dari Workers AI: angle & pilar yang salah dibetulkan", async () => {
   assert.equal(out.status, 200);
   const [a, b] = out.json.ideas;
   assert.equal(a.angle, "tips");
-  assert.equal(a.pillar, "Operasional toko");
-  assert.ok(["Operasional toko", "Affiliate & KOL", "Iklan marketplace", "Momen belanja"].includes(b.pillar));
+  assert.equal(a.pillar, undefined);
   assert.equal(b.summary, "");
+  // knowledge brand (topik, pilar) tidak lagi masuk prompt
+  const prompt = JSON.stringify(ai.inputs[0]);
+  assert.doesNotMatch(prompt, /Operasional toko|caseStudy|pilar/i);
 });
 
 test("validasi input API", async () => {
@@ -117,7 +120,7 @@ test("gate: kata sandi dicek, /api/brands tetap terbuka", async () => {
   assert.equal(noPw.ai, false);
 });
 
-test("ide: pilar di luar pilihan tim dipindah, slot kembar dibagi, slot kosong dilaporkan", async () => {
+test("ide: slot kembar dibagi, slot kosong dilaporkan", async () => {
   const ai = fakeAI({ ideas: [
     { slot: 0, pillar: "Iklan marketplace", angle: "tips", title: "A" },
     { slot: 0, pillar: "Affiliate & KOL", angle: "tips", title: "B" },
@@ -127,7 +130,6 @@ test("ide: pilar di luar pilihan tim dipindah, slot kembar dibagi, slot kosong d
   const out = await app.handleApi("POST", "/api/ideas", async () => ({ brandId: "tokorapi", pillars: ["Affiliate & KOL"], slots, angles }));
   assert.equal(out.status, 200);
   assert.deepEqual(out.json.ideas.map((x) => x.slot), [0, 1]);
-  assert.ok(out.json.ideas.every((x) => x.pillar === "Affiliate & KOL"));
   assert.deepEqual(out.json.missing, [2]);
 });
 
@@ -147,18 +149,39 @@ test("script: catatan tim masuk prompt, slide kurang diminta ulang lalu ditolak"
   assert.match(out.json.error, /1 dari 5 slide/);
 });
 
-test("gambar: prompt diberi gaya agency + larangan teks, error kuota jelas", async () => {
-  let sent;
-  const img = { async run(model, input) { sent = { model, input }; return { image: "A".repeat(200) }; } };
+test("gambar: sesi baru tiap panggilan, gaya & referensi masuk prompt, tanpa tema brand, error kuota jelas", async () => {
+  const sent = [];
+  const img = { async run(model, input) { sent.push({ model, input }); return { image: "A".repeat(200) }; } };
   const app = createApp({ client: null, workersAI: fakeAI({}), imageAI: img, knowledgeFiles, brandFiles });
-  const ok = await app.handleApi("POST", "/api/image", async () => ({ brandId: "contohgo", prompt: "a calm desk at night" }));
+  const body = { brandId: "contohgo", prompt: "a calm desk at night", style: "cinematic", reference: "red sneakers on wet asphalt, low angle" };
+  const ok = await app.handleApi("POST", "/api/image", async () => body);
   assert.equal(ok.status, 200);
   assert.match(ok.json.image, /^data:image\/jpeg;base64,/);
-  assert.match(sent.model, /flux/);
-  assert.match(sent.input.prompt, /a calm desk at night.*purple.*No text/s);
+  assert.match(sent[0].model, /flux/);
+  assert.match(sent[0].input.prompt, /a calm desk at night.*red sneakers on wet asphalt.*cinematic film still.*No text/s);
+  assert.doesNotMatch(sent[0].input.prompt, /purple|violet/);
+  // tanpa riwayat: tiap permintaan hanya membawa prompt-nya sendiri
+  await app.handleApi("POST", "/api/image", async () => ({ prompt: "a beach" }));
+  assert.doesNotMatch(sent[1].input.prompt, /desk|sneakers|cinematic/);
+  assert.equal((await app.handleApi("POST", "/api/image", async () => ({ prompt: "x", style: "ngawur" }))).status, 400);
   const noImg = createApp({ client: null, workersAI: fakeAI({}), knowledgeFiles, brandFiles });
-  assert.equal((await noImg.handleApi("POST", "/api/image", async () => ({ brandId: "contohgo", prompt: "x" }))).status, 501);
+  assert.equal((await noImg.handleApi("POST", "/api/image", async () => ({ prompt: "x" }))).status, 501);
   const quota = createApp({ client: null, workersAI: fakeAI({}), imageAI: { async run() { throw new Error("3036: daily free allocation exceeded"); } }, knowledgeFiles, brandFiles });
-  const q = await quota.handleApi("POST", "/api/image", async () => ({ brandId: "contohgo", prompt: "x" }));
+  const q = await quota.handleApi("POST", "/api/image", async () => ({ prompt: "x" }));
   assert.equal(q.status, 429);
 });
+
+test("gambar referensi: diterjemahkan jadi prompt lewat model vision, format dicek", async () => {
+  let sent;
+  const vis = { async run(model, input) { sent = { model, input }; return { choices: [{ message: { content: '"Close-up of red sneakers on wet asphalt, low angle, neon reflections, moody night."' } }] }; } };
+  const app = createApp({ client: null, workersAI: fakeAI({}), imageAI: vis, knowledgeFiles, brandFiles });
+  const image = "data:image/jpeg;base64," + "A".repeat(400);
+  const out = await app.handleApi("POST", "/api/describe", async () => ({ image, notes: "Promo sepatu lari akhir tahun" }));
+  assert.equal(out.status, 200);
+  assert.equal(out.json.prompt, "Close-up of red sneakers on wet asphalt, low angle, neon reflections, moody night.");
+  assert.match(sent.model, /gemma/);
+  assert.equal(sent.input.messages[0].content[1].image_url.url, image);
+  assert.match(sent.input.messages[0].content[0].text, /Promo sepatu lari/);
+  assert.equal((await app.handleApi("POST", "/api/describe", async () => ({ image: "data:text/html;base64,AAAA" }))).status, 400);
+});
+
