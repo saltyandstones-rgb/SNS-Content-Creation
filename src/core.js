@@ -393,18 +393,21 @@ export function polishScript(sc, brand, format, notes = "") {
  * @param {() => Promise<{file:string,text:string}[]>} opts.brandFiles      file brand .json
  * @param {string} [opts.missingKeyHint]  pesan saat kredensial Claude belum ada
  * @param {object} [opts.workersAI]  binding env.AI Cloudflare; kalau diisi (dan `client` kosong) teks ditulis Workers AI
+ * @param {object} [opts.textAI]  penulis teks utama gratis (Groq, src/groq.js); Workers AI jadi cadangannya
  * @param {object|false} [opts.retry]  opsi withRetry (src/retry.js) untuk panggilan Workers AI; false = tanpa retry
  */
-export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brandFiles, missingKeyHint, workersAI, imageAI, imageModel = DEFAULT_IMAGE_MODEL, retry = {} }) {
+export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brandFiles, missingKeyHint, workersAI, imageAI, imageModel = DEFAULT_IMAGE_MODEL, textAI = null, retry = {} }) {
   // Gangguan sementara (rate limit per menit, 5xx, timeout) diulang dengan exponential backoff;
   // kuota harian habis langsung gagal (dan panggilan berikutnya ditolak cepat selama 60 detik).
   if (retry !== false) {
     const same = workersAI && workersAI === imageAI;
     workersAI = withRetry(workersAI, retry);
     imageAI = same ? workersAI : withRetry(imageAI, retry);
+    // Groq: batas per menit (TPM) bisa meminta tunggu belasan detik → jeda & budget lebih longgar.
+    if (textAI) textAI = { ...withRetry(textAI, { maxDelayMs: 20_000, budgetMs: 45_000, ...retry }), name: textAI.name, model: textAI.model };
   }
   const keyHint = missingKeyHint || "Kredensial Claude belum diatur.";
-  const useWorkersAI = !client && !!workersAI;
+  const useWorkersAI = !client && !!(workersAI || textAI);
   if (useWorkersAI && !model.startsWith("@")) model = DEFAULT_WORKERS_AI_MODEL;
 
   async function loadBrands() {
@@ -417,30 +420,52 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
     return brand;
   }
 
+  // Rantai penulis teks gratis: Groq (kalau GROQ_API_KEY ada) → Workers AI. Hasil: { out, provider }.
+  const textChain = [textAI && { ai: textAI, model: textAI.model, name: textAI.name }, workersAI && { ai: workersAI, model, name: "workers-ai" }].filter(Boolean);
+  async function runText(messages, { json = false, max_tokens = 1800, temperature = 0.6 } = {}) {
+    const errors = [];
+    for (const p of textChain) {
+      try {
+        const out = await p.ai.run(p.model, {
+          messages,
+          ...(json ? { response_format: { type: "json_object" } } : {}),
+          max_tokens,
+          temperature,
+          // Gemma/Qwen di Workers AI: matikan mode "berpikir" supaya cepat & hemat kuota.
+          ...(/^@cf\/.*(gemma|qwen)/i.test(p.model) ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+        });
+        return { out, provider: p.name };
+      } catch (err) {
+        errors.push({ name: p.name, err });
+        if (p !== textChain.at(-1)) console.warn(`[teks] ${p.name} gagal (${String(err?.message || err).slice(0, 120)}), pindah ke cadangan`);
+      }
+    }
+    const e = new Error(errors.map((x) => `${x.name}: ${String(x.err?.message || x.err).slice(0, 140)}`).join(" | ") || "Belum ada penulis teks.");
+    e.allQuota = errors.length > 0 && errors.every((x) => isQuotaError(x.err));
+    e.anyQuota = errors.some((x) => isQuotaError(x.err));
+    throw e;
+  }
+
   // Workers AI: mode JSON bebas + contoh format di prompt, lalu dirapikan (`normalize`) dan divalidasi zod.
   // (Mode json_schema yang ketat membuat model kecil menjawab array kosong atau mengulang tanpa henti.)
   async function askWorkersAI({ schema, userText, normalize, example, lite = false, maxTokens = 1800 }) {
     const kb = await knowledgeFiles();
     const system = lite ? systemPromptLite(kb) : systemPrompt(kb).map((b) => b.text).join("\n");
-    let out;
+    let out, provider;
     try {
-      out = await workersAI.run(model, {
-        messages: [
+      ({ out, provider } = await runText(
+        [
           { role: "system", content: `${system}\n\nJawab HANYA dengan JSON sesuai skema.` },
           { role: "user", content: `${userText}\n\nJawab dengan SATU objek JSON persis berformat seperti contoh ini (ganti isinya, jangan ada teks lain):\n${example}` },
         ],
-        response_format: { type: "json_object" },
-        max_tokens: maxTokens, // batasi supaya jawaban yang macet mengulang tidak menghabiskan kuota
-        temperature: 0.6,
-        // Gemma/Qwen: matikan mode "berpikir" supaya cepat & hemat kuota.
-        ...(/gemma|qwen/i.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {}),
-      });
+        { json: true, max_tokens: maxTokens, temperature: 0.6 }, // batasi supaya jawaban yang macet mengulang tidak menghabiskan kuota
+      ));
     } catch (err) {
       const msg = String(err?.message || err);
-      if (isQuotaError(err))
-        throw new HttpError(429, "Kuota AI gratis hari ini habis (reset jam 07.00 WIB). Sementara memakai template.");
+      if (err.allQuota)
+        throw new HttpError(429, `Kuota AI gratis hari ini habis (${textChain.map((p) => (p.name === "groq" ? "Groq" : "Workers AI")).join(" & ")}). Sementara memakai template.`);
       if (/JSON Mode couldn't be met/i.test(msg)) throw new HttpError(502, "Jawaban AI tidak sesuai format.");
-      throw new HttpError(502, `Workers AI error: ${msg.slice(0, 160)}`);
+      throw new HttpError(502, `AI error: ${msg.slice(0, 200)}`);
     }
     // Llama mengembalikan `response`; model lain memakai format OpenAI (`choices[0].message.content`).
     let data = out?.response ?? out?.choices?.[0]?.message?.content;
@@ -453,7 +478,7 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
     }
     const parsed = schema.safeParse(normalize ? normalize(data) : data);
     if (!parsed.success) throw new HttpError(502, `Jawaban AI tidak sesuai format (${parsed.error.issues[0].path.join(".")}).`);
-    return { data: parsed.data, usage: out?.usage };
+    return { data: parsed.data, usage: out?.usage, provider };
   }
 
   async function askClaude({ schema, userText, effort = "medium", normalize, example, lite, maxTokens }) {
@@ -740,8 +765,7 @@ Follow these strict rules:
   // Tanpa gaya pilihan + ada gambar referensi → gaya referensi yang dipakai. Gaya pilihan tim menang atas gaya referensi.
   // Kalau gagal (kuota, format), dipakai imagePromptFor (tanpa AI).
   async function composeImagePrompt({ scene, style, reference, shot, refCount = 0 }) {
-    const ai = workersAI || imageAI;
-    if (!ai) return "";
+    if (!textChain.length && !imageAI) return "";
     const look = IMAGE_STYLES[style];
     const ask = `Brief for ONE image (a social media post visual):
 Scene for this post: ${scene}
@@ -751,12 +775,10 @@ REQUIRED composition: ${shot}.
 Leave calm negative space for a headline (sky, wall, table, or soft background). The headline is added later by the designer, so the image itself must contain NO text, letters, numbers, signs with writing, or logos.
 Write one paragraph of 90-150 words; do not mention people's ages.`;
     try {
-      const out = await ai.run(DEFAULT_WORKERS_AI_MODEL, {
-        messages: [{ role: "system", content: IMAGE_PROMPT_SYSTEM }, { role: "user", content: ask }],
-        max_tokens: 420,
-        temperature: 0.9,
-        chat_template_kwargs: { enable_thinking: false },
-      });
+      const messages = [{ role: "system", content: IMAGE_PROMPT_SYSTEM }, { role: "user", content: ask }];
+      const out = textChain.length
+        ? (await runText(messages, { max_tokens: 420, temperature: 0.9 })).out
+        : await imageAI.run(DEFAULT_WORKERS_AI_MODEL, { messages, max_tokens: 420, temperature: 0.9, chat_template_kwargs: { enable_thinking: false } });
       const text = String(out?.choices?.[0]?.message?.content ?? out?.response ?? "")
         .replace(/[*#`]+/g, "")
         .replace(BUZZ, "")
@@ -767,7 +789,7 @@ Write one paragraph of 90-150 words; do not mention people's ages.`;
       if (text.length < 40) return "";
       return /no text/i.test(text) ? text.slice(0, 1900) : `${text.slice(0, 1800)} ${NO_TEXT}`;
     } catch (err) {
-      if (isQuotaError(err)) throw quotaOr(err, "Kuota");
+      if (err.allQuota || (!textChain.length && isQuotaError(err))) throw quotaOr(err, "Kuota");
       return "";
     }
   }
@@ -837,7 +859,10 @@ Never mention the actual words, logos, or watermarks.${n ? `\nThe design will be
   // Cek kredensial & akses model lewat Models API (tidak memakan token). Hasil disimpan 60 detik.
   let accessCache = null;
   async function checkAccess() {
-    if (useWorkersAI) return { ai: true, images: !!imageAI, model: `Workers AI (${model.split("/").pop()}, gratis)`, provider: "workers-ai" };
+    if (useWorkersAI) {
+      const names = textChain.map((p) => (p.name === "groq" ? `Groq (${p.model.split("/").pop()})` : `Workers AI (${model.split("/").pop()})`));
+      return { ai: true, images: !!imageAI, model: `${names.join(" → ")}, gratis`, provider: textChain[0]?.name || "workers-ai" };
+    }
     if (accessCache && Date.now() - accessCache.at < 60_000) return accessCache.result;
     let result;
     try {

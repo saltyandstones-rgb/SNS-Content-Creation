@@ -416,7 +416,7 @@
       <div class="pill-l" style="margin-top:12px">Gaya gambar <span>diterjemahkan jadi prompt</span></div>
       <div class="chips" id="styleChips" style="padding-bottom:8px"></div>
       <div class="style-kw" id="styleKw"></div>
-      <div class="pill-l" style="margin-top:12px">Visual <span>gambar AI memakai kuota harian · ikon gratis tanpa kuota</span></div>
+      <div class="pill-l" style="margin-top:12px">Visual <span>desain grafis gratis tanpa API · foto AI memakai kuota harian</span></div>
       <div class="chips" id="visChips"></div>
     </div>
     <div class="hint" id="notesMeta">Teks, gambar, dan caption semua konten mengikuti arahan ini.</div>
@@ -643,7 +643,7 @@ function frame(item, idx, width){
 /* =========================================================
    4. WIZARD STATE
    ========================================================= */
-const state = { imgMode:(()=>{try{const m=localStorage.getItem('visMode'); return ['mix','ai','icon'].includes(m)?m:'mix'}catch(e){return 'mix'}})(), ai:false, model:'', step:0, counts:{}, refs:[], refPrompt:'', refDesign:null, refBusy:false, style:(()=>{try{return localStorage.getItem('imgStyle')||'none'}catch(e){return 'none'}})(), items:[], running:false, stop:false, open:null };
+const state = { imgMode:(()=>{try{const m=localStorage.getItem('visMode2'); return ['mix','ai','icon'].includes(m)?m:'icon'}catch(e){return 'icon'}})(), ai:false, model:'', step:0, counts:{}, refs:[], refPrompt:'', refDesign:null, refBusy:false, style:(()=>{try{return localStorage.getItem('imgStyle')||'none'}catch(e){return 'none'}})(), items:[], running:false, stop:false, open:null };
 FORMATS.forEach(f=>state.counts[f.id]=0);
 const $ = id => document.getElementById(id);
 const MAX = 20;
@@ -672,18 +672,18 @@ const IMAGE_STYLES = [
   ['vibrant','Vibrant','vibrant saturated colors, bold punchy palette, bright lighting'],
 ];
 /* Visual: gambar AI (kuota Cloudflare) atau ikon Lucide + latar grafis buatan browser (tanpa kuota gambar). */
-const VIS_MODES = [['mix','Foto cover + ikon (hemat)'],['ai','Semua gambar AI'],['icon','Ikon saja (0 kuota gambar)']];
+const VIS_MODES = [['icon','Desain grafis (tanpa API gambar)'],['mix','Foto AI di cover'],['ai','Semua gambar AI']];
 function renderVisMode(){
   $('visChips').innerHTML = VIS_MODES.map(([id,n])=>`<button type="button" class="chip ${state.imgMode===id?'sel':''}" onclick="pickVis('${id}')">${n}</button>`).join('');
   renderStyles();
 }
-function pickVis(id){ state.imgMode = id; try{ localStorage.setItem('visMode', id); }catch(e){} renderVisMode(); }
+function pickVis(id){ state.imgMode = id; try{ localStorage.setItem('visMode2', id); }catch(e){} renderVisMode(); }
 const styleName = (id, refs) => id==='none' && refs ? 'Ikuti referensi' : (IMAGE_STYLES.find(x=>x[0]===id)||IMAGE_STYLES[0])[1];
 function renderStyles(){
   const refs = state.refs.length;
   $('styleChips').innerHTML = IMAGE_STYLES.map(([id])=>`<button type="button" class="chip ${state.style===id?'sel':''}" onclick="pickStyle('${id}')">${esc(styleName(id, refs))}</button>`).join('');
   const s = IMAGE_STYLES.find(x=>x[0]===state.style)||IMAGE_STYLES[0];
-  $('styleKw').innerHTML = state.imgMode==='icon' ? 'Mode ikon: gambar AI tidak dipakai. Gaya di atas hanya menentukan font &amp; warna desain.'
+  $('styleKw').innerHTML = state.imgMode==='icon' ? 'Desain grafis: cover &amp; visual dibuat di browser dari warna desain (tanpa API gambar). Gaya di atas hanya menentukan font &amp; warna.'
     : state.imgMode==='mix' && !refs ? `Gaya foto cover: <code>${esc(s[2])}</code> · slide lain memakai ikon gratis`
     : state.images===false && state.ai ? 'Pembuat gambar belum tersambung.'
     : s[0]==='none' && refs ? `Gaya foto, warna, dan font mengikuti ${refs} gambar referensi (gambarnya ikut dikirim ke pembuat gambar).`
@@ -795,7 +795,7 @@ function newItem(brand, fmt, idea){
   const notes = state.brief?.notes || '';
   return {id:Math.random().toString(36).slice(2,8), brand:brand.id, fmt:fmt.id, angle:idea.angle,
     title:idea.title || notes.slice(0,80), summary:idea.summary || notes.slice(0,140), hook:'', slides:[], caption:'', image:null, source:'ai',
-    imgStyle:state.brief?.style||'none', imgRef:state.brief?.reference||'', imgMode:state.brief?.imgMode||'mix', design:makeDesign()};
+    imgStyle:state.brief?.style||'none', imgRef:state.brief?.reference||'', imgMode:state.brief?.imgMode||'icon', design:makeDesign()};
 }
 function draftFromNotes(item, fmt, notes, err){
   // Pecah arahan jadi potongan pendek supaya tiap slide beda isi (tidak mengulang arahan utuh).
@@ -909,6 +909,68 @@ function coverArt(inner, d, tall, v, pos){
     + (v===1 ? `<circle cx="${W/2}" cy="${iy+S/2}" r="${S*.66}" fill="${ac}" fill-opacity=".12" stroke="${ac}" stroke-opacity=".45" stroke-width="3"/>` : '')
     + `<g transform="translate(${ix} ${iy}) rotate(${v===1?0:v===0?-12:10} ${S/2} ${S/2}) scale(${S/24})" fill="none" stroke="${ink}" stroke-opacity="${v===1?1:.85}" stroke-width="${v===1?1.3:.9}" stroke-linecap="round" stroke-linejoin="round">${iconInk(inner, ink)}</g></svg>`);
 }
+/* ===== Desain grafis generatif (tanpa API gambar): SVG dibuat di browser dari warna desain + ikon Lucide.
+   Gaya 3-6 (gaya 0-2 = komposisi ikon besar di atas). Acak tapi stabil per konten (seed), area teks dijaga kosong. */
+const ART_STYLES = 7;
+const seeded = seed => { let a = seed >>> 0 || 1; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const hashStr = t => [...String(t)].reduce((h,c)=>Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
+const mixHex = (a, b, t) => { const x = hexRGB(a), y = hexRGB(b); return '#' + x.map((v,i)=>Math.round(v + (y[i]-v)*t).toString(16).padStart(2,'0')).join(''); };
+// Area yang boleh diisi grafis: menjauhi teks. pos top → grafis di bawah, bottom → di atas, lainnya → seluruh bidang (lebih tipis).
+const artZone = (pos, H) => pos==='top' ? [H*.42, H] : pos==='bottom' ? [0, H*.58] : [0, H];
+function genArt(inner, d, tall, v, pos, seed){
+  const W = 1080, H = tall ? 1920 : 1350, bg = d.bgColor || '#111111', tc = d.textColor || '#ffffff';
+  let ac = d.accentColor || '#c6ec7c'; if(contrast(ac, bg) < 1.6) ac = tc;
+  const R = seeded(seed + v*7919), [z0, z1] = artZone(pos, H), zh = z1 - z0, soft = pos==='top'||pos==='bottom' ? 1 : .55;
+  // teks di tengah (hero center): titik fokus grafis dipindah ke atas supaya tidak tertutup headline
+  const fy = pos==='center' ? H*.2 : z0 + zh/2;
+  const ac2 = mixHex(ac, tc, .45), deep = mixHex(bg, '#000000', .35), lift = mixHex(bg, tc, .12);
+  const grain = `<filter id="n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .09 0"/></filter>`;
+  const icon = (x, y, S, ink, sw = 1.2, op = 1, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot} ${S/2} ${S/2}) scale(${S/24})" fill="none" stroke="${ink}" stroke-opacity="${op}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${iconInk(inner, ink)}</g>`;
+  let defs = grain, body = '';
+  if(v===3){ // gradient mesh: gumpalan warna buram + ikon kecil berbingkai
+    defs += `<filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${tall?150:120}"/></filter>`;
+    const blobs = [[ac, .95], [ac2, .7], [deep, .9], [mixHex(ac, bg, .3), .8]];
+    body += `<g filter="url(#b)">` + blobs.map(([c,o],i)=>`<circle cx="${(i%2? .25 : .75)*W + (R()-.5)*W*.5}" cy="${z0 + zh*(.2 + R()*.6)}" r="${W*(.28 + R()*.22)}" fill="${c}" opacity="${o*soft}"/>`).join('') + `</g>`;
+    const S = 300, cx = W/2 - S/2, cy = fy - S/2;
+    body += `<circle cx="${W/2}" cy="${fy}" r="${S*.78}" fill="${tc}" fill-opacity=".1" stroke="${tc}" stroke-opacity=".5" stroke-width="2"/>` + icon(cx, cy, S, tc, 1.3);
+  } else if(v===4){ // grid geometris (Bauhaus): petak berisi lingkaran, seperempat lingkaran, segitiga
+    const cols = 3, cell = W/cols, rows = Math.max(2, Math.round(zh/cell)), top = z1 - rows*cell <= z0 ? z0 : (pos==='bottom' ? z0 : z1 - rows*cell);
+    const cs = [ac, tc, ac2, lift, deep];
+    for(let r=0; r<rows; r++) for(let c=0; c<cols; c++){
+      const x = c*cell, y = top + r*cell, k = Math.floor(R()*6), f = cs[Math.floor(R()*cs.length)], f2 = cs[Math.floor(R()*cs.length)], o = (.85*soft).toFixed(2);
+      body += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${f2===f?lift:f2}" opacity="${(o*.55).toFixed(2)}"/>`;
+      const corner = Math.floor(R()*4), cx = x + (corner%2)*cell, cy = y + (corner>1?cell:0);
+      body += k===0 ? `<circle cx="${x+cell/2}" cy="${y+cell/2}" r="${cell*.42}" fill="${f}" opacity="${o}"/>`
+        : k===1 ? `<path d="M${cx} ${cy} m${corner%2?-cell:cell} 0 A${cell} ${cell} 0 0 ${corner===1||corner===2?0:1} ${cx} ${cy+(corner>1?-cell:cell)} L${cx} ${cy}Z" fill="${f}" opacity="${o}"/>`
+        : k===2 ? `<path d="M${x} ${y+cell}L${x+cell} ${y}L${x+cell} ${y+cell}Z" fill="${f}" opacity="${o}"/>`
+        : k===3 ? `<rect x="${x+cell*.18}" y="${y+cell*.18}" width="${cell*.64}" height="${cell*.64}" rx="${cell*.08}" fill="none" stroke="${f}" stroke-width="10" opacity="${o}"/>`
+        : k===4 ? `<path d="M${x} ${y+cell/2}A${cell/2} ${cell/2} 0 0 1 ${x+cell} ${y+cell/2}Z" fill="${f}" opacity="${o}"/>` : '';
+    }
+    const S = cell*.62, c = Math.floor(R()*cols), rr = Math.floor(R()*rows);
+    body += `<rect x="${c*cell}" y="${top+rr*cell}" width="${cell}" height="${cell}" fill="${ac}"/>` + icon(c*cell + (cell-S)/2, top + rr*cell + (cell-S)/2, S, contrast(ac, bg) > contrast(ac, tc) ? bg : tc, 1.4);
+  } else if(v===5){ // gelombang garis + "matahari" berisi ikon
+    const n = 16, amp = 40 + R()*60, ph = R()*6, fq = 1.5 + R()*1.5;
+    defs += `<linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${ac}"/><stop offset="1" stop-color="${ac2}"/></linearGradient>`;
+    const sunR = W*.2, sx = W*(.3 + R()*.4), sy = pos==='center' ? H*.18 : z0 + zh*.32;
+    body += `<circle cx="${sx}" cy="${sy}" r="${sunR}" fill="${ac}" opacity="${.9*soft}"/>` + icon(sx - sunR*.55, sy - sunR*.55, sunR*1.1, contrast(ac, bg) > contrast(ac, tc) ? bg : tc, 1.3);
+    for(let i=0; i<n; i++){
+      const y0 = z0 + zh*.45 + i*(zh*.55/n);
+      let dpath = `M0 ${y0}`;
+      for(let x=0; x<=W; x+=40) dpath += `L${x} ${(y0 + Math.sin(x/W*Math.PI*fq + ph + i*.35)*amp*(1 - i/n*.5)).toFixed(1)}`;
+      body += `<path d="${dpath}" fill="none" stroke="url(#w)" stroke-width="${3 + i*.35}" stroke-opacity="${((.25 + i/n*.6)*soft).toFixed(2)}"/>`;
+    }
+  } else { // v===6 pola ikon berulang + lingkaran aksen dengan ikon besar
+    const step = 150, S = 64;
+    defs += `<pattern id="ip" width="${step}" height="${step}" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">${icon(20, 20, S, tc, 1.4, .13)}${icon(20+step/2, 20+step/2, S, ac, 1.4, .18)}</pattern>`;
+    body += `<rect x="0" y="${z0}" width="${W}" height="${zh}" fill="url(#ip)" opacity="${soft}"/>`;
+    const r = Math.min(W, zh)*(pos==='center' ? .2 : .3), cx = W/2, cy = fy;
+    body += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${ac}"/><circle cx="${cx}" cy="${cy}" r="${r*1.18}" fill="none" stroke="${ac}" stroke-opacity=".45" stroke-width="3" stroke-dasharray="6 14"/>` + icon(cx - r*.6, cy - r*.6, r*1.2, contrast(ac, bg) > contrast(ac, tc) ? bg : tc, 1.3);
+  }
+  // pemudar ke warna latar di sisi teks supaya headline tetap terbaca
+  const fade = pos==='top' ? `<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg}"/><stop offset=".38" stop-color="${bg}"/><stop offset=".6" stop-color="${bg}" stop-opacity="0"/></linearGradient>`
+    : pos==='bottom' ? `<linearGradient id="f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${bg}"/><stop offset=".38" stop-color="${bg}"/><stop offset=".6" stop-color="${bg}" stop-opacity="0"/></linearGradient>` : '';
+  return svgURL(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs}${fade}</defs><rect width="${W}" height="${H}" fill="${bg}"/>${body}${fade?`<rect width="${W}" height="${H}" fill="url(#f)"/>`:''}<rect width="${W}" height="${H}" filter="url(#n)"/></svg>`);
+}
 // opts.cover=false: cover dibiarkan (foto AI); opts.onlyMissing: hanya slide yang visual AI-nya gagal/kosong.
 async function makeIconVisuals(item, shuffle, {cover = true, onlyMissing = false} = {}){
   const set = await loadIcons(), d = item.design || {}, fmt = FORMATS.find(f=>f.id===item.fmt), used = new Set();
@@ -922,8 +984,12 @@ async function makeIconVisuals(item, shuffle, {cover = true, onlyMissing = false
     if(i===0 && !cover) return;
     delete s.img; delete s.imgKind; delete s.imgError;
     if(i===0){
-      const v = shuffle ? Math.floor(Math.random()*3) : Math.max(0, state.items.indexOf(item)) % 3;
-      item.image = coverArt(pick(s, item.imagePrompt || state.brief?.notes), d, fmt.tall, v, s.v==='hero' ? s.pos : 'mid'); item.imageKind = 'icon';
+      // gaya 3-6 (grafis generatif) didahulukan; gaya 0-2 (ikon besar) tetap ikut dalam putaran
+      const order = [3,4,5,6,0,1,2], seed = hashStr(item.id + (item.title||''));
+      const v = shuffle ? Math.floor(Math.random()*ART_STYLES) : order[(Math.max(0, state.items.indexOf(item)) + seed) % order.length];
+      const inner = pick(s, item.imagePrompt || state.brief?.notes), pos = s.v==='hero' ? s.pos : 'mid';
+      item.image = v >= 3 ? genArt(inner, d, fmt.tall, v, pos, shuffle ? Math.floor(Math.random()*1e9) : seed) : coverArt(inner, d, fmt.tall, v, pos);
+      item.imageKind = 'icon'; item.artStyle = v;
       return;
     }
     if(!s.visual || s.visual==='none') return;
@@ -932,10 +998,10 @@ async function makeIconVisuals(item, shuffle, {cover = true, onlyMissing = false
   });
   pickCover(item);
 }
-// Visual satu konten sesuai mode hemat kuota: 'mix' (bawaan) foto AI hanya di cover + ikon gratis di slide dalam,
-// 'ai' semua visual dari AI, 'icon' tanpa gambar AI. Gambar AI yang gagal diganti ikon, bukan dibiarkan kosong.
+// Visual satu konten: 'icon' (bawaan) desain grafis generatif + ikon, tanpa API gambar; 'mix' foto AI hanya di cover;
+// 'ai' semua visual dari AI. Gambar AI yang gagal diganti ikon, bukan dibiarkan kosong.
 async function makeAllVisuals(item, variant){
-  const mode = item.imgMode || 'mix';
+  const mode = item.imgMode || 'icon';
   if(mode!=='icon' && state.images && !state.stop){
     await makeImage(item, variant);
     if(mode==='ai' && !state.stop) await makeVisuals(item);
@@ -1080,7 +1146,7 @@ function renderModal(){
     <div class="controls">
       <button class="btn soft" onclick="shuffleLayout()">Acak layout</button>
       ${it.design?`<button class="btn soft" onclick="cycleFont()">Ganti font</button>`:''}
-      ${it.imgMode!=='ai'||it.slides.some(s=>s.iconName)?`<button class="btn soft" onclick="redoIcons()">Ganti ikon</button>`:''}
+      ${it.imgMode!=='ai'||it.slides.some(s=>s.iconName)?`<button class="btn soft" onclick="redoIcons()">Ganti desain grafis</button>`:''}
       ${state.images&&it.imagePrompt?`<button class="btn soft" id="imgBtn" onclick="redoImage()">${it.imageKind==='icon'?'Pakai foto AI di cover':it.image?'Ganti gambar cover (AI)':'Buat gambar (AI)'}</button>`:''}
       ${state.images&&it.imgMode==='ai'&&it.slides.some((s,i)=>i>0&&s.visual&&s.visual!=='none')?`<button class="btn soft" id="visBtn" onclick="redoVisuals()">Ganti visual slide (AI)</button>`:''}
       ${state.ai?'<button class="btn soft" id="redesignBtn" onclick="redesign()">Tulis ulang (AI)</button>':''}
@@ -1093,7 +1159,7 @@ function renderModal(){
     </div>
     ${fmt.motion?'<div class="note">Video MP4 belum dirender di prototipe ini: preview di atas adalah animasi CSS. Di sistem asli dirender dengan template Remotion.</div>':''}
     ${it.imageError?`<div class="note warn">Foto AI belum berhasil dibuat (${esc(it.imageError)}). ${it.imageKind==='icon'?'Cover memakai grafis ikon (gratis); tekan "Pakai foto AI di cover" untuk mencoba lagi.':'Slide memakai desain tanpa gambar.'}</div>`:''}
-    ${it.imageKind==='icon'?`<div class="note">Mode ikon: tanpa gambar AI (0 kuota gambar). Ikon dari Lucide · cover: <b>${esc(it.slides[0]?.iconName||'')}</b>${it.design?`<br>Desain teks: ${esc(designLabel(it.design))}`:''}</div>`:''}
+    ${it.imageKind==='icon'?`<div class="note">Desain grafis dibuat di browser (tanpa API gambar, 0 kuota). Ikon dari Lucide · cover: <b>${esc(it.slides[0]?.iconName||'')}</b>${it.design?`<br>Desain teks: ${esc(designLabel(it.design))}`:''}</div>`:''}
     ${it.imagePrompt&&it.imageKind!=='icon'?`<div class="note">Gambar · gaya <b>${esc(styleName(it.imgStyle||'none', it.imgRef))}</b>${it.imageRefs?` · meniru ${it.imageRefs} gambar referensi`:it.imgRef?' · + prompt referensi':''}${it.imageAspect?` · rasio ${it.imageAspect}`:''}${it.imageShot?` · shot: ${esc(it.imageShot)}`:''}${it.design?`<br>Desain teks: ${esc(designLabel(it.design))}`:''}<br>${esc(it.imageFinal||it.imagePrompt)}</div>`:''}
     ${ed?'<div class="note">Ubah teks di bawah; preview ikut berubah. Highlight = potongan persis dari teks utama yang diberi warna.</div>':''}
     <div class="box"><small>Hook</small><div>${esc(it.hook)}</div></div>

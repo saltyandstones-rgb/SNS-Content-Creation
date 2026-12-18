@@ -49,13 +49,15 @@ Alternatif kalau domain `workers.dev` diblokir provider internet. `api/index.js`
 Environment Variables di Vercel (Project → Settings → Environment Variables):
 - `APP_PASSWORD` (wajib untuk AI): kata sandi tim.
 - `CLOUDFLARE_ACCOUNT_ID` dan `CLOUDFLARE_API_TOKEN`: untuk Workers AI gratis di akun Cloudflare. Token dibuat di Cloudflare → My Profile → API Tokens → template "Workers AI".
+- `GROQ_API_KEY` (disarankan): penulis teks utama gratis lewat [Groq](https://console.groq.com) (free tier tanpa kartu kredit). Kalau diisi, ide & script ditulis Groq dulu; Workers AI jadi cadangan teks (dan tetap dipakai untuk membaca gambar referensi). `GROQ_MODEL` opsional, bawaan `openai/gpt-oss-120b`.
 - `ANTHROPIC_API_KEY` (opsional): kalau diisi, Claude yang dipakai.
 
 Project Vercel tersambung ke repo GitHub: push ke `main` = production, push ke branch lain = link preview.
 
 ### Hemat kuota Workers AI (10.000 neuron/hari)
 Pemakaian 17 Des 2026 (±11.400 neuron): gambar FLUX schnell ±66%, klein ±18%, teks Gemma ±16%. Penghematan yang dipasang:
-- Mode visual bawaan **Foto cover + ikon**: foto AI hanya di cover (±104 neuron); slide lain ikon Lucide (0 neuron). Mode **Semua gambar AI** dan **Ikon saja** tetap bisa dipilih.
+- Mode visual bawaan **Desain grafis (tanpa API gambar)**: cover & visual digambar di browser (0 neuron). Mode **Foto AI di cover** (±104 neuron per konten) dan **Semua gambar AI** tetap bisa dipilih.
+- Teks ditulis Groq lebih dulu kalau `GROQ_API_KEY` ada, jadi kuota Workers AI tidak terpakai untuk teks selama Groq jalan.
 - Tahap ide memakai system prompt ringkas (katalog angle saja, ±830 token, sebelumnya ±2.100) dan `max_tokens` sesuai jumlah ide.
 - `knowledge/copywriting.md` dipadatkan (aturan sama, ±40% lebih pendek); aturan gaya bahasa tidak diulang di prompt.
 - Tulis ulang otomatis hanya kalau hasil sama sekali tidak menyebut arahan / lebih dari separuh ide melenceng.
@@ -78,7 +80,7 @@ Perkiraan satu carousel: ±175 neuron (sebelumnya ±350-400 dengan semua gambar 
 6. **Pengaman di kode** (`polishScript` di `src/core.js`): angka di slide stat harus tertulis di arahan konten (kalau tidak, slide diubah jadi poin biasa), sumber hanya yang tertulis di arahan, highlight harus potongan persis dari headline, hashtag wajib brand selalu ikut.
 7. **Review**: edit teks langsung (preview ikut berubah), ganti gambar (AI), acak layout, tulis ulang (AI), unduh PNG, salin caption (satu atau semua sekaligus).
 
-**Mode visual "Ikon saja (hemat kuota)"** (Langkah 1 → Visual): tanpa gambar AI sama sekali, jadi kuota Cloudflare hanya dipakai untuk menulis teks. AI menulis kata kunci ikon per slide (`icon` di script), lalu halaman mencocokkannya ke koleksi ikon garis [Lucide](https://lucide.dev) (lisensi ISC, `public/icons/lucide.json`, dimuat hanya saat mode ini dipakai). Slide dengan visual memakai tile ikon berwarna aksen desain; cover memakai latar grafis (gradasi, pola titik, ikon besar) yang digambar di browser dengan warna desain. Tombol **Ganti ikon** mengacak ikon dan komposisi cover; **Pakai foto AI di cover** tetap tersedia kalau satu konten butuh foto. Pilihan mode diingat di browser.
+**Mode visual "Desain grafis (tanpa API gambar)"** (bawaan, Langkah 1 → Visual): tanpa gambar AI sama sekali. Cover memakai salah satu dari 7 gaya grafis generatif yang digambar di browser sebagai SVG dari warna desain (`genArt`/`coverArt` di `public/index.html`): gradient mesh, grid geometris, gelombang garis + lingkaran, pola ikon berulang, dan tiga komposisi ikon besar. Gaya dipilih bergiliran per konten (stabil per konten), area teks dijaga kosong lewat pemudar warna latar, dan hasilnya ikut terekspor ke PNG. AI menulis kata kunci ikon per slide (`icon` di script), lalu halaman mencocokkannya ke koleksi ikon garis [Lucide](https://lucide.dev) (lisensi ISC, `public/icons/lucide.json`, dimuat hanya saat mode ini dipakai). Slide dengan visual memakai tile ikon berwarna aksen desain; cover memakai latar grafis (gradasi, pola titik, ikon besar) yang digambar di browser dengan warna desain. Tombol **Ganti desain grafis** mengacak ikon, gaya, dan komposisi cover; **Pakai foto AI di cover** tetap tersedia kalau satu konten butuh foto. Pilihan mode diingat di browser.
 
 **Tampilan aplikasi**: tema gelap dengan latar statis (`public/bg/bg.jpg`, gradasi biru–hijau limau) plus grain halus dan vignette, tanpa animasi latar supaya ringan (60 fps). Judul memakai font Unbounded, putih polos dengan animasi masuk singkat. Di halaman awal ada kolom arahan dengan tepi bercahaya yang berputar dan tombol format (Carousel, Single, Story 9:16, Motion, Motion Static), sehingga bisa langsung **Racik** ke Langkah 1 dengan arahan dan format sudah terisi. Kalau AI gagal atau kuota habis, arahan dipecah jadi draf per slide yang bisa ditulis ulang nanti. Animasi dimatikan otomatis kalau perangkat meminta "kurangi gerakan".
 
