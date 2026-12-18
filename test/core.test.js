@@ -62,7 +62,7 @@ test("polishScript: sumber karangan dikosongkan, highlight harus ada di headline
   assert.equal(out.slides[2].highlight, "");
 });
 
-test("polishScript: kata kunci ikon dirapikan jadi nama gaya Lucide", () => {
+test("polishScript: kata kunci ikon dirapikan jadi nama gaya ikon", () => {
   const out = polishScript(
     { hook: "h", expression: [], caption: "c", hashtags: [], slides: [slide({ icon: " Shopping Bag! " }), slide({ icon: "<svg>" }), slide({})] },
     brand,
