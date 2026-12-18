@@ -258,7 +258,7 @@ test("gambar: art director menyusun prompt, gaya pilihan dominan, shot beda tiap
   assert.match(asked[2], /SAME photographic style, lighting, color grading, and mood as the reference/);
 });
 
-test("gambar: rasio sesuai format, gambar referensi ikut dikirim, cadangan schnell kalau klein gagal", async () => {
+test("gambar: rasio sesuai format, gambar referensi ikut dikirim, tanpa cadangan schnell", async () => {
   const img = fakeImageAI();
   const app = createApp({ client: null, workersAI: fakeAI({}), imageAI: img, knowledgeFiles, brandFiles });
   const refImages = [tinyJpeg(448, 300), tinyJpeg(400, 400), tinyJpeg(300, 448), tinyJpeg(448, 448), tinyJpeg(200, 200)];
@@ -272,13 +272,12 @@ test("gambar: rasio sesuai format, gambar referensi ikut dikirim, cadangan schne
   assert.equal((await app.handleApi("POST", "/api/image", async () => ({ prompt: "x", refImages: [tinyJpeg(1024, 800)] }))).status, 400);
   assert.equal((await app.handleApi("POST", "/api/image", async () => ({ prompt: "x", refImages: ["data:image/png;base64,AAAA"] }))).status, 400);
   assert.equal((await app.handleApi("POST", "/api/image", async () => ({ prompt: "x", aspect: "3:7" }))).status, 400);
-  // klein error biasa → schnell (1:1, tanpa referensi)
-  const flaky = fakeImageAI((rec) => { if (/klein/.test(rec.model)) throw new Error("5006: bad input"); return { image: "B".repeat(200) }; });
+  // klein gagal → TIDAK ada cadangan schnell (boros neuron): error, halaman memakai grafis ikon
+  const flaky = fakeImageAI(() => { throw new Error("5006: bad input"); });
   const fb = createApp({ client: null, workersAI: fakeAI({}), imageAI: flaky, knowledgeFiles, brandFiles });
   const r = await fb.handleApi("POST", "/api/image", async () => ({ prompt: "x", aspect: "4:5" }));
-  assert.equal(r.status, 200);
-  assert.equal(r.json.aspect, "1:1");
-  assert.match(flaky.calls[1].model, /schnell/);
+  assert.equal(r.status, 502);
+  assert.equal(flaky.calls.length, 1);
   // filter keamanan → 422, tidak dicoba ulang ke model lain
   const nsfw = fakeImageAI(() => { throw new Error("3030: NSFW content detected"); });
   const n = createApp({ client: null, workersAI: fakeAI({}), imageAI: nsfw, knowledgeFiles, brandFiles });
@@ -333,4 +332,61 @@ test("gambar ikon 3D / ilustrasi: persegi 512, tanpa referensi, warna dari desai
   assert.match(img.calls[1].prompt, /^Flat editorial vector illustration of two coats compared/);
   assert.equal(il.status, 200);
   assert.equal((await app.handleApi("POST", "/api/image", async () => ({ prompt: "x", kind: "video" }))).status, 400);
+});
+
+test("cadangan teks: kuota Workers AI habis → Groq menulis, provider dilaporkan", async () => {
+  const cf = { async run() { throw new Error("AiError: you have used up your daily free allocation of 10,000 neurons (4006)"); } };
+  const sent = [];
+  const groq = { name: "groq", model: "openai/gpt-oss-120b", async chat(messages, opts) { sent.push({ messages, opts }); return JSON.stringify({ ideas: [{ slot: 0, angle: "tips", title: "Judul dari Groq", summary: "S" }] }); } };
+  const app = createApp({ client: null, workersAI: cf, textFallback: groq, knowledgeFiles, brandFiles });
+  const out = await app.handleApi("POST", "/api/ideas", async () => ({ slots: [{ slot: 0, formatName: "Carousel", platform: "IG", slides: 5, angles: ["tips"] }], angles }));
+  assert.equal(out.status, 200);
+  assert.equal(out.json.ideas[0].title, "Judul dari Groq");
+  assert.equal(out.json.textProvider, "groq");
+  assert.equal(sent[0].opts.json, true);
+  assert.equal(sent[0].messages[0].role, "system");
+  // tanpa cadangan: pesan kuota menyarankan GROQ_API_KEY
+  const solo = createApp({ client: null, workersAI: cf, knowledgeFiles, brandFiles });
+  const q = await solo.handleApi("POST", "/api/ideas", async () => ({ slots: [{ slot: 0, formatName: "Carousel", platform: "IG", slides: 5, angles: ["tips"] }], angles }));
+  assert.equal(q.status, 429);
+  assert.match(q.json.error, /GROQ_API_KEY/);
+});
+
+test("cadangan gambar: Workers AI gagal → job AI Horde, status ditanyakan lewat /api/image/job", async () => {
+  const cf = { async run(model) { throw new Error("daily free allocation (4006)"); } };
+  const jobs = [];
+  const horde = {
+    name: "ai-horde",
+    async submit(x) { jobs.push(x); return { id: "job-12345678" }; },
+    async check(id) { return { done: true, image: "data:image/webp;base64,QUFB" }; },
+    async cancel() { return { cancelled: true }; },
+  };
+  const app = createApp({ client: null, workersAI: cf, imageAI: cf, imageFallback: horde, knowledgeFiles, brandFiles });
+  const r = await app.handleApi("POST", "/api/image", async () => ({ prompt: "iced coffee on a table", aspect: "9:16" }));
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.json.pending, { provider: "ai-horde", id: "job-12345678" });
+  assert.equal(jobs[0].aspect, "9:16");
+  const st = await app.handleApi("POST", "/api/image/job", async () => ({ id: "job-12345678" }));
+  assert.equal(st.json.image, "data:image/webp;base64,QUFB");
+  assert.equal((await app.handleApi("POST", "/api/image/job", async () => ({ id: "../x" }))).status, 400);
+  // ikon/ilustrasi tidak dikirim ke Horde (terlalu lambat): error, halaman memakai ikon Lucide
+  assert.equal((await app.handleApi("POST", "/api/image", async () => ({ prompt: "scarf", kind: "icon" }))).status, 429);
+  assert.equal(jobs.length, 1);
+});
+
+test("groqText: mode JSON ditolak → diulang tanpa mode JSON; gpt-oss memakai reasoning_effort rendah", async () => {
+  const { groqText } = await import("../src/fallbacks.js");
+  const bodies = [];
+  const fetchImpl = async (url, init) => {
+    const body = JSON.parse(init.body);
+    bodies.push(body);
+    if (body.response_format) return new Response(JSON.stringify({ error: { message: "Failed to validate JSON", code: "json_validate_failed" } }), { status: 400 });
+    return new Response(JSON.stringify({ choices: [{ message: { content: '{"ok":true}' } }] }), { status: 200 });
+  };
+  const g = groqText("gsk_test", undefined, fetchImpl);
+  assert.equal(await g.chat([{ role: "user", content: "hi" }], { json: true, max_tokens: 100 }), '{"ok":true}');
+  assert.equal(bodies.length, 2);
+  assert.equal(bodies[0].reasoning_effort, "low");
+  assert.equal(bodies[0].max_tokens, 2100);
+  assert.equal(groqText(""), null);
 });

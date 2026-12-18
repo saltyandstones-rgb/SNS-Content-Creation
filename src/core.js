@@ -12,7 +12,6 @@ export const DEFAULT_WORKERS_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 // bisa menerima sampai 4 gambar referensi gaya. ±75-95 neuron per gambar.
 export const DEFAULT_IMAGE_MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
 // Cadangan kalau klein gagal (bukan karena kuota/filter): selalu 1024×1024, tanpa referensi gambar.
-export const FALLBACK_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 // Ukuran gambar per rasio konten (kelipatan 16, sisi terpanjang ±1280 supaya hemat kuota).
 export const IMAGE_SIZES = { "4:5": [768, 960], "9:16": [720, 1280], "1:1": [896, 896] };
 export const MAX_REF_IMAGES = 5; // diunggah tim (dibaca AI vision)
@@ -384,9 +383,10 @@ export function polishScript(sc, brand, format, notes = "") {
  * @param {string} [opts.missingKeyHint]  pesan saat kredensial Claude belum ada
  * @param {object} [opts.workersAI]  binding env.AI Cloudflare; kalau diisi (dan `client` kosong) teks ditulis Workers AI
  */
-export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brandFiles, missingKeyHint, workersAI, imageAI, imageModel = DEFAULT_IMAGE_MODEL }) {
+export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brandFiles, missingKeyHint, workersAI, imageAI, imageModel = DEFAULT_IMAGE_MODEL, textFallback = null, imageFallback = null }) {
   const keyHint = missingKeyHint || "Kredensial Claude belum diatur.";
-  const useWorkersAI = !client && !!workersAI;
+  // Teks: Workers AI dulu; kalau gagal/kuota habis → penulis cadangan gratis (Groq) kalau kuncinya ada.
+  const useWorkersAI = !client && !!(workersAI || textFallback);
   if (useWorkersAI && !model.startsWith("@")) model = DEFAULT_WORKERS_AI_MODEL;
 
   async function loadBrands() {
@@ -401,32 +401,64 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
 
   // Workers AI: mode JSON bebas + contoh format di prompt, lalu dirapikan (`normalize`) dan divalidasi zod.
   // (Mode json_schema yang ketat membuat model kecil menjawab array kosong atau mengulang tanpa henti.)
+  const isQuota = (err) => /3036|4006|daily|allocation|neuron/i.test(String(err?.message || err));
+  /** Satu panggilan chat: Workers AI → cadangan (Groq). Hasil: { data (teks/objek), usage, provider }. */
+  async function runText(messages, { json = false, max_tokens = 1800, temperature = 0.6 } = {}) {
+    let firstErr = null;
+    if (workersAI) {
+      try {
+        const out = await workersAI.run(model, {
+          messages,
+          ...(json ? { response_format: { type: "json_object" } } : {}),
+          max_tokens,
+          temperature,
+          // Gemma/Qwen: matikan mode "berpikir" supaya cepat & hemat kuota.
+          ...(/gemma|qwen/i.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+        });
+        // Llama mengembalikan `response`; model lain memakai format OpenAI (`choices[0].message.content`).
+        return { data: out?.response ?? out?.choices?.[0]?.message?.content, usage: out?.usage, provider: "workers-ai" };
+      } catch (err) {
+        firstErr = err;
+        if (!textFallback) throw err;
+        console.warn(`Workers AI gagal (${String(err?.message || err).slice(0, 120)}), pakai ${textFallback.name}`);
+      }
+    }
+    try {
+      return { data: await textFallback.chat(messages, { json, max_tokens, temperature }), provider: textFallback.name };
+    } catch (err) {
+      // Laporkan penyebab utama: kuota Workers AI habis lebih jelas daripada error cadangan.
+      if (firstErr && isQuota(firstErr)) {
+        const e = new Error(`${firstErr.message} | cadangan ${textFallback.name}: ${err.message}`);
+        throw e;
+      }
+      throw err;
+    }
+  }
+
+  // Workers AI: mode JSON bebas + contoh format di prompt, lalu dirapikan (`normalize`) dan divalidasi zod.
+  // (Mode json_schema yang ketat membuat model kecil menjawab array kosong atau mengulang tanpa henti.)
   async function askWorkersAI({ schema, userText, normalize, example }) {
     const system = systemPrompt(await knowledgeFiles())
       .map((b) => b.text)
       .join("\n");
     let out;
     try {
-      out = await workersAI.run(model, {
-        messages: [
+      out = await runText(
+        [
           { role: "system", content: `${system}\n\nSelalu tulis dalam bahasa Indonesia casual ala kreator sosmed (ngobrol, pakai "kamu", gaul ringan seperti gak/banget/sih/nih), bukan bahasa iklan kaku. Jawab HANYA dengan JSON sesuai skema.` },
           { role: "user", content: `${userText}\n\nJawab dengan SATU objek JSON persis berformat seperti contoh ini (ganti isinya, jangan ada teks lain):\n${example}` },
         ],
-        response_format: { type: "json_object" },
-        max_tokens: 1800, // batasi supaya jawaban yang macet mengulang tidak menghabiskan kuota
-        temperature: 0.6,
-        // Gemma/Qwen: matikan mode "berpikir" supaya cepat & hemat kuota.
-        ...(/gemma|qwen/i.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {}),
-      });
+        { json: true, max_tokens: 1800, temperature: 0.6 }, // batasi supaya jawaban yang macet mengulang tidak menghabiskan kuota
+      );
     } catch (err) {
       const msg = String(err?.message || err);
-      if (/3036|daily|allocation|neuron/i.test(msg))
-        throw new HttpError(429, "Kuota AI gratis hari ini habis (reset jam 07.00 WIB). Sementara memakai template.");
+      if (isQuota(msg) && !textFallback)
+        throw new HttpError(429, "Kuota AI gratis hari ini habis (reset jam 07.00 WIB). Isi GROQ_API_KEY supaya ada penulis cadangan. Sementara memakai template.");
+      if (isQuota(msg)) throw new HttpError(429, `Kuota Workers AI habis dan penulis cadangan gagal (${msg.split("| cadangan ").pop().slice(0, 120)}). Sementara memakai template.`);
       if (/JSON Mode couldn't be met/i.test(msg)) throw new HttpError(502, "Jawaban AI tidak sesuai format.");
-      throw new HttpError(502, `Workers AI error: ${msg.slice(0, 160)}`);
+      throw new HttpError(502, `AI error: ${msg.slice(0, 160)}`);
     }
-    // Llama mengembalikan `response`; model lain memakai format OpenAI (`choices[0].message.content`).
-    let data = out?.response ?? out?.choices?.[0]?.message?.content;
+    let data = out.data;
     if (typeof data === "string") {
       try {
         data = JSON.parse(data.slice(data.indexOf("{"), data.lastIndexOf("}") + 1));
@@ -436,7 +468,7 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
     }
     const parsed = schema.safeParse(normalize ? normalize(data) : data);
     if (!parsed.success) throw new HttpError(502, `Jawaban AI tidak sesuai format (${parsed.error.issues[0].path.join(".")}).`);
-    return { data: parsed.data, usage: out?.usage };
+    return { data: parsed.data, usage: out.usage, provider: out.provider };
   }
 
   async function askClaude({ schema, userText, effort = "medium", normalize, example }) {
@@ -495,7 +527,7 @@ ${arahanEnd(notes, "ide")}`;
     const example = JSON.stringify({
       ideas: slots.map((sl) => ({ slot: sl.slot, angle: sl.angles[0], title: "<judul, maks 12 kata>", summary: "<1 kalimat, maks 20 kata>" })),
     });
-    let { data, usage } = await askClaude({ schema, userText, normalize, example });
+    let { data, usage, provider } = await askClaude({ schema, userText, normalize, example });
     // Pemeriksaan: mayoritas ide harus memuat kata kunci khas arahan. Kalau tidak, minta ulang sekali.
     const keys = arahanKeywords(notes, brand);
     const offIdeas = (d) => d.ideas.filter((x) => !hitsArahan(`${x.title} ${x.summary}`, keys, 2));
@@ -519,7 +551,7 @@ ${arahanEnd(notes, "ide")}`;
       });
     if (!ideas.length) throw new HttpError(502, "AI tidak menghasilkan ide.");
     const missing = slots.filter((s) => !bySlot.has(s.slot)).map((s) => s.slot);
-    return { ideas, missing, usage };
+    return { ideas, missing, usage, textProvider: provider || null };
   }
 
   // 2) Script per ide: hook, teks per slide, ekspresi talent, caption.
@@ -613,7 +645,7 @@ ${arahanEnd(notes, "script", format)}`;
       hashtags: ["<hashtag tanpa #>"],
     });
     // Jumlah slide harus sesuai format. Kalau kurang, minta sekali lagi dengan penegasan.
-    let { data, usage } = await askClaude({ schema, userText, normalize, example });
+    let { data, usage, provider } = await askClaude({ schema, userText, normalize, example });
     if (data.slides.length < format.slides) {
       const retry = await askClaude({
         schema,
@@ -638,14 +670,14 @@ ${arahanEnd(notes, "script", format)}`;
       if (retry && retry.data.slides.length >= format.slides && countHits(scriptText(retry.data), keys) > countHits(scriptText(data), keys)) ({ data, usage } = retry);
     }
     const script = polishScript(data, brand, format, notes);
-    return { script, usage };
+    return { script, usage, textProvider: provider || null };
   }
 
   // 3) Gambar (Workers AI FLUX.2 klein, kuota gratis harian).
   // Setiap panggilan adalah sesi baru: tanpa riwayat (noise acak tiap kali), prompt dibangun ulang dari arahan + referensi + gaya.
   // aspect: rasio konten ("4:5" feed, "9:16" story). refImages: gambar referensi (JPEG ≤512px) yang gayanya ditiru.
   async function generateImage({ prompt, style = "none", reference, variant, aspect = "4:5", refImages, kind = "photo", palette }) {
-    if (!imageAI) throw new HttpError(501, "Pembuat gambar belum tersambung (butuh Workers AI).");
+    if (!imageAI && !imageFallback) throw new HttpError(501, "Pembuat gambar belum tersambung (butuh Workers AI).");
     if (typeof prompt !== "string" || !prompt.trim()) throw new HttpError(400, "Deskripsi gambar kosong.");
     if (style != null && !(style in IMAGE_STYLES)) throw new HttpError(400, "Gaya gambar tidak dikenal.");
     if (!["photo", "icon", "illustration"].includes(kind)) throw new HttpError(400, "Jenis gambar tidak dikenal.");
@@ -666,26 +698,42 @@ ${arahanEnd(notes, "script", format)}`;
       finalPrompt = graphicPrompt(kind, scene, palette);
     }
     const nsfw = (err) => /NSFW|flagged|safety/i.test(String(err?.message || err));
-    const quota = (err) => /3036|daily|allocation|neuron/i.test(String(err?.message || err));
-    let out, model = imageModel;
-    try {
-      out = await runImage(imageModel, finalPrompt, size, refs);
-    } catch (err) {
-      if (nsfw(err)) throw new HttpError(422, "Filter keamanan pembuat gambar menolak prompt ini. Ubah arahan atau prompt referensinya, lalu coba lagi.");
-      if (quota(err) || imageModel === FALLBACK_IMAGE_MODEL) throw quotaOr(err, "Gagal membuat gambar");
-      console.error("klein gagal, pakai cadangan:", String(err?.message || err).slice(0, 200));
+    const blocked = () => new HttpError(422, "Filter keamanan pembuat gambar menolak prompt ini. Ubah arahan atau prompt referensinya, lalu coba lagi.");
+    // Tidak ada cadangan FLUX schnell lagi: per gambar lebih boros neuron daripada klein dan menghabiskan kuota.
+    // Gagal → foto: job AI Horde (kalau HORDE_API_KEY ada) yang ditunggu halaman; selain itu halaman memakai grafis ikon.
+    let out, firstErr = null;
+    if (imageAI) {
       try {
-        model = FALLBACK_IMAGE_MODEL;
-        out = await imageAI.run(FALLBACK_IMAGE_MODEL, { prompt: finalPrompt.slice(0, 2000), steps: 6 });
-      } catch (err2) {
-        if (nsfw(err2)) throw new HttpError(422, "Filter keamanan pembuat gambar menolak prompt ini. Ubah arahan atau prompt referensinya, lalu coba lagi.");
-        throw quotaOr(err2, "Gagal membuat gambar");
+        out = await runImage(imageModel, finalPrompt, size, refs);
+      } catch (err) {
+        if (nsfw(err)) throw blocked();
+        firstErr = err;
+        console.error("gambar Workers AI gagal:", String(err?.message || err).slice(0, 200));
       }
+    }
+    if (!out) {
+      if (kind === "photo" && imageFallback) {
+        try {
+          const job = await imageFallback.submit({ prompt: finalPrompt, aspect });
+          return { pending: { provider: imageFallback.name, id: job.id }, prompt: finalPrompt, shot, kind, aspect, model: imageFallback.name, refs: 0 };
+        } catch (err) {
+          console.error("cadangan gambar gagal:", String(err?.message || err).slice(0, 200));
+          if (!firstErr) firstErr = err;
+        }
+      }
+      throw quotaOr(firstErr, "Gagal membuat gambar");
     }
     const b64 = out?.image;
     if (typeof b64 !== "string" || b64.length < 100) throw new HttpError(502, "Gambar dari AI kosong.");
-    const fallback = model !== imageModel;
-    return { image: `data:image/jpeg;base64,${b64}`, prompt: finalPrompt, shot, kind, aspect: fallback ? "1:1" : aspect, model: model.split("/").pop(), refs: fallback ? 0 : refs.length };
+    return { image: `data:image/jpeg;base64,${b64}`, prompt: finalPrompt, shot, kind, aspect, model: imageModel.split("/").pop(), refs: refs.length };
+  }
+
+  // Status job gambar cadangan (AI Horde). cancel:true membatalkan job yang tidak ditunggu lagi.
+  async function imageJob({ id, cancel }) {
+    if (!imageFallback) throw new HttpError(501, "Pembuat gambar cadangan belum diatur.");
+    if (typeof id !== "string" || !/^[\w-]{8,64}$/.test(id)) throw new HttpError(400, "Id job tidak valid.");
+    if (cancel) return imageFallback.cancel(id);
+    return imageFallback.check(id);
   }
 
   // Model FLUX.2 menerima multipart/form-data (binding env.AI dan REST sama-sama memakai { multipart }).
@@ -720,8 +768,7 @@ Follow these strict rules:
   // Tanpa gaya pilihan + ada gambar referensi → gaya referensi yang dipakai. Gaya pilihan tim menang atas gaya referensi.
   // Kalau gagal (kuota, format), dipakai imagePromptFor (tanpa AI).
   async function composeImagePrompt({ scene, style, reference, shot, refCount = 0 }) {
-    const ai = workersAI || imageAI;
-    if (!ai) return "";
+    if (!workersAI && !textFallback && !imageAI) return "";
     const look = IMAGE_STYLES[style];
     const ask = `Brief for ONE image (a social media post visual):
 Scene for this post: ${scene}
@@ -731,13 +778,14 @@ REQUIRED composition: ${shot}.
 Leave calm negative space for a headline (sky, wall, table, or soft background). The headline is added later by the designer, so the image itself must contain NO text, letters, numbers, signs with writing, or logos.
 Write one paragraph of 90-150 words; do not mention people's ages.`;
     try {
-      const out = await ai.run(DEFAULT_WORKERS_AI_MODEL, {
-        messages: [{ role: "system", content: IMAGE_PROMPT_SYSTEM }, { role: "user", content: ask }],
-        max_tokens: 420,
-        temperature: 0.9,
-        chat_template_kwargs: { enable_thinking: false },
-      });
-      const text = String(out?.choices?.[0]?.message?.content ?? out?.response ?? "")
+      const messages = [{ role: "system", content: IMAGE_PROMPT_SYSTEM }, { role: "user", content: ask }];
+      let raw;
+      if (workersAI || textFallback) raw = (await runText(messages, { max_tokens: 420, temperature: 0.9 })).data;
+      else {
+        const out = await imageAI.run(DEFAULT_WORKERS_AI_MODEL, { messages, max_tokens: 420, temperature: 0.9, chat_template_kwargs: { enable_thinking: false } });
+        raw = out?.choices?.[0]?.message?.content ?? out?.response;
+      }
+      const text = String(raw ?? "")
         .replace(/[*#`]+/g, "")
         .replace(BUZZ, "")
         .replace(/\s*\n+\s*/g, " ")
@@ -746,9 +794,8 @@ Write one paragraph of 90-150 words; do not mention people's ages.`;
         .trim();
       if (text.length < 40) return "";
       return /no text/i.test(text) ? text.slice(0, 1900) : `${text.slice(0, 1800)} ${NO_TEXT}`;
-    } catch (err) {
-      if (/3036|daily|allocation|neuron/i.test(String(err?.message || err))) throw quotaOr(err, "Kuota");
-      return "";
+    } catch {
+      return ""; // kuota/format gagal → imagePromptFor (tanpa AI)
     }
   }
 
@@ -810,14 +857,21 @@ Never mention the actual words, logos, or watermarks.${n ? `\nThe design will be
 
   function quotaOr(err, label) {
     const msg = String(err?.message || err);
-    if (/3036|daily|allocation|neuron/i.test(msg)) return new HttpError(429, "Kuota AI gratis hari ini habis (reset jam 07.00 WIB).");
+    if (isQuota(msg)) return new HttpError(429, "Kuota AI gratis hari ini habis (reset jam 07.00 WIB).");
     return new HttpError(502, `${label}: ${msg.slice(0, 120)}`);
   }
 
   // Cek kredensial & akses model lewat Models API (tidak memakan token). Hasil disimpan 60 detik.
   let accessCache = null;
   async function checkAccess() {
-    if (useWorkersAI) return { ai: true, images: !!imageAI, model: `Workers AI (${model.split("/").pop()}, gratis)`, provider: "workers-ai" };
+    if (useWorkersAI)
+      return {
+        ai: true,
+        images: !!(imageAI || imageFallback),
+        model: workersAI ? `Workers AI (${model.split("/").pop()}, gratis)` : `${textFallback.name} (${textFallback.model})`,
+        provider: workersAI ? "workers-ai" : textFallback.name,
+        backup: { text: textFallback ? `${textFallback.name} (${textFallback.model})` : null, image: imageFallback?.name || null },
+      };
     if (accessCache && Date.now() - accessCache.at < 60_000) return accessCache.result;
     let result;
     try {
@@ -875,6 +929,10 @@ Never mention the actual words, logos, or watermarks.${n ? `\nThe design will be
         const body = await readBody();
         requireFields(body, ["prompt"]);
         return { status: 200, json: await generateImage(body) };
+      }
+      if (method === "POST" && pathname === "/api/image/job") {
+        const body = await readBody();
+        return { status: 200, json: await imageJob(body || {}) };
       }
       if (method === "POST" && pathname === "/api/describe") {
         const body = await readBody();

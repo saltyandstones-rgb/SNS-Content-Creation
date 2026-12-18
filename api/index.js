@@ -9,6 +9,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createApp, DEFAULT_MODEL } from "../src/core.js";
 import { handleApiRequest } from "../src/gate.js";
 import { workersAIRest } from "../src/workers-ai-rest.js";
+import { groqText, aiHorde } from "../src/fallbacks.js";
 
 const KNOWLEDGE = path.join(process.cwd(), "knowledge");
 
@@ -22,7 +23,7 @@ function getApp() {
   const env = process.env;
   const useClaude = !!env.ANTHROPIC_API_KEY;
   const model = useClaude ? env.CLAUDE_MODEL || DEFAULT_MODEL : env.WORKERS_AI_MODEL || "";
-  const sig = `${useClaude}|${model}|${env.CLOUDFLARE_ACCOUNT_ID}`;
+  const sig = `${useClaude}|${model}|${env.CLOUDFLARE_ACCOUNT_ID}|${!!env.GROQ_API_KEY}|${env.GROQ_MODEL || ""}|${!!env.HORDE_API_KEY}`;
   if (!cached || cached.sig !== sig) {
     const cf = env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN ? workersAIRest(env.CLOUDFLARE_ACCOUNT_ID, env.CLOUDFLARE_API_TOKEN) : null;
     cached = {
@@ -31,6 +32,9 @@ function getApp() {
         client: useClaude ? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }) : null,
         workersAI: cf,
         imageAI: cf, // gambar cover dari Workers AI, juga saat teks memakai Claude
+        // Cadangan gratis saat kuota Workers AI habis (aktif hanya kalau kuncinya diisi di Vercel).
+        textFallback: groqText(env.GROQ_API_KEY, env.GROQ_MODEL || undefined),
+        imageFallback: aiHorde(env.HORDE_API_KEY),
         model: model || undefined,
         knowledgeFiles: () => readDir(KNOWLEDGE, ".md"),
         brandFiles: () => readDir(path.join(KNOWLEDGE, "brands"), ".json"),
@@ -53,7 +57,7 @@ async function handle(request) {
   }
   return handleApiRequest(request, {
     appPassword: env.APP_PASSWORD,
-    aiConfigured: !!(env.ANTHROPIC_API_KEY || (env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN)),
+    aiConfigured: !!(env.ANTHROPIC_API_KEY || env.GROQ_API_KEY || (env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN)),
     getApp,
   });
 }
