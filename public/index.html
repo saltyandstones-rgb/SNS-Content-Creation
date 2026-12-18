@@ -409,7 +409,7 @@
     <div class="panel">
       <label class="arahan-l" for="notes">Arahan konten <span>wajib · kunci utama semua konten</span></label>
       <textarea id="notes" class="arahan" oninput="checkNotes()" placeholder="Tulis tema, pesan, promo, atau suasana yang diinginkan. Contoh: &quot;Promo gratis setup akun iklan sampai akhir bulan, tekankan hemat waktu buat owner yang sibuk. Suasana tenang, profesional.&quot;"></textarea>
-      <div class="pill-l">Gambar referensi <span>opsional · maks 5 · gaya foto, font &amp; posisi teks ditiru</span></div>
+      <div class="pill-l">Gambar referensi <span>opsional · maks 3 · gaya foto, font &amp; posisi teks ditiru</span></div>
       <input type="file" id="refFile" accept="image/jpeg,image/png,image/webp" multiple hidden onchange="addRefs([...this.files]); this.value=''">
       <div class="ref-box" id="refBox"></div>
       <div class="ref-st" id="refStatus"></div>
@@ -691,9 +691,9 @@ function renderStyles(){
 }
 function pickStyle(id){ state.style = id; store('imgStyle', id); renderStyles(); }
 
-/* Gambar referensi (maks 5) → prompt gaya + spec desain (font, posisi teks, warna) lewat AI vision di server.
+/* Gambar referensi (maks 3) → prompt gaya + spec desain (font, posisi teks, warna) lewat AI vision di server.
    Gambar kecil (≤448px) juga dikirim langsung ke pembuat gambar supaya gayanya ditiru. */
-const MAX_REFS = 5;
+const MAX_REFS = 3;
 function renderRef(){
   const refs = state.refs;
   if(!refs.length){
@@ -768,7 +768,7 @@ async function startRun(){
   state.ctrl?.abort(); state.items=[]; state.open=null; $('copyAllBtn').classList.remove('hidden'); state.stop=false; state.running=true; state.ctrl = new AbortController();
   $('grid').innerHTML=''; $('progBlock').classList.remove('hidden'); $('doneBar').classList.add('hidden');
   const total = queue.length;
-  state.brief = {shotStart:Math.floor(Math.random()*100), notes:$('notes').value.trim(), style:state.style, reference:(state.refPrompt||'').trim(), refCount:state.refs.length, refImages:state.refs.slice(0,4).map(r=>r.thumb), design:state.refs.length?state.refDesign:null, counts:{...state.counts}, imgMode:state.imgMode};
+  state.brief = {shotStart:Math.floor(Math.random()*100), notes:$('notes').value.trim(), style:state.style, reference:(state.refPrompt||'').trim(), refCount:state.refs.length, refImages:state.refs.slice(0,3).map(r=>r.thumb), design:state.refs.length?state.refDesign:null, counts:{...state.counts}, imgMode:state.imgMode};
   const upd = d => { $('progNum').innerHTML = `${d}<span>/${total}</span>`; $('progBar').style.width = (d/total*100)+'%'; };
   upd(0);
   let done = 0;

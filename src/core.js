@@ -15,8 +15,8 @@ export const DEFAULT_IMAGE_MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
 export const FALLBACK_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 // Ukuran gambar per rasio konten (kelipatan 16, sisi terpanjang ±1280 supaya hemat kuota).
 export const IMAGE_SIZES = { "4:5": [768, 960], "9:16": [720, 1280], "1:1": [896, 896] };
-export const MAX_REF_IMAGES = 5; // diunggah tim (dibaca AI vision)
-export const MAX_REF_INPUTS = 4; // dikirim ke FLUX.2 klein (batas model)
+export const MAX_REF_IMAGES = 3; // diunggah tim (dibaca AI vision)
+export const MAX_REF_INPUTS = 3; // dikirim ke FLUX.2 klein (batas model)
 
 export class HttpError extends Error {
   constructor(status, message) {

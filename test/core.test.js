@@ -266,8 +266,8 @@ test("gambar: rasio sesuai format, gambar referensi ikut dikirim, cadangan schne
   assert.equal(st.status, 200);
   assert.equal(st.json.aspect, "9:16");
   assert.deepEqual([img.calls[0].width, img.calls[0].height], [720, 1280]);
-  assert.equal(img.calls[0].refs, 4); // maks 4 input untuk klein
-  assert.match(img.calls[0].prompt, /^A new photo in the exact visual style of reference images 0, 1, 2, 3/);
+  assert.equal(img.calls[0].refs, 3); // maks 3 input untuk klein
+  assert.match(img.calls[0].prompt, /^A new photo in the exact visual style of reference images 0, 1, 2[^,]/);
   // referensi terlalu besar / bukan JPEG / rasio aneh ditolak
   assert.equal((await app.handleApi("POST", "/api/image", async () => ({ prompt: "x", refImages: [tinyJpeg(1024, 800)] }))).status, 400);
   assert.equal((await app.handleApi("POST", "/api/image", async () => ({ prompt: "x", refImages: ["data:image/png;base64,AAAA"] }))).status, 400);
@@ -286,7 +286,7 @@ test("gambar: rasio sesuai format, gambar referensi ikut dikirim, cadangan schne
   assert.equal(nsfw.calls.length, 1);
 });
 
-test("referensi ganda: maks 5 gambar dibaca sekaligus jadi prompt gaya + spec desain", async () => {
+test("referensi ganda: maks 3 gambar dibaca sekaligus jadi prompt gaya + spec desain", async () => {
   let sent;
   const spec = { imageStyle: "Moody cinematic low-key light, warm amber grading", subject: "amber perfume bottles on dark marble", font: "serif-display", case: "UPPER", weight: "black", textPosition: "top", align: "center", textColor: "#fff", accentColor: "#E6A15C", bgColor: "zzz", overlay: "band", layout: "ngawur" };
   const vis = { async run(model, input) { sent = input; return { choices: [{ message: { content: "```json\n" + JSON.stringify(spec) + "\n```" } }] }; } };
@@ -297,7 +297,7 @@ test("referensi ganda: maks 5 gambar dibaca sekaligus jadi prompt gaya + spec de
   assert.equal(sent.messages[0].content.filter((c) => c.type === "image_url").length, 3);
   assert.match(out.json.prompt, /^Moody cinematic.*Subject: amber perfume/);
   assert.deepEqual(out.json.design, { font: "serif-display", case: "upper", weight: "black", textPosition: "top", align: "center", textColor: "#FFFFFF", accentColor: "#E6A15C", bgColor: "#16151A", overlay: "band", layout: "full-photo" });
-  assert.equal((await app.handleApi("POST", "/api/describe", async () => ({ images: Array(6).fill(image) }))).status, 400);
+  assert.equal((await app.handleApi("POST", "/api/describe", async () => ({ images: Array(4).fill(image) }))).status, 400);
   assert.equal(cleanDesign(null).font, "sans-modern");
 });
 
