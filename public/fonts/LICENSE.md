@@ -1,6 +1,6 @@
 # Lisensi font
 
-Semua font di folder ini memakai SIL Open Font License 1.1 (https://openfontlicense.org), diambil dari paket npm @fontsource (subset latin).
+Semua font di folder ini memakai SIL Open Font License 1.1 (https://openfontlicense.org), kecuali Permanent Marker (Apache License 2.0), diambil dari paket npm @fontsource (subset latin).
 
 - playfair*.woff2: Playfair Display, © The Playfair Project Authors
 - dmserif.woff2: DM Serif Display, © The DM Serif Display Project Authors
@@ -10,3 +10,11 @@ Semua font di folder ini memakai SIL Open Font License 1.1 (https://openfontlice
 - spacemono*.woff2: Space Mono, © Google / Colophon Foundry
 - fredoka.woff2: Fredoka, © The Fredoka Project Authors
 - unbounded.woff2: Unbounded, © The Unbounded Project Authors
+- bebas.woff2: Bebas Neue, © The Bebas Neue Project Authors
+- archivoblack.woff2: Archivo Black, © The Archivo Project Authors
+- instrument*.woff2: Instrument Serif, © The Instrument Serif Project Authors
+- syne-800.woff2: Syne, © The Syne Project Authors
+- spacegrotesk*.woff2: Space Grotesk, © The Space Grotesk Project Authors
+- fraunces*.woff2: Fraunces, © The Fraunces Project Authors
+- righteous.woff2: Righteous, © Astigmatic
+- marker.woff2: Permanent Marker, © Font Diner (Apache License 2.0)

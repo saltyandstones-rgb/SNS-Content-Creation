@@ -239,6 +239,43 @@
   .bk-sw{display:flex;gap:5px;flex-wrap:wrap}
   .bk-sw button{width:20px;height:20px;border-radius:6px;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);cursor:pointer}
   .bk-prev{display:flex;gap:10px;margin-top:8px}
+  /* Mode Simple/Advance */
+  .pb-mode{flex:none;position:relative}
+  .pb-mode select{appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.07);color:var(--ink);border:0;border-radius:22px;padding:15px 38px 15px 18px;font:inherit;font-weight:700;font-size:15px;box-shadow:inset 0 0 0 1px var(--glass-b);cursor:pointer;outline:0}
+  .pb-mode:after{content:'';position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none;opacity:.7}
+  .pb-mode select option{background:#15141b;color:#eee}
+  .eng-hint{margin-top:12px;font-size:13px;color:rgba(230,226,240,.62);text-align:center;max-width:680px;margin-left:auto;margin-right:auto}
+  /* Studio di detail konten */
+  .studio{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:14px 0 4px}
+  .studio label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#bdb8c9}
+  .studio select{background:rgba(255,255,255,.06);color:var(--ink);border:0;box-shadow:inset 0 0 0 1px var(--glass-b);border-radius:12px;padding:9px 10px;font:inherit;font-size:13px;max-width:230px}
+  .studio select option,.studio select optgroup{background:#15141b;color:#eee}
+  .showbox{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0;padding:18px;border-radius:18px;background:rgba(0,0,0,.35)}
+  .showbox .shc{display:flex;gap:12px;align-items:center;font-size:13px;opacity:.85}
+  .shw{border-radius:10px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+  .shw.tr-rise{animation:trRise .7s cubic-bezier(.2,.8,.2,1) both}
+  .shw.tr-fade{animation:trFade .7s ease both}
+  .shw.tr-zoom{animation:trZoom .7s cubic-bezier(.2,.8,.2,1) both}
+  .shw.tr-slide{animation:trSlide .65s cubic-bezier(.2,.8,.2,1) both}
+  .shw.tr-blur{animation:trBlur .7s ease both}
+  .shw.tr-flip{animation:trFlip .8s cubic-bezier(.2,.8,.2,1) both}
+  .shw.tr-pop{animation:trPop .6s cubic-bezier(.3,1.6,.5,1) both}
+  .shw.tr-wipe{animation:trWipe .7s ease both}
+  .shw.tr-bounce{animation:trBounce .9s both}
+  .shw.tr-tilt{animation:trTilt .7s cubic-bezier(.2,.8,.2,1) both}
+  .shw.tr-drop{animation:trDrop .7s cubic-bezier(.2,.8,.2,1) both}
+  .shw.tr-type{animation:trWipe .9s steps(12,end) both}
+  @keyframes trRise{from{opacity:0;transform:translateY(50px)}}
+  @keyframes trFade{from{opacity:0}}
+  @keyframes trZoom{from{opacity:0;transform:scale(1.25)}}
+  @keyframes trSlide{from{opacity:.2;transform:translateX(70%)}}
+  @keyframes trBlur{from{opacity:0;filter:blur(18px)}}
+  @keyframes trFlip{from{opacity:0;transform:perspective(900px) rotateY(80deg)}}
+  @keyframes trPop{from{opacity:0;transform:scale(.6)}}
+  @keyframes trWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+  @keyframes trBounce{0%{opacity:0;transform:translateY(-120px)}40%{opacity:1;transform:none}60%{transform:translateY(-26px)}80%{transform:none}90%{transform:translateY(-8px)}}
+  @keyframes trTilt{from{opacity:0;transform:rotate(-10deg) translateX(-60px)}}
+  @keyframes trDrop{from{opacity:0;transform:translateY(-80px) scale(1.08)}}
 </style>
 
 <!-- CSS desain slide. Disimpan terpisah supaya bisa ikut disematkan saat ekspor PNG. -->
@@ -310,6 +347,17 @@
 @font-face{font-family:'Space Mono';src:url('/fonts/spacemono.woff2') format('woff2');font-weight:400}
 @font-face{font-family:'Space Mono';src:url('/fonts/spacemono-700.woff2') format('woff2');font-weight:700}
 @font-face{font-family:'Fredoka';src:url('/fonts/fredoka.woff2') format('woff2');font-weight:300 700}
+@font-face{font-family:'Bebas Neue';src:url('/fonts/bebas.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Archivo Black';src:url('/fonts/archivoblack.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Instrument Serif';src:url('/fonts/instrument.woff2') format('woff2');font-weight:400;font-style:normal}
+@font-face{font-family:'Instrument Serif';src:url('/fonts/instrument-italic.woff2') format('woff2');font-weight:400;font-style:italic}
+@font-face{font-family:'Syne';src:url('/fonts/syne-800.woff2') format('woff2');font-weight:800}
+@font-face{font-family:'Space Grotesk';src:url('/fonts/spacegrotesk.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Space Grotesk';src:url('/fonts/spacegrotesk-700.woff2') format('woff2');font-weight:700}
+@font-face{font-family:'Fraunces';src:url('/fonts/fraunces-700.woff2') format('woff2');font-weight:700;font-style:normal}
+@font-face{font-family:'Fraunces';src:url('/fonts/fraunces-italic.woff2') format('woff2');font-weight:400 700;font-style:italic}
+@font-face{font-family:'Permanent Marker';src:url('/fonts/marker.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Righteous';src:url('/fonts/righteous.woff2') format('woff2');font-weight:400}
 .sl.d{display:block;padding:0;background:var(--bg);color:var(--tc);font-family:var(--bf)}
 .sl.d .bg{position:absolute;inset:0;background-size:cover;background-position:center}
 .sl.d .ov{position:absolute;inset:0}
@@ -503,6 +551,222 @@
 .sl.d .meta span{display:inline-flex;align-items:center}
 .sl.d .meta .lg{height:46px;width:auto;max-width:220px;object-fit:contain;margin-right:16px}
 .cv-chat .chathd .av{width:74px;height:74px;border-radius:50%;object-fit:contain;background:#fff;padding:8px;box-sizing:border-box}
+/* ===== 36 template cover tambahan ===== */
+.sl.cv .fxi{display:block;object-fit:contain}
+.sl.cv .gw{line-height:.95;letter-spacing:-.02em;color:var(--ac)}
+.sl.cv .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(var(--tcA),.14) 2.5px,transparent 3px);background-size:38px 38px}
+.sl.cv .mk .hl,.sl.cv .cvh.mk .hl{color:inherit;background:linear-gradient(180deg,transparent 52%,rgba(var(--acA),.85) 52%,rgba(var(--acA),.85) 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sl.cv-outline .ol2{line-height:.9;letter-spacing:.01em;margin-top:6px}
+.sl.cv-outline .ol2 div{color:transparent;-webkit-text-stroke:3px var(--tc)}
+.sl.cv-outline .ol2 .f{color:var(--ac);-webkit-text-stroke:0}
+.sl.cv-split .half{position:absolute;inset:0;background:var(--ac);clip-path:polygon(0 64%,100% 40%,100% 100%,0 100%)}
+.sl.cv-split .gw{color:var(--onac)}
+.sl.cv-split .post{color:var(--onac)}
+.sl.cv-poster .bh i{position:absolute;display:block}
+.sl.cv-brutal .br{position:absolute;left:60px;right:60px;display:flex;flex-direction:column;border:6px solid var(--tc);z-index:2}
+.sl.cv-brutal .r{display:flex;border-bottom:6px solid var(--tc)}
+.sl.cv-brutal .r span{flex:1;padding:22px 24px;font-family:'Space Mono',monospace;font-weight:700;font-size:24px;letter-spacing:.1em;border-right:6px solid var(--tc);white-space:nowrap;overflow:hidden}
+.sl.cv-brutal .r span:last-child{border-right:0}
+.sl.cv-brutal .r.b{border-bottom:0;border-top:6px solid var(--tc)}
+.sl.cv-brutal .r .ic{flex:0 0 250px;display:flex;align-items:center;justify-content:center;padding:10px}
+.sl.cv-brutal .r .ic .fxi{width:200px;height:200px}
+.sl.cv-brutal .r .arr{display:flex;align-items:center;justify-content:flex-end;font-size:44px;padding-right:40px}
+.sl.cv-brutal .m{flex:1;padding:40px 44px;display:flex;align-items:center;background:var(--ac)}
+.sl.cv-brutal .m .cvh,.sl.cv-brutal .m .cvh .hl{color:var(--onac)}
+.sl.cv-brutal .m .cvh .hl{text-decoration:underline;text-decoration-thickness:8px;text-underline-offset:10px}
+.sl.cv-quote .qq{position:absolute;left:50px;font-size:640px;line-height:1;color:var(--ac)}
+.sl.cv-quote .cvh{font-weight:400;line-height:1.04;letter-spacing:-.01em}
+.sl.cv-quote .cvh .hl{font-style:italic;color:var(--ac)}
+.sl.cv-quote .attr{margin-top:40px;font-family:'Space Mono',monospace;font-size:26px;letter-spacing:.14em;opacity:.8}
+.sl.cv-receipt{background:var(--deep)}
+.sl.cv-receipt .rc{position:absolute;left:150px;right:150px;background:#FBFAF6;color:#1B1A17;padding:60px 54px 80px;font-family:'Space Mono',monospace;transform:rotate(-1.5deg);z-index:2;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/40px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/40px 100%}
+.sl.cv-receipt .rh{text-align:center;font-size:40px;font-weight:700;letter-spacing:.2em}
+.sl.cv-receipt .rs{text-align:center;font-size:20px;opacity:.6;margin-top:8px;letter-spacing:.1em}
+.sl.cv-receipt .dash{border-top:3px dashed rgba(27,26,23,.4);margin:26px 0}
+.sl.cv-receipt .cvh.ink{color:#1B1A17;font-weight:700;letter-spacing:-.03em;line-height:1.12}
+.sl.cv-receipt .cvh.ink .hl{color:#1B1A17;background:rgba(var(--acA),.55);padding:0 .08em}
+.sl.cv-receipt .ri{display:flex;justify-content:space-between;font-size:24px;line-height:1.7}
+.sl.cv-receipt .tot{display:flex;justify-content:space-between;gap:24px;font-size:34px;font-weight:700}
+.sl.cv-receipt .tot span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sl.cv-receipt .bc{display:block;width:360px;height:70px;margin:30px auto 0}
+.sl.cv-polaroid{background-image:radial-gradient(rgba(var(--tcA),.1) 2px,transparent 2.5px);background-size:34px 34px}
+.sl.cv-polaroid .pol{position:absolute;left:50%;width:560px;margin-left:-260px;background:#fff;padding:34px 34px 0;box-sizing:border-box;box-shadow:0 30px 60px rgba(0,0,0,.3);transform:rotate(3deg);z-index:2}
+.sl.cv-polaroid .pol.back{transform:rotate(-9deg);z-index:1;opacity:.9}
+.sl.cv-polaroid .pi{height:470px;background:var(--ac);display:flex;align-items:center;justify-content:center}
+.sl.cv-polaroid .back .pi{background:var(--ac2)}
+.sl.cv-polaroid .pi .fxi{width:330px;height:330px}
+.sl.cv-polaroid .pc2{height:110px;display:flex;align-items:center;justify-content:center;color:#1B1A17;font-size:50px;white-space:nowrap;overflow:hidden}
+.sl.cv-window{background-image:linear-gradient(135deg,var(--bg),var(--soft))}
+.sl.cv-window .win{position:absolute;left:70px;right:70px;background:var(--lift);border-radius:26px;box-shadow:0 40px 80px rgba(0,0,0,.35),inset 0 0 0 2px rgba(var(--tcA),.12);overflow:hidden;z-index:2;display:flex;flex-direction:column}
+.sl.cv-window .tb{display:flex;align-items:center;gap:14px;padding:24px 30px;background:rgba(var(--tcA),.08)}
+.sl.cv-window .tb i{width:22px;height:22px;border-radius:50%;background:rgba(var(--tcA),.3)}
+.sl.cv-window .tb i:first-child{background:var(--ac)}
+.sl.cv-window .tb span{flex:1;text-align:center;margin-right:100px;font-family:'Space Mono',monospace;font-size:22px;opacity:.7}
+.sl.cv-window .wb{flex:1;display:flex;padding:50px 50px 50px 30px;gap:30px;min-height:0}
+.sl.cv-window .ln{font-family:'Space Mono',monospace;font-size:22px;line-height:2.4;opacity:.3}
+.sl.cv-window .wc{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.sl.cv-window .cur{display:block;width:10px;height:70px;background:var(--ac);margin-top:18px}
+.sl.cv-search .sb{width:100%;box-sizing:border-box;display:flex;align-items:flex-start;gap:26px;background:var(--lift);border-radius:56px;padding:36px 44px;box-shadow:0 20px 50px rgba(0,0,0,.25),inset 0 0 0 4px var(--ac);font-weight:700;line-height:1.15;letter-spacing:-.02em}
+.sl.cv-search .sb img{width:56px;height:56px;flex:none;margin-top:4px}
+.sl.cv-search .sb .hl{color:var(--ac)}
+.sl.cv-search .sg{width:100%;box-sizing:border-box;margin-top:18px;background:var(--lift);border-radius:36px;padding:14px 0}
+.sl.cv-search .sg div{display:flex;align-items:center;gap:22px;padding:22px 44px;font-size:36px;opacity:.85}
+.sl.cv-search .sg img{width:32px;height:32px;opacity:.55;flex:none}
+.sl.cv-notif{background:radial-gradient(ellipse at 30% 20%,var(--soft),var(--bg) 70%)}
+.sl.cv-notif .clk{position:absolute;left:0;right:0;text-align:center}
+.sl.cv-notif .dt{font-size:34px;font-weight:600;opacity:.85}
+.sl.cv-notif .tm{font-size:230px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.sl.cv-notif .nt{gap:22px}
+.sl.cv-notif .nf{width:100%;box-sizing:border-box;display:flex;gap:26px;align-items:flex-start;background:rgba(var(--tcA),.1);border-radius:40px;padding:32px 34px;box-shadow:0 20px 40px rgba(0,0,0,.15)}
+.sl.cv-notif .ni{flex:none;width:86px;height:86px;border-radius:22px;background:var(--ac);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sl.cv-notif .ni img{width:76px;height:76px;object-fit:contain}
+.sl.cv-notif .nf>div{flex:1;min-width:0}
+.sl.cv-notif .nh{display:flex;justify-content:space-between;font-size:26px;margin-bottom:6px}
+.sl.cv-notif .nh em{font-style:normal;opacity:.55}
+.sl.cv-notif .nb{font-size:52px;font-weight:700;line-height:1.18;letter-spacing:-.01em}
+.sl.cv-notif .nb .hl{color:var(--ac)}
+.sl.cv-notif .n2 .nb{font-size:32px;font-weight:600;opacity:.9}
+.sl.cv-post{background-image:linear-gradient(160deg,var(--soft),var(--bg))}
+.sl.cv-post .pst{position:absolute;left:90px;right:90px;background:var(--lift);border-radius:40px;padding:44px;box-shadow:0 40px 80px rgba(0,0,0,.3);z-index:2}
+.sl.cv-post .ph2{display:flex;align-items:center;gap:20px;font-size:30px}
+.sl.cv-post .ph2 b{display:block}
+.sl.cv-post .ph2 span{font-size:24px;opacity:.6}
+.sl.cv-post .av{width:80px;height:80px;border-radius:50%;object-fit:contain;background:var(--ac);display:block;flex:none}
+.sl.cv-post .pt{font-weight:700;line-height:1.2;margin:30px 0;letter-spacing:-.015em}
+.sl.cv-post .pt .hl{color:var(--ac)}
+.sl.cv-post .pm{border-radius:26px;background:var(--ac);display:flex;align-items:center;justify-content:center}
+.sl.cv-post .pm .fxi{height:85%;width:auto}
+.sl.cv-post .pa{display:flex;gap:40px;margin-top:26px;font-size:24px;opacity:.75;font-family:'Space Mono',monospace}
+.sl.cv-badge{background:repeating-conic-gradient(from 0deg at 50% 32%,var(--bg) 0 6deg,var(--soft) 6deg 12deg)}
+.sl.cv-badge .seal{position:absolute;left:50%;z-index:2}
+.sl.cv-badge .seal .sr{position:absolute;inset:0;width:100%;height:100%}
+.sl.cv-badge .seal .fxi{position:absolute;left:23%;top:23%;width:54%;height:54%}
+.sl.cv-badge .cvh{font-weight:700}
+.sl.cv-grid9 .g9{position:absolute;left:84px;right:84px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sl.cv-grid9 .t{aspect-ratio:1;border-radius:30px;background:var(--lift);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sl.cv-grid9 .t.ac{background:var(--ac);color:var(--onac)}
+.sl.cv-grid9 .g9 b{font-family:'Archivo Black',sans-serif;font-size:190px;font-weight:400;line-height:1}
+.sl.cv-grid9 .g9 em{font-style:normal;font-size:140px;font-weight:800}
+.sl.cv-grid9 .g9 span{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;letter-spacing:.12em;padding:20px;text-align:center}
+.sl.cv-grid9 .fxi{width:80%;height:80%}
+.sl.cv-gradient .gls{position:absolute;left:70px;right:70px;padding:56px;border-radius:44px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 30px 60px rgba(0,0,0,.2);z-index:2}
+.sl.cv-neonsign .brick{position:absolute;inset:0;background-image:radial-gradient(ellipse at 50% 45%,rgba(var(--acA),.18),rgba(0,0,0,.55) 75%),linear-gradient(rgba(255,255,255,.05) 3px,transparent 3px),linear-gradient(90deg,rgba(255,255,255,.04) 3px,transparent 3px);background-size:100% 100%,120px 60px,120px 60px}
+.sl.cv-neonsign .neo{color:#fff;line-height:1.05;margin:16px 0;text-shadow:0 0 8px var(--ac),0 0 26px var(--ac),0 0 60px var(--ac),0 0 110px var(--ac)}
+.sl.cv-neonsign .pre,.sl.cv-neonsign .post{font-size:50px}
+.sl.cv-retro .sun{position:absolute;left:90px;width:900px;height:450px}
+.sl.cv-retro .cvh{font-weight:400;letter-spacing:0}
+.sl.cv-pixel .pxg{position:absolute;inset:0;background-image:linear-gradient(rgba(var(--tcA),.06) 4px,transparent 4px),linear-gradient(90deg,rgba(var(--tcA),.06) 4px,transparent 4px);background-size:40px 40px}
+.sl.cv-pixel .hud{position:absolute;left:84px;right:84px;display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-weight:700;font-size:28px;color:var(--ac);letter-spacing:.08em}
+.sl.cv-pixel .cvh .hl{color:var(--ac)}
+.sl.cv-pixel .ps{margin-top:34px;font-family:'Space Mono',monospace;font-weight:700;font-size:28px;letter-spacing:.16em;color:var(--ac)}
+.sl.cv-blueprint .bpg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.18) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.18) 2px,transparent 2px),linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:180px 180px,180px 180px,36px 36px,36px 36px}
+.sl.cv-blueprint .dim{position:absolute;left:84px;right:84px;height:40px;border-left:3px solid var(--tc);border-right:3px solid var(--tc);display:flex;align-items:center;justify-content:center}
+.sl.cv-blueprint .dim:before{content:'';position:absolute;left:0;right:0;top:50%;border-top:2px dashed rgba(var(--tcA),.7)}
+.sl.cv-blueprint .dim span{position:relative;background:var(--bg);padding:0 20px;font-family:'Space Mono',monospace;font-size:22px;letter-spacing:.14em}
+.sl.cv-blueprint .fig{position:absolute;left:50%;width:520px;margin-left:-260px;border:3px dashed rgba(var(--tcA),.6);padding:24px;box-sizing:border-box;text-align:center}
+.sl.cv-blueprint .fi .fxi{width:100%;height:auto}
+.sl.cv-blueprint .cap{font-family:'Space Mono',monospace;font-size:20px;letter-spacing:.14em;margin-top:10px}
+.sl.cv-newspaper .nm{position:absolute;left:84px;right:84px;text-align:center;font-weight:700;letter-spacing:-.01em;line-height:1}
+.sl.cv-newspaper .nl{position:absolute;left:84px;right:84px;display:flex;justify-content:space-between;border-top:2px solid var(--tc);border-bottom:6px double var(--tc);padding:10px 0;font-family:'Space Mono',monospace;font-size:18px;letter-spacing:.1em}
+.sl.cv-newspaper .cvh{font-weight:400;line-height:1.02}
+.sl.cv-newspaper .cvh .hl{font-style:italic;color:var(--ac)}
+.sl.cv-newspaper .ncol{position:absolute;left:84px;right:84px;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:30px;border-top:2px solid var(--tc);padding-top:26px}
+.sl.cv-newspaper .nimg{background:var(--ac);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sl.cv-newspaper .nimg .fxi{width:85%;height:auto}
+.sl.cv-newspaper .lines{display:flex;flex-direction:column;gap:16px}
+.sl.cv-newspaper .lines i{display:block;height:12px;background:rgba(var(--tcA),.22);border-radius:2px}
+.sl.cv-newspaper .lines i:nth-child(5n){width:55%;margin-bottom:14px}
+.sl.cv-calendar .cal{position:absolute;left:150px;right:150px;background:#FBFAF6;color:#1B1A17;border-radius:30px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.35);z-index:2;text-align:center;transform:rotate(-2deg)}
+.sl.cv-calendar .ch{position:relative;background:var(--ac);color:var(--onac);padding:44px 0 32px;font-family:'Space Mono',monospace;font-weight:700;font-size:34px;letter-spacing:.3em}
+.sl.cv-calendar .ch i{position:absolute;top:14px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.25)}
+.sl.cv-calendar .ch i:first-child{left:110px}.cv-calendar .ch i:nth-child(2){right:110px}
+.sl.cv-calendar .cn{font-size:360px;line-height:1.02;margin-top:20px}
+.sl.cv-calendar .cw{font-family:'Space Mono',monospace;font-size:24px;letter-spacing:.3em;opacity:.6}
+.sl.cv-calendar .cb{padding:34px 50px 54px;display:flex;justify-content:center}
+.sl.cv-calendar .cvh.ink{color:#1B1A17}
+.sl.cv-checklist .ck{position:absolute;left:84px;right:84px;display:flex;flex-direction:column;gap:18px;z-index:2}
+.sl.cv-checklist .ck div{display:flex;align-items:center;gap:26px;background:var(--lift);border-radius:26px;padding:22px 28px;font-size:34px;font-weight:600}
+.sl.cv-checklist .ck b{flex:none;width:52px;height:52px;border-radius:14px;box-sizing:border-box;border:4px solid rgba(var(--tcA),.4);display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--onac)}
+.sl.cv-checklist .ck .on b{background:var(--ac);border-color:var(--ac)}
+.sl.cv-bubble .bb{position:absolute;left:70px;right:70px;background:var(--ac);border-radius:70px;padding:70px 64px 80px;z-index:2}
+.sl.cv-bubble .bb:after{content:'';position:absolute;left:170px;bottom:-86px;width:130px;height:100px;background:var(--ac);clip-path:polygon(0 0,100% 0,8% 100%)}
+.sl.cv-bubble .bb .cvh,.sl.cv-bubble .bb .cvh .hl{color:var(--onac)}
+.sl.cv-bubble .bb .cvh .hl{text-decoration:underline;text-decoration-style:wavy;text-decoration-thickness:5px;text-underline-offset:14px}
+.sl.cv-bubble .bbs{position:absolute;right:84px;font-family:'Space Mono',monospace;font-weight:700;font-size:26px;letter-spacing:.14em}
+.sl.cv-tape .tp{position:absolute;left:-160px;right:-160px;height:104px;background:var(--ac);color:var(--onac);display:flex;align-items:center;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.25);border-top:16px solid var(--tc);border-bottom:16px solid var(--tc);z-index:1}
+.sl.cv-tape .tp div{white-space:nowrap;font-family:'Archivo Black',sans-serif;font-size:50px}
+.sl.cv-highlight .cvh{font-weight:700;line-height:1.14;letter-spacing:-.02em}
+.sl.cv-highlight .mk>span{background:linear-gradient(180deg,transparent 56%,rgba(var(--acA),.3) 56%,rgba(var(--acA),.3) 90%,transparent 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sl.cv-highlight .mk .hl{color:var(--onac);background:var(--ac);padding:0 .1em;border-radius:.08em}
+.sl.cv-highlight .ann{font-size:48px;color:var(--ac);margin-top:40px;transform:rotate(-3deg)}
+.sl.cv-minimal .mn{position:absolute;inset:44px;border:2px solid rgba(var(--tcA),.15)}
+.sl.cv-minimal .cvh{font-weight:400;letter-spacing:-.01em;line-height:1.1}
+.sl.cv-minimal .cvh .hl{font-style:italic;color:var(--ac)}
+.sl.cv-minimal .ml{width:80px;height:3px;background:var(--ac);margin:40px 0 30px}
+.sl.cv-vs .vh{position:absolute;top:0;bottom:0;left:50%;right:0;background:var(--ac)}
+.sl.cv-vs .va,.sl.cv-vs .vb{position:absolute;width:50%;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 46px;box-sizing:border-box;line-height:.98}
+.sl.cv-vs .va{left:0}.cv-vs .vb{right:0;color:var(--onac)}
+.sl.cv-vs .vs{position:absolute;left:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:var(--tc);color:var(--bg);font-family:'Archivo Black',sans-serif;font-size:58px;display:flex;align-items:center;justify-content:center;z-index:3;box-shadow:0 0 0 12px var(--bg)}
+.sl.cv-vs .vt{position:absolute;left:0;right:0;bottom:0;padding:44px 84px;background:var(--deep);font-size:40px;font-weight:700;line-height:1.2;z-index:2}
+.sl.cv-vs .vt .hl{color:var(--ac)}
+.sl.cv-stamp .stp{position:absolute;left:84px;width:500px;height:600px;background:#FBFAF6;padding:30px;box-sizing:border-box;transform:rotate(-4deg);z-index:2;box-shadow:0 30px 60px rgba(0,0,0,.3)}
+.sl.cv-stamp .stp:before{content:'';position:absolute;inset:-12px;border:22px dotted var(--bg);pointer-events:none}
+.sl.cv-stamp .si{position:relative;height:100%;background:var(--ac);display:flex;align-items:center;justify-content:center;color:var(--onac)}
+.sl.cv-stamp .si .fxi{width:70%;height:auto}
+.sl.cv-stamp .sv{position:absolute;top:18px;right:26px;font-size:64px;line-height:1}
+.sl.cv-stamp .sn{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-family:'Space Mono',monospace;font-weight:700;font-size:22px;letter-spacing:.2em}
+.sl.cv-stamp .pmk{position:absolute;left:430px;width:420px;height:420px;z-index:3;opacity:.75}
+.sl.cv-stamp .cvh{font-weight:700}
+.sl.cv-circle .ringw{position:absolute;left:50%;z-index:2}
+.sl.cv-circle .ringw svg{position:absolute;left:0;top:0}
+.sl.cv-circle .ringw .fxi{position:absolute;left:30%;top:30%;width:40%;height:40%}
+.sl.motion.cv-circle .ringw svg{animation:cvSpin 24s linear infinite}
+@keyframes cvSpin{to{transform:rotate(360deg)}}
+.sl.cv-cutout .ct{display:flex;flex-wrap:wrap;gap:22px 40px;margin:16px 0}
+.sl.cv-cutout .ct .w{display:flex;gap:6px}
+.sl.cv-cutout .ct .w span{display:inline-block;padding:.02em .14em .06em;line-height:1.05;box-shadow:0 8px 16px rgba(0,0,0,.25)}
+.sl.cv-frame .frm2{position:absolute;inset:50px;border:6px solid var(--ac);outline:2px solid var(--ac);outline-offset:-26px}
+.sl.cv-frame .cvh{font-weight:400;letter-spacing:-.01em}
+.sl.cv-frame .cvh .hl{font-style:italic;color:var(--ac)}
+/* cover foto AI */
+.sl.cv .pbg{position:absolute;inset:0;background-size:cover;background-position:center}
+.sl.cv .pgr{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.8))}
+.sl.cv .pgr.top{background:linear-gradient(0deg,rgba(0,0,0,0) 65%,rgba(0,0,0,.55))}
+.sl.cv-ph-full .cvh,.sl.cv-ph-mag .cvh,.sl.cv-ph-duo .cvh{color:#fff}
+.sl.cv-ph-frame .pfr{position:absolute;left:84px;right:84px;border-radius:36px;box-shadow:24px 24px 0 var(--ac)}
+.sl.cv-ph-frame .pfr div{position:absolute;inset:0;border-radius:36px;background-size:cover;background-position:center}
+.sl.cv-ph-split .pbg{bottom:42%}
+.sl.cv-ph-split .pill2{position:absolute;left:84px;transform:translateY(-50%);background:var(--ac);color:var(--onac);font-family:'Space Mono',monospace;font-weight:700;font-size:26px;letter-spacing:.16em;padding:18px 30px;border-radius:999px;z-index:2}
+.sl.cv-ph-duo .duo{filter:grayscale(1) contrast(1.15)}
+.sl.cv-ph-duo .duo1{position:absolute;inset:0;background:var(--ac);mix-blend-mode:multiply}
+.sl.cv-ph-duo .duo2{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.55))}
+.sl.cv-ph-duo .gw{color:#fff}
+.sl.cv-ph-mag .mast{position:absolute;left:84px;right:84px;line-height:.9;text-align:center;color:#fff;letter-spacing:-.02em}
+.sl.cv-ph-mag .cl{position:absolute;left:84px;width:420px;display:flex;flex-direction:column;gap:26px;color:#fff;font-size:30px;font-weight:700;line-height:1.2}
+.sl.cv-ph-mag .cl div{border-left:6px solid var(--ac);padding-left:18px}
+.sl.cv-ph-mag .cvh .hl{font-style:italic;color:var(--ac)}
+.sl.cv-ph-circle .pci{position:absolute;left:50%;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 0 18px var(--ac),0 30px 60px rgba(0,0,0,.3);z-index:1}
+/* animasi motion (pilihan) */
+.sl.motion.an-fade .a1,.sl.motion.an-fade .a2,.sl.motion.an-fade .a3{animation-name:anFade}
+.sl.motion.an-zoom .a1,.sl.motion.an-zoom .a2,.sl.motion.an-zoom .a3{animation-name:anZoom}
+.sl.motion.an-slide .a1,.sl.motion.an-slide .a2,.sl.motion.an-slide .a3{animation-name:slIn}
+.sl.motion.an-blur .a1,.sl.motion.an-blur .a2,.sl.motion.an-blur .a3{animation-name:anBlur}
+.sl.motion.an-flip .a1,.sl.motion.an-flip .a2,.sl.motion.an-flip .a3{animation-name:anFlip}
+.sl.motion.an-pop .a1,.sl.motion.an-pop .a2,.sl.motion.an-pop .a3{animation-name:slPop}
+.sl.motion.an-wipe .a1,.sl.motion.an-wipe .a2,.sl.motion.an-wipe .a3{animation-name:anWipe}
+.sl.motion.an-bounce .a1,.sl.motion.an-bounce .a2,.sl.motion.an-bounce .a3{animation-name:anBounce}
+.sl.motion.an-tilt .a1,.sl.motion.an-tilt .a2,.sl.motion.an-tilt .a3{animation-name:anTilt}
+.sl.motion.an-drop .a1,.sl.motion.an-drop .a2,.sl.motion.an-drop .a3{animation-name:anDrop}
+.sl.motion.an-type .a1,.sl.motion.an-type .a2,.sl.motion.an-type .a3{animation-name:anType;animation-timing-function:steps(18,end)}
+@keyframes anFade{0%{opacity:0}18%,85%{opacity:1}100%{opacity:0}}
+@keyframes anZoom{0%{opacity:0;transform:scale(1.35)}18%,85%{opacity:1;transform:none}100%{opacity:0;transform:scale(.9)}}
+@keyframes anBlur{0%{opacity:0;filter:blur(24px);transform:scale(1.04)}20%,85%{opacity:1;filter:none;transform:none}100%{opacity:0;filter:blur(12px)}}
+@keyframes anFlip{0%{opacity:0;transform:perspective(900px) rotateX(85deg)}20%,85%{opacity:1;transform:none}100%{opacity:0;transform:perspective(900px) rotateX(-60deg)}}
+@keyframes anWipe{0%{clip-path:inset(0 100% 0 0)}20%,85%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+@keyframes anBounce{0%{opacity:0;transform:translateY(-140px)}12%{opacity:1;transform:translateY(0)}17%{transform:translateY(-36px)}22%,85%{transform:translateY(0)}100%{opacity:0}}
+@keyframes anTilt{0%{opacity:0;transform:rotate(-8deg) translateX(-80px)}18%,85%{opacity:1;transform:none}100%{opacity:0;transform:rotate(5deg)}}
+@keyframes anDrop{0%{opacity:0;transform:translateY(-90px) scale(1.1)}16%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(60px)}}
+@keyframes anType{0%{clip-path:inset(0 100% 0 0)}30%,85%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 0);opacity:0}}
 </style>
 </head>
 <body>
@@ -520,8 +784,10 @@
       <span class="ring" aria-hidden="true"></span>
       <button type="button" class="pb-ic" title="Upload gambar referensi" onclick="quickRef()" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m4 17 5-5 4 4 2-2 5 5"/><circle cx="9" cy="9" r="1.6"/><path d="M18 3v6M15 6h6"/></svg></button>
       <input id="quickNotes" autocomplete="off" placeholder="Mau bikin konten apa hari ini? Contoh: promo diskon 20% akhir bulan…" aria-label="Arahan konten">
+      <label class="pb-mode" title="Simple: Groq + desain tipografi (tanpa kuota gambar). Advance: + foto AI dari Workers AI."><select id="engineSel" onchange="pickEngine(this.value)" aria-label="Mode"><option value="simple">Simple</option><option value="advance">Advance</option></select></label>
       <button type="submit" class="pb-go">Racik ✦</button>
     </form>
+    <div class="eng-hint rise" style="--d:9" id="engineHint"></div>
     <div class="modes rise" style="--d:10" id="modes"></div>
     <div class="land-foot rise" style="--d:12">
       <button class="btn ghost hidden" id="lastBtn" onclick="showLast()"></button>
@@ -544,6 +810,8 @@
     <div class="panel">
       <div class="pill-l" style="border-top:0">Brand <span id="brandHint"></span></div>
       <div class="chips" id="brandChips"></div>
+      <div class="pill-l" style="border-top:1px solid var(--line)">Mode <span id="engineHint2"></span></div>
+      <div class="chips" id="engineChips"></div>
       <label class="arahan-l" for="notes" style="border-top:1px solid var(--line)">Arahan konten <span>wajib · kunci utama semua konten</span></label>
       <textarea id="notes" class="arahan" oninput="checkNotes()" placeholder="Tulis tema, pesan, promo, atau suasana yang diinginkan. Contoh: &quot;Promo gratis setup akun iklan sampai akhir bulan, tekankan hemat waktu buat owner yang sibuk. Suasana tenang, profesional.&quot;"></textarea>
       <!-- Gambar referensi dimatikan sementara (dibaca AI vision Cloudflare). Aktifkan lagi: hapus style display:none. -->
@@ -678,8 +946,18 @@ const FONT_SET = {
   'handwritten':   {name:'Caveat', h:"'Caveat', cursive", b:JAKARTA, k:1.32, lh:.96, ls:'0'},
   'mono':          {name:'Space Mono', h:"'Space Mono', monospace", b:"'Space Mono', monospace", k:.8, lh:1.12, ls:'-.02em'},
   'rounded':       {name:'Fredoka', h:"'Fredoka', ui-rounded, sans-serif", b:"'Fredoka', ui-rounded, sans-serif", k:1.04, lh:1.04, ls:'-.01em'},
+  'serif-modern':  {name:'Instrument Serif', h:"'Instrument Serif', Georgia, serif", b:JAKARTA, k:1.14, lh:1, ls:'-.01em', w:400},
+  'serif-soft':    {name:'Fraunces', h:"'Fraunces', Georgia, serif", b:JAKARTA, k:1, lh:1.04, ls:'-.02em', w:700},
+  'display-tall':  {name:'Bebas Neue', h:"'Bebas Neue', Impact, sans-serif", b:JAKARTA, k:1.34, lh:.94, ls:'.01em', w:400},
+  'heavy':         {name:'Archivo Black', h:"'Archivo Black', sans-serif", b:JAKARTA, k:.9, lh:1.02, ls:'-.02em', w:400},
+  'wide':          {name:'Unbounded', h:"'Unbounded', sans-serif", b:JAKARTA, k:.82, lh:1.04, ls:'-.03em'},
+  'art':           {name:'Syne', h:"'Syne', sans-serif", b:JAKARTA, k:.92, lh:1, ls:'-.03em', w:800},
+  'grotesk':       {name:'Space Grotesk', h:"'Space Grotesk', sans-serif", b:JAKARTA, k:1, lh:1.02, ls:'-.03em', w:700},
+  'marker':        {name:'Permanent Marker', h:"'Permanent Marker', cursive", b:JAKARTA, k:.98, lh:1.1, ls:'0', w:400},
+  'retro':         {name:'Righteous', h:"'Righteous', sans-serif", b:JAKARTA, k:1, lh:1.04, ls:'0', w:400},
 };
-const FONT_LABEL = {'serif-elegant':'Serif elegan','serif-display':'Serif display','sans-modern':'Sans modern','sans-condensed':'Condensed','handwritten':'Tulisan tangan','mono':'Mono','rounded':'Rounded'};
+const FONT_LABEL = {'serif-elegant':'Serif elegan','serif-display':'Serif display','sans-modern':'Sans modern','sans-condensed':'Condensed','handwritten':'Tulisan tangan','mono':'Mono','rounded':'Rounded',
+  'serif-modern':'Serif modern','serif-soft':'Serif lembut','display-tall':'Display tinggi','heavy':'Tebal','wide':'Lebar','art':'Artsy','grotesk':'Grotesk','marker':'Spidol','retro':'Retro'};
 const WEIGHTS = {light:300, regular:400, bold:700, black:850};
 const hexRGB = h => { const m=/^#?([0-9a-f]{6})$/i.exec(h||''); const n=m?parseInt(m[1],16):0; return [n>>16&255, n>>8&255, n&255]; };
 const lum = h => { const c=hexRGB(h).map(v=>{v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);}); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
@@ -750,7 +1028,7 @@ function designHTML(item, idx, still){
   if(idx>0 && !['hero','split','frame','icon','type'].includes(v)) v = 'type'; // hasil lama
   if(!img && v!=='type') v = 'type';
   const pos = (v==='split'||v==='frame'||v==='icon') ? 'center' : (s.pos || 'bottom');
-  const cls = ['sl','d','v-'+v,'p-'+pos,'al-'+(s.al||'left'),'ov-'+d.overlay,'f-'+d.font, s.rev?'rev':'', up?'up':'', fmt.tall?'tall':'', fmt.motion?'motion':'', still?'noanim':''].join(' ');
+  const cls = ['sl','d','v-'+v,'p-'+pos,'al-'+(s.al||'left'),'ov-'+d.overlay,'f-'+d.font, s.rev?'rev':'', up?'up':'', fmt.tall?'tall':'', fmt.motion?'motion an-'+(item.anim||'rise'):'', still?'noanim':''].join(' ');
   const u = x => `url('${esc(x)}')`;
   const k = f.k * (up ? (f.up || .86) : 1) * (v==='split'||v==='frame'||v==='icon' ? .82 : v==='type' ? (s.role==='list'?1.15:1.5) : 1);
   const H = (t, base) => `<h2 class="hd a2" style="font-size:${Math.round(fitH(t, base)*k)}px">${hlText(t, s.hl)}</h2>`;
@@ -805,6 +1083,17 @@ function renderBrandChips(){
     + `<button type="button" class="chip" onclick="openKit('')">+ Brand baru</button>${a?`<button type="button" class="chip" onclick="openKit('${a.id}')">Edit ${esc(a.name)}</button>`:''}`;
   $('brandHint').textContent = a ? `Warna, font, logo, dan gaya bahasa ${a.name} dipakai di semua konten.` : 'Tanpa brand: warna & font dari gaya desain; nama brand diambil dari arahan.';
 }
+// Mode: Simple = Groq menulis + desain browser (tanpa kuota gambar). Advance = + foto AI dari Workers AI untuk cover.
+const ENGINE_HINT = {simple:'Simple: Groq menulis, desain tipografi & ikon dibuat di browser. Cepat, tanpa kuota gambar.', advance:'Advance: Groq menulis + foto AI dari Workers AI (FLUX) untuk cover. Kuota ±100 foto/hari.'};
+function renderEngine(){
+  const e = state.engine, off = e==='advance' && state.ai && !state.images;
+  if($('engineSel')) $('engineSel').value = e;
+  const hint = ENGINE_HINT[e] + (off ? ' Pembuat gambar belum tersambung, jadi hasilnya seperti Simple.' : '');
+  if($('engineHint')) $('engineHint').textContent = hint;
+  if($('engineHint2')) $('engineHint2').textContent = hint;
+  if($('engineChips')) $('engineChips').innerHTML = ['simple','advance'].map(m => `<button type="button" class="chip ${e===m?'sel':''}" onclick="pickEngine('${m}')">${m==='simple'?'Simple':'Advance'}</button>`).join('');
+}
+function pickEngine(m){ state.engine = m==='advance' ? 'advance' : 'simple'; store('engine', state.engine); renderEngine(); if(state.step===2) renderStyles(); }
 function pickKit(id){ store(BK_ACTIVE, id || null); renderBrandChips(); }
 
 let bkDraft = null;
@@ -929,7 +1218,7 @@ async function importKits(file){
 /* =========================================================
    4. WIZARD STATE
    ========================================================= */
-const state = { imgMode:(()=>{try{const m=localStorage.getItem('visMode2'); return ['mix','ai','icon'].includes(m)?m:'icon'}catch(e){return 'icon'}})(), ai:false, model:'', step:0, counts:{}, refs:[], refPrompt:'', refDesign:null, refBusy:false, style:(()=>{try{return localStorage.getItem('imgStyle')||'none'}catch(e){return 'none'}})(), items:[], running:false, stop:false, open:null };
+const state = { engine:(()=>{try{return localStorage.getItem('engine')==='advance'?'advance':'simple'}catch(e){return 'simple'}})(), imgMode:(()=>{try{const m=localStorage.getItem('visMode2'); return ['mix','ai','icon'].includes(m)?m:'icon'}catch(e){return 'icon'}})(), ai:false, model:'', step:0, counts:{}, refs:[], refPrompt:'', refDesign:null, refBusy:false, style:(()=>{try{return localStorage.getItem('imgStyle')||'none'}catch(e){return 'none'}})(), items:[], running:false, stop:false, open:null };
 FORMATS.forEach(f=>state.counts[f.id]=0);
 const $ = id => document.getElementById(id);
 const MAX = 20;
@@ -941,7 +1230,7 @@ function go(n){
   ['landing',null,'step2','step3','run'].forEach((id,i)=>id && $(id).classList.toggle('hidden', i!==n));
   document.body.classList.toggle('deep', n!==0);
   if(n===0){ renderLastBtn(); renderModes(); }
-  if(n===2){ renderBrandChips(); renderRef(); renderStyles(); checkNotes(); }
+  if(n===2){ renderBrandChips(); renderEngine(); renderRef(); renderStyles(); checkNotes(); }
   if(n===3) renderFormats();
   window.scrollTo(0,0);
 }
@@ -964,6 +1253,7 @@ function renderStyles(){
   $('styleChips').innerHTML = IMAGE_STYLES.map(([id])=>`<button type="button" class="chip ${state.style===id?'sel':''}" onclick="pickStyle('${id}')">${esc(styleName(id, refs))}</button>`).join('');
   const s = IMAGE_STYLES.find(x=>x[0]===state.style)||IMAGE_STYLES[0];
   $('styleKw').innerHTML = refs ? `Warna &amp; font mengikuti ${refs} gambar referensi. Cover &amp; ikon dibuat di browser (tanpa API gambar).`
+    : state.engine==='advance' ? `Mode Advance: foto cover dari Workers AI bergaya ${esc(s[1])}; warna, font, dan ikon dari palet gaya ini.`
     : 'Cover tipografi &amp; ikon dibuat di browser dari palet gaya ini (tanpa API gambar, 0 kuota).';
 }
 function pickStyle(id){ state.style = id; store('imgStyle', id); renderStyles(); }
@@ -1042,10 +1332,10 @@ async function startRun(){
   const kit = activeKit(), brand = kitBrand(kit) || DEFAULT_BRAND;
   const queue = []; FORMATS.forEach(f=>{ for(let i=0;i<state.counts[f.id];i++) queue.push(f); });
   // Sesi baru setiap racik: hasil, gambar, dan permintaan lama dibuang (tidak ada "memori" dari racikan sebelumnya).
-  state.ctrl?.abort(); state.items=[]; state.open=null; $('copyAllBtn').classList.remove('hidden'); state.stop=false; state.running=true; state.ctrl = new AbortController();
+  state.ctrl?.abort(); state.photoWarned = false; state.items=[]; state.open=null; $('copyAllBtn').classList.remove('hidden'); state.stop=false; state.running=true; state.ctrl = new AbortController();
   $('grid').innerHTML=''; $('progBlock').classList.remove('hidden'); $('doneBar').classList.add('hidden');
   const total = queue.length;
-  state.brief = {shotStart:Math.floor(Math.random()*100), notes:$('notes').value.trim(), style:state.style, reference:(state.refPrompt||'').trim(), refCount:state.refs.length, refImages:state.refs.slice(0,3).map(r=>r.thumb), design:state.refs.length?state.refDesign:null, counts:{...state.counts}, imgMode:state.imgMode, kit:kitForAI(kit), kitName:kit?.name||'', kitDesign:kit?{...kit.colors, font:kit.font}:null};
+  state.brief = {shotStart:Math.floor(Math.random()*100), notes:$('notes').value.trim(), style:state.style, reference:(state.refPrompt||'').trim(), refCount:state.refs.length, refImages:state.refs.slice(0,3).map(r=>r.thumb), design:state.refs.length?state.refDesign:null, counts:{...state.counts}, imgMode:state.imgMode, engine:state.engine, kit:kitForAI(kit), kitName:kit?.name||'', kitDesign:kit?{...kit.colors, font:kit.font}:null};
   const upd = d => { $('progNum').innerHTML = `${d}<span>/${total}</span>`; $('progBar').style.width = (d/total*100)+'%'; };
   upd(0);
   let done = 0;
@@ -1198,10 +1488,11 @@ function genArt(inner, d, tall, v, pos, seed, bare = false){
 /* =========================================================
    3c. STUDIO: cover tipografi + ikon bergaya (semua dibuat di browser, tanpa API gambar)
    - fxIcon: ikon duotone Phosphor dirender ulang jadi objek 3D (extrude), stiker, neon, kaca, atau cetak risograph (dua warna).
-   - COVERS: 14 template cover berbasis tipografi. Dipilih bergiliran per konten supaya satu batch tidak kembar.
+   - COVERS: 50 template cover (6 keluarga, termasuk 6 template foto AI untuk mode Advance). Dipilih bergiliran per konten supaya satu batch tidak kembar.
    ========================================================= */
-const CV_FONT = {wide:"'Unbounded', sans-serif", cond:"'Oswald', Impact, sans-serif", serif:"'DM Serif Display', Georgia, serif", ital:"'Playfair Display', Georgia, serif", hand:"'Caveat', cursive", mono:"'Space Mono', monospace", round:"'Fredoka', sans-serif", sans:JAKARTA};
-const CV_CHARW = {wide:.95, cond:.6, serif:.56, ital:.58, hand:.44, mono:.62, round:.62, sans:.64}; // lebar rata-rata huruf besar per em
+const CV_FONT = {wide:"'Unbounded', sans-serif", cond:"'Oswald', Impact, sans-serif", serif:"'DM Serif Display', Georgia, serif", ital:"'Playfair Display', Georgia, serif", hand:"'Caveat', cursive", mono:"'Space Mono', monospace", round:"'Fredoka', sans-serif", sans:JAKARTA,
+  bebas:"'Bebas Neue', Impact, sans-serif", black:"'Archivo Black', sans-serif", inst:"'Instrument Serif', Georgia, serif", syne:"'Syne', sans-serif", grot:"'Space Grotesk', sans-serif", fraun:"'Fraunces', Georgia, serif", marker:"'Permanent Marker', cursive", retro:"'Righteous', sans-serif"};
+const CV_CHARW = {wide:.95, cond:.6, serif:.56, ital:.58, hand:.44, mono:.62, round:.62, sans:.64, bebas:.42, black:.8, inst:.5, syne:.82, grot:.66, fraun:.64, marker:.68, retro:.64}; // lebar rata-rata huruf besar per em
 // Ukuran huruf supaya `text` muat di `maxW` px (perkiraan dari lebar rata-rata huruf), dibatasi maxPx.
 const fitPx = (text, font, maxW, maxPx, minPx = 40) => Math.max(minPx, Math.min(maxPx, Math.floor(maxW / (Math.max(3, String(text).length) * CV_CHARW[font]))));
 function cvPal(d){
@@ -1221,7 +1512,8 @@ function blobPath(cx, cy, r, R, n = 9, amp = .2){
   }
   return d + 'Z';
 }
-const FX_STYLES = ['extrude','sticker','glass','riso','neon'];
+const FX_STYLES = ['extrude','sticker','glass','riso','neon','clay','gradient','outline','emboss','pixel','glitch','cutpaper','badge'];
+const FX_LABEL = {extrude:'3D', sticker:'Stiker', glass:'Kaca', riso:'Risograph', neon:'Neon', clay:'Clay', gradient:'Gradasi', outline:'Garis', emboss:'Neumorph', pixel:'Piksel', glitch:'Glitch', cutpaper:'Kertas berlapis', badge:'Lencana'};
 // Ikon bergaya (SVG 512×512, latar transparan kecuali 'glass') dari ikon duotone Phosphor (viewBox 256, isi/fill):
 // lapisan utama = `main`, lapisan sekunder (data-s) = `sec`. pal dari cvPal.
 function fxIcon(inner, pal, style, seed = 1){
@@ -1244,6 +1536,34 @@ function fxIcon(inner, pal, style, seed = 1){
   } else if(style==='glass'){ // tile kaca: gradasi, kilau atas, tepi terang, ikon putih dua lapis
     defs = `<linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${mixHex(pal.ac, '#FFFFFF', .25)}"/><stop offset="1" stop-color="${mixHex(pal.ac, pal.ac2, .6)}"/></linearGradient><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="ds" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000" flood-opacity=".3"/></filter><filter id="is"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".22"/></filter>`;
     body = `<g filter="url(#ds)"><rect x="56" y="56" width="400" height="400" rx="112" fill="url(#gg)"/></g><path d="M90 168C90 118 118 90 168 90H344C394 90 422 118 422 168V200C330 240 180 240 90 200Z" fill="url(#gs)"/><rect x="58" y="58" width="396" height="396" rx="110" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><g filter="url(#is)">${G(`translate(${o+34} ${o+34}) scale(.78)`, '#FFFFFF', 'rgba(255,255,255,.45)')}</g>`;
+  } else if(style==='clay'){ // clay: matte lembut, sorot terang kiri-atas + bayangan dalam kanan-bawah
+    defs = `<filter id="cl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="6" result="b"/><feOffset in="b" dx="7" dy="9" result="o1"/><feComposite in="SourceAlpha" in2="o1" operator="out" result="hA"/><feFlood flood-color="#fff" flood-opacity=".6"/><feComposite in2="hA" operator="in" result="hi"/><feOffset in="b" dx="-7" dy="-9" result="o2"/><feComposite in="SourceAlpha" in2="o2" operator="out" result="sA"/><feFlood flood-color="#000" flood-opacity=".3"/><feComposite in2="sA" operator="in" result="sh"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="hi"/><feMergeNode in="sh"/></feMerge></filter><filter id="ds" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="${mixHex(pal.ac, '#000000', .6)}" flood-opacity=".35"/></filter>`;
+    body = `<g filter="url(#ds)"><g filter="url(#cl)">${G(`translate(${o} ${o})`, mixHex(pal.ac, '#FFFFFF', .1), mixHex(pal.ac, '#FFFFFF', .55), 'stroke-linejoin="round"')}</g></g>`;
+  } else if(style==='gradient'){ // gradasi: isi gradasi aksen → aksen kedua, pendar warna
+    defs = `<linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="256" y2="256"><stop offset="0" stop-color="${mixHex(pal.ac, '#FFFFFF', .35)}"/><stop offset="1" stop-color="${mixHex(pal.ac, pal.ac2, .8)}"/></linearGradient><linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="256" y1="0" x2="0" y2="256"><stop offset="0" stop-color="${pal.ac}" stop-opacity=".25"/><stop offset="1" stop-color="${pal.ac2}" stop-opacity=".7"/></linearGradient><filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="20" stdDeviation="20" flood-color="${pal.ac}" flood-opacity=".5"/></filter>`;
+    body = `<g filter="url(#gl)">${G(`translate(${o} ${o})`, 'url(#g1)', 'url(#g2)')}</g>`;
+  } else if(style==='outline'){ // garis: gambar teknik, isi arsir aksen, salinan meleset
+    defs = `<pattern id="ha" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="10" fill="${pal.ac}"/></pattern>`;
+    body = `${G(`translate(${o+12} ${o+10})`, pal.ac, 'none', 'opacity=".55"')}${G(`translate(${o} ${o})`, pal.tc, 'url(#ha)')}`;
+  } else if(style==='emboss'){ // neumorph: tile timbul warna latar + ikon aksen
+    const base = mixHex(pal.bg, pal.tc, .06);
+    defs = `<filter id="nm" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="-14" dy="-14" stdDeviation="14" flood-color="#fff" flood-opacity="${lum(pal.bg) > .4 ? .9 : .08}"/><feDropShadow dx="16" dy="16" stdDeviation="16" flood-color="#000" flood-opacity="${lum(pal.bg) > .4 ? .18 : .55}"/></filter><filter id="is"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".25"/></filter>`;
+    body = `<g filter="url(#nm)"><rect x="66" y="66" width="380" height="380" rx="96" fill="${base}"/></g><g filter="url(#is)">${G(`translate(${o+40} ${o+40}) scale(.74)`, pal.ac, mixHex(pal.ac, base, .55))}</g>`;
+  } else if(style==='pixel'){ // piksel 8-bit: filter pixelate (blok 16px)
+    defs = `<filter id="px" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><feFlood x="7" y="7" width="2" height="2"/><feComposite width="16" height="16"/><feTile result="t"/><feComposite in="SourceGraphic" in2="t" operator="in"/><feMorphology operator="dilate" radius="8"/></filter>`;
+    body = `<g filter="url(#px)">${G(`translate(${o} ${o})`, pal.ac, mixHex(pal.ac, pal.tc, .55))}</g>`;
+  } else if(style==='glitch'){ // glitch: kanal RGB meleset + irisan bergeser
+    const sl = [0, 1, 2].map(() => [Math.round(R()*400 + 40), Math.round(R()*26 + 14), Math.round(R()*40 - 20)]);
+    defs = sl.map((s, i) => `<clipPath id="c${i}"><rect x="0" y="${s[0]}" width="512" height="${s[1]}"/></clipPath>`).join('');
+    body = `<g opacity=".85">${G(`translate(${o-10} ${o})`, '#00E5FF', '#00E5FF')}</g><g opacity=".85">${G(`translate(${o+10} ${o+4})`, '#FF2E88', '#FF2E88')}</g>${G(`translate(${o} ${o})`, pal.tc, pal.ac)}`
+      + sl.map((s, i) => `<g clip-path="url(#c${i})"><rect x="0" y="${s[0]}" width="512" height="${s[1]}" fill="${pal.bg}"/><g transform="translate(${s[2]} 0)">${G(`translate(${o} ${o})`, pal.ac, pal.tc)}</g></g>`).join('');
+  } else if(style==='cutpaper'){ // kertas berlapis: tiga lapisan potongan dengan bayangan tipis
+    defs = `<filter id="ps" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".3"/></filter>`;
+    body = [[18, mixHex(pal.ac, '#000000', .45)], [9, pal.ac2], [0, pal.ac]].map(([k, c]) => `<g filter="url(#ps)">${G(`translate(${o+k} ${o+k})`, c, c, `stroke="${c}" stroke-width="${10 - k/3}" stroke-linejoin="round"`)}</g>`).join('')
+      + G(`translate(${o} ${o})`, mixHex(pal.ac, '#FFFFFF', .2), mixHex(pal.ac, '#FFFFFF', .6), 'opacity=".9"');
+  } else if(style==='badge'){ // lencana: lingkaran aksen, cincin putus-putus, ikon kontras
+    defs = `<filter id="ds" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000" flood-opacity=".3"/></filter>`;
+    body = `<g filter="url(#ds)"><circle cx="256" cy="256" r="210" fill="${pal.ac}"/></g><circle cx="256" cy="256" r="184" fill="none" stroke="${pal.onAc}" stroke-opacity=".5" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/>${G(`translate(${o+42} ${o+42}) scale(.72)`, pal.onAc, mixHex(pal.ac, pal.onAc, .35))}`;
   } else { // riso: blob warna + halftone + ikon dua warna dengan bayangan cetak meleset
     defs = `<clipPath id="bc"><path d="${blobPath(256, 256, 195, R)}"/></clipPath><pattern id="ht" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="4" cy="4" r="2.6" fill="${pal.onAc}" fill-opacity=".16"/></pattern>`;
     body = `<path d="${blobPath(256, 256, 195, seeded(seed))}" fill="${pal.ac}"/><rect width="512" height="512" fill="url(#ht)" clip-path="url(#bc)"/>${G(`translate(${o+10} ${o+9})`, mixHex(pal.ac, '#000000', .45), 'none', 'opacity=".55"')}${G(`translate(${o} ${o})`, pal.onAc, mixHex(pal.ac, pal.onAc, .4))}`;
@@ -1254,6 +1574,19 @@ function fxIcon(inner, pal, style, seed = 1){
 const barcode = (R, w = 300, h = 70, c = '#000') => { let x = 0, r = ''; while(x < w){ const bw = 2 + Math.floor(R()*5); if(R() > .35) r += `<rect x="${x}" y="0" width="${bw}" height="${h}" fill="${c}"/>`; x += bw + 2; } return svgURL(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${r}</svg>`); };
 // Teks melingkar (badge "save")
 const ringText = (text, c, bg) => svgURL(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><defs><path id="c" d="M150 150m-108 0a108 108 0 1 1 216 0a108 108 0 1 1-216 0"/></defs><circle cx="150" cy="150" r="146" fill="${bg}"/><text font-family="Space Mono, monospace" font-weight="700" font-size="25" letter-spacing="5" fill="${c}"><textPath href="#c">${esc(text)}</textPath></text><path d="M150 112v76M112 150h76" stroke="${c}" stroke-width="10" stroke-linecap="round"/></svg>`);
+const cvNorm = w => String(w).toLowerCase().replace(/[^\p{L}\p{N}%]/gu, '');
+// Ikon kaca pembesar (template "Pencarian")
+const magIcon = c => svgURL(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>`);
+// Segel bulat dengan teks melingkar (template "Lencana")
+const seal = (text, c, bg) => { const t = (String(text).toUpperCase() + ' • ').repeat(Math.max(1, Math.ceil(26 / (String(text).length + 3)))).slice(0, 44); return svgURL(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><defs><path id="c" d="M200 200m-150 0a150 150 0 1 1 300 0a150 150 0 1 1-300 0"/></defs><path d="${Array.from({length:36}, (_, i) => { const a = i/36*Math.PI*2, rr = i%2 ? 186 : 198; return (i ? 'L' : 'M') + (200 + Math.cos(a)*rr).toFixed(1) + ' ' + (200 + Math.sin(a)*rr).toFixed(1); }).join('')}Z" fill="${bg}"/><circle cx="200" cy="200" r="122" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="3"/><text font-family="monospace" font-weight="700" font-size="26" fill="${c}"><textPath href="#c" textLength="935" lengthAdjust="spacing">${esc(t)}</textPath></text></svg>`); };
+// Cap pos (template "Perangko")
+const postmark = c => svgURL(`<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420" fill="none" stroke="${c}" stroke-width="5"><circle cx="150" cy="150" r="118"/><circle cx="150" cy="150" r="96" stroke-width="2"/><text x="150" y="140" fill="${c}" stroke="none" font-family="monospace" font-weight="700" font-size="28" text-anchor="middle">${esc(new Date().toLocaleDateString('id-ID', {day:'2-digit', month:'short'}).toUpperCase())}</text><text x="150" y="178" fill="${c}" stroke="none" font-family="monospace" font-size="22" text-anchor="middle">${new Date().getFullYear()}</text>${[0, 1, 2, 3].map(i => `<path d="M260 ${100 + i*34}q22-16 44 0t44 0t44 0"/>`).join('')}</svg>`);
+// Palet per template: beberapa template punya latar sendiri (neon gelap, blueprint biru, koran kertas, foto)
+function cvPalFor(id, d){
+  const o = {neonsign:{bgColor:'#0E0D12', textColor:'#FFFFFF'}, pixel:{bgColor:'#101018', textColor:'#FFFFFF'}, blueprint:{bgColor:'#1D4E89', textColor:'#FFFFFF'}, newspaper:{bgColor:'#F3EEE3', textColor:'#1B1A17'},
+    'ph-full':{bgColor:'#111111', textColor:'#FFFFFF'}, 'ph-duo':{bgColor:'#111111', textColor:'#FFFFFF'}, 'ph-mag':{bgColor:'#111111', textColor:'#FFFFFF'}}[id];
+  return cvPal(o ? {...d, ...o} : d);
+}
 // Pecah headline: kata kunci (highlight) jadi bintang, sisa kalimat tetap urut (sebelum / kunci / sesudah).
 function cvSplit(s){
   const h = String(s.headline||'').trim(); let g = String(s.hl||'').trim();
@@ -1261,12 +1594,31 @@ function cvSplit(s){
   const i = h.toLowerCase().indexOf(g.toLowerCase());
   return {h, g: i<0 ? g : h.slice(i, i+g.length), pre: i<0 ? '' : h.slice(0, i).trim(), post: i<0 ? '' : h.slice(i+g.length).trim(), num:(h.match(/\b(\d{1,3}(?:[.,]\d+)?%?)\b/)||[])[1]||''};
 }
-const COVER_IDS = ['giant','echo','editorial','sticker','number','marquee','chat','note','ticket','swiss','spotlight','sidebar','stack','arch'];
-const COVER_NAME = {giant:'Kata raksasa', echo:'Gema', editorial:'Majalah', sticker:'Stiker', number:'Angka besar', marquee:'Pita berjalan', chat:'Obrolan', note:'Catatan', ticket:'Tiket', swiss:'Swiss grid', spotlight:'Sorot 3D', sidebar:'Kolom vertikal', stack:'Tumpukan kartu', arch:'Lengkung'};
-const COVER_FX = {giant:'extrude', echo:'neon', editorial:'riso', sticker:'sticker', number:'extrude', marquee:'sticker', chat:'glass', note:'sticker', ticket:'riso', swiss:'glass', spotlight:'extrude', sidebar:'riso', stack:'glass', arch:'extrude'};
+// 50 template cover dalam 6 keluarga. Keluarga "Foto AI" hanya dipakai kalau konten punya foto AI (mode Advance).
+const COVER_GROUPS = [
+  ['Editorial', ['editorial','swiss','minimal','newspaper','quote','frame','sidebar','highlight']],
+  ['Bold', ['giant','echo','number','marquee','outline','split','brutal','tape','vs','cutout']],
+  ['Playful', ['sticker','stack','bubble','badge','stamp','polaroid','circle','grid9','note']],
+  ['Retro', ['retro','pixel','neonsign','ticket','receipt','blueprint','poster','arch','spotlight']],
+  ['Sosmed & UI', ['chat','window','search','notif','post','calendar','checklist','gradient']],
+  ['Foto AI (Advance)', ['ph-full','ph-frame','ph-split','ph-duo','ph-mag','ph-circle']],
+];
+const COVER_IDS = COVER_GROUPS.flatMap(g => g[1]);
+const PHOTO_IDS = COVER_IDS.filter(c => c.startsWith('ph-')), TYPE_IDS = COVER_IDS.filter(c => !c.startsWith('ph-'));
+const COVER_NAME = {giant:'Kata raksasa', echo:'Gema', editorial:'Majalah', sticker:'Stiker', number:'Angka besar', marquee:'Pita berjalan', chat:'Obrolan', note:'Catatan', ticket:'Tiket', swiss:'Swiss grid', spotlight:'Sorot 3D', sidebar:'Kolom vertikal', stack:'Tumpukan kartu', arch:'Lengkung',
+  outline:'Garis tepi', split:'Diagonal', poster:'Bauhaus', brutal:'Brutalis', quote:'Kutipan', receipt:'Struk', polaroid:'Polaroid', window:'Jendela', search:'Pencarian', notif:'Notifikasi', post:'Postingan', badge:'Lencana', grid9:'Grid kotak',
+  gradient:'Gradasi kaca', neonsign:'Papan neon', retro:'Retro 70-an', pixel:'Piksel 8-bit', blueprint:'Blueprint', newspaper:'Koran', calendar:'Kalender', checklist:'Checklist', bubble:'Balon kata', tape:'Pita garis', highlight:'Stabilo',
+  minimal:'Minimalis', vs:'Versus', stamp:'Perangko', circle:'Teks melingkar', cutout:'Guntingan huruf', frame:'Bingkai klasik',
+  'ph-full':'Foto penuh', 'ph-frame':'Foto berbingkai', 'ph-split':'Foto atas', 'ph-duo':'Foto duotone', 'ph-mag':'Sampul majalah', 'ph-circle':'Foto bulat'};
+const COVER_FX = {giant:'extrude', echo:'neon', editorial:'riso', sticker:'sticker', number:'extrude', marquee:'sticker', chat:'glass', note:'sticker', ticket:'riso', swiss:'glass', spotlight:'extrude', sidebar:'riso', stack:'glass', arch:'extrude',
+  outline:'extrude', split:'sticker', poster:'riso', brutal:'sticker', quote:'gradient', receipt:'riso', polaroid:'clay', window:'glass', search:'gradient', notif:'clay', post:'clay', badge:'sticker', grid9:'clay',
+  gradient:'glass', neonsign:'neon', retro:'riso', pixel:'pixel', blueprint:'outline', newspaper:'riso', calendar:'sticker', checklist:'gradient', bubble:'cutpaper', tape:'extrude', highlight:'cutpaper',
+  minimal:'outline', vs:'clay', stamp:'badge', circle:'sticker', cutout:'cutpaper', frame:'emboss', 'ph-full':'sticker', 'ph-frame':'badge', 'ph-split':'sticker', 'ph-duo':'sticker', 'ph-mag':'sticker', 'ph-circle':'badge'};
+// Animasi motion & transisi pratinjau
+const ANIMS = [['rise','Naik'],['fade','Pudar'],['zoom','Zoom'],['slide','Geser'],['blur','Blur'],['flip','Balik 3D'],['pop','Pop'],['wipe','Sapu'],['bounce','Pantul'],['tilt','Miring'],['drop','Jatuh'],['type','Ketik']];
 function coverHTML(item, still){
   const fmt = FORMATS.find(f=>f.id===item.fmt), brand = brandOf(item.brand), s = item.slides[0], d = item.design || makeDesign();
-  const id = item.cv, pal = cvPal(d), tall = fmt.tall, W = 1080, H = tall ? 1920 : 1350, M = 84, R = seeded(item.cvSeed || 7);
+  const id = item.cv, pal = cvPalFor(item.cv, d), tall = fmt.tall, W = 1080, H = tall ? 1920 : 1350, M = 84, R = seeded(item.cvSeed || 7);
   const {h, g, pre, post, num} = cvSplit(s), up = t => esc(String(t).toUpperCase());
   const kick = esc((ANGLE_NAMES[item.angle] || 'Tips').toUpperCase());
   const icon = item.cvIcon || '', icons = item.cvIcons || [icon];
@@ -1274,7 +1626,7 @@ function coverHTML(item, still){
   const meta = `<div class="meta"><span>${brand.logo?`<img class="lg" src="${brand.logo}" alt=""/>`:''}${brandName}</span><span>${total>1?`1/${total}`:''}</span></div>`;
   const swipe = total > 1 ? '<div class="swipe">Geser →</div>' : '';
   // Brand Kit: judul cover memakai font brand; kata dekoratif (raksasa, pita, masthead) tetap font template
-  const bf = brand.font && FONT_SET[brand.font] ? FONT_SET[brand.font] : null;
+  const bfKey = item.fontPick ? item.design?.font : brand.font, bf = bfKey && FONT_SET[bfKey] ? FONT_SET[bfKey] : null;
   const hd = (t, px, f, cls = '') => `<h2 class="cvh ${cls} a2" style="font-family:${bf ? bf.h : CV_FONT[f]};font-size:${Math.round(px * (bf ? (bf.k||1) : 1))}px">${hlText(t, s.hl)}</h2>`;
   const B = s.body ? `<p class="cvb a3">${esc(s.body)}</p>` : '';
   const img = (src, cls, st = '') => src ? `<img class="${cls}" src="${src}" style="${st}" alt=""/>` : '';
@@ -1376,15 +1728,240 @@ function coverHTML(item, still){
       x = `<div class="archw a1" style="top:${tall?250:110}px;height:${tall?900:640}px"><div class="archi" style="background-image:url('${item.image}')"></div>${img(icon, 'fx', `left:50%;margin-left:-${tall?210:170}px;top:${tall?300:200}px;width:${tall?420:340}px`)}</div>
         <div class="col" style="top:auto;bottom:${bot}px;align-items:center;text-align:center"><div class="kick a2">${kick}</div>${hd(h, fitH(h, tall?96:78), 'serif')}${B}</div>`;
       break; }
+    /* ---------- 36 template tambahan ---------- */
+    case 'outline': {
+      const ws = h.split(/\s+/).slice(0, 9), gl = g.split(/\s+/).map(cvNorm);
+      const longest = ws.reduce((a, b) => b.length > a.length ? b : a, '');
+      const px = Math.min(fitPx(longest, 'bebas', W - M*2, tall ? 330 : 250, 60), Math.floor((H - top - bot - 90) / (ws.length * .9)));
+      x = `<div class="col" style="top:${top}px;bottom:${bot}px;justify-content:center"><div class="kick a1">${kick}</div>
+        <div class="ol2 a2" style="font-family:${CV_FONT.bebas};font-size:${px}px">${ws.map(w => `<div class="${gl.includes(cvNorm(w)) ? 'f' : ''}">${up(w)}</div>`).join('')}</div></div>
+        ${img(icon, 'fx a3', `right:${M-20}px;bottom:${tall?380:110}px;width:${tall?300:230}px`)}`;
+      break; }
+    case 'split': {
+      x = `<div class="half a1"></div>
+        <div class="col" style="top:${top}px"><div class="kick a1">${kick}</div>${pre ? hd(pre, fitH(pre, tall?88:74), 'sans') : ''}</div>
+        ${img(icon, 'fx a3', `left:${M}px;top:${tall?720:430}px;width:${tall?300:230}px`)}
+        <div class="col" style="top:auto;bottom:${bot}px;align-items:flex-end;text-align:right">
+          <div class="gw a2" style="font-family:${CV_FONT.black};font-size:${fitPx(g, 'black', W - M*2, tall?210:170, 70)}px">${up(g)}</div>
+          ${post?`<div class="post a3">${esc(post)}</div>`:''}</div>`;
+      break; }
+    case 'poster': {
+      const T = tall ? 260 : 110;
+      x = `<div class="bh a1"><i style="left:${M}px;top:${T}px;width:520px;height:520px;border-radius:50%;background:var(--ac)"></i>
+          <i style="right:${M}px;top:${T}px;width:300px;height:300px;background:var(--ac2)"></i>
+          <i style="right:${M}px;top:${T+330}px;width:380px;height:190px;border-radius:190px 190px 0 0;background:var(--tc)"></i>
+          <i style="left:${M+380}px;top:${T+380}px;width:240px;height:220px;background:var(--lift);clip-path:polygon(50% 0,100% 100%,0 100%)"></i></div>
+        ${img(icon, 'fx a2', `left:${M+110}px;top:${T+110}px;width:300px`)}
+        <div class="col" style="top:auto;bottom:${bot}px"><div class="kick a2">${kick}</div>${hd(h, fitH(h, tall?100:84), 'grot', 'tight')}</div>`;
+      break; }
+    case 'brutal': {
+      x = `<div class="br a1" style="top:${top}px;bottom:${bot}px"><div class="r"><span>${kick}</span><span>${brandName || 'NO. ' + (item.cvSeed % 99 + 1)}</span><span>${new Date().getFullYear()}</span></div>
+          <div class="m">${hd(h, fitH(h, tall?96:78), 'black', 'up')}</div>
+          <div class="r b"><span class="ic">${img(icon, 'fxi', '')}</span><span class="arr">GESER →</span></div></div>`;
+      break; }
+    case 'quote': {
+      x = `<div class="qq a1" style="font-family:${CV_FONT.inst};top:${tall?120:-80}px">“</div>
+        <div class="col" style="top:${tall?600:380}px">${hd(h, Math.round(fitH(h, tall?110:96)*1.08), 'inst')}<div class="attr a3">— ${brandName || kick}</div></div>
+        ${img(icon, 'fx a3', `right:${M}px;bottom:${tall?320:100}px;width:${tall?240:190}px`)}`;
+      break; }
+    case 'receipt': {
+      const lines = item.slides.slice(1, 5).map(x => x.headline).filter(Boolean);
+      x = `<div class="rc a2" style="top:${tall?220:80}px"><div class="rh">${esc((brand.name || 'STRUK').toUpperCase())}</div>
+          <div class="rs">${kick} · ${new Date().toLocaleDateString('id-ID')}</div><div class="dash"></div>
+          ${hd(h, fitH(h, tall?66:54), 'mono', 'ink')}<div class="dash"></div>
+          ${(lines.length ? lines : [kick]).map((t, i) => `<div class="ri"><span>${String(i+1).padStart(2,'0')} ${esc(t.length > 26 ? t.slice(0, 25) + '…' : t)}</span><span>✓</span></div>`).join('')}
+          <div class="dash"></div><div class="tot"><span>TOTAL</span><span>${up(g)}</span></div>
+          <img class="bc" src="${barcode(R, 360, 70, '#1B1A17')}" alt=""/></div>
+        ${img(icon, 'fx a3', `right:${M-50}px;bottom:${tall?300:60}px;width:${tall?280:220}px`)}`;
+      break; }
+    case 'polaroid': {
+      x = `<div class="pol back a1" style="top:${tall?300:140}px;margin-left:-430px">${`<div class="pi">${img(icons[1] || icon, 'fxi', '')}</div><div class="pc2"></div>`}</div>
+        <div class="pol a2" style="top:${tall?260:100}px"><div class="pi">${img(icon, 'fxi', '')}</div><div class="pc2" style="font-family:${CV_FONT.marker}">${esc(g)}</div></div>
+        <div class="col" style="top:auto;bottom:${bot}px">${hd(h, fitH(h, tall?84:64), 'sans')}</div>`;
+      break; }
+    case 'window': {
+      x = `<div class="win a2" style="top:${tall?300:130}px;bottom:${tall?420:190}px"><div class="tb"><i></i><i></i><i></i><span>${esc(String(ANGLE_NAMES[item.angle] || 'tips').toLowerCase().replace(/\W+/g, '-'))}.txt</span></div>
+          <div class="wb"><div class="ln">01<br/>02<br/>03<br/>04<br/>05<br/>06<br/>07</div><div class="wc">${hd(h, fitH(h, tall?88:74), 'grot')}<span class="cur"></span>${B}</div></div></div>
+        ${img(icon, 'fx a3', `right:${M-50}px;bottom:${tall?300:90}px;width:${tall?300:240}px`)}`;
+      break; }
+    case 'search': {
+      const sug = item.slides.slice(1, 5).map(x => x.headline).filter(Boolean);
+      x = `<div class="col" style="top:${tall?360:200}px"><div class="kick a1">${kick}</div>
+          <div class="sb a2" style="font-size:${fitH(h, tall?70:64)}px"><img src="${magIcon(pal.ac)}" alt=""/><div>${hlText(h, s.hl)}</div></div>
+          <div class="sg a3">${(sug.length ? sug : [g]).slice(0, 4).map(t => `<div><img src="${magIcon(pal.tc)}" alt=""/>${esc(t.length > 44 ? t.slice(0, 43) + '…' : t)}</div>`).join('')}</div></div>
+        ${img(icon, 'fx a3', `right:${M}px;bottom:${tall?300:80}px;width:${tall?320:260}px`)}`;
+      break; }
+    case 'notif': {
+      const t = new Date(), tm = `${String(7 + item.cvSeed % 12).padStart(2,'0')}:${String(item.cvSeed % 60).padStart(2,'0')}`;
+      const n2 = item.slides[1]?.headline || post || g;
+      x = `<div class="clk a1" style="top:${tall?240:100}px"><div class="dt">${esc(t.toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long'}))}</div><div class="tm" style="font-family:${CV_FONT.grot}">${tm}</div></div>
+        <div class="col nt" style="top:${tall?760:480}px">
+          <div class="nf a2"><span class="ni">${brand.logo ? `<img src="${brand.logo}" alt=""/>` : `<img src="${icon}" alt=""/>`}</span><div><div class="nh"><b>${brandName || 'Info'}</b><em>sekarang</em></div><div class="nb">${hlText(h, s.hl)}</div></div></div>
+          <div class="nf n2 a3"><span class="ni">${`<img src="${icons[1] || icon}" alt=""/>`}</span><div><div class="nh"><b>${kick}</b><em>2 mnt lalu</em></div><div class="nb">${esc(n2)}</div></div></div></div>`;
+      break; }
+    case 'post': {
+      const handle = brand.handle || '@' + String(brand.name || 'kamu').toLowerCase().replace(/\W+/g, '');
+      x = `<div class="pst a2" style="top:${tall?260:90}px"><div class="ph2">${brand.logo ? `<img class="av" src="${brand.logo}" alt=""/>` : '<i class="av"></i>'}<div><b>${brandName || 'Kamu'}</b><span>${esc(handle)}</span></div></div>
+          <div class="pt" style="font-size:${fitH(h, tall?60:54)}px">${hlText(h, s.hl)}</div>
+          <div class="pm" style="height:${tall?640:500}px">${img(icon, 'fxi', '')}</div>
+          <div class="pa"><span>♥ ${(item.cvSeed % 90 + 10) / 10}rb</span><span>${item.cvSeed % 300 + 20} komentar</span><span>${item.cvSeed % 80 + 5} dibagikan</span></div></div>`;
+      break; }
+    case 'badge': {
+      const sz = tall ? 680 : 560;
+      x = `<div class="seal a1" style="top:${tall?260:100}px;width:${sz}px;height:${sz}px;margin-left:-${sz/2}px"><img class="sr" src="${seal(g, pal.onAc, pal.ac)}" alt=""/>${img(icon, 'fxi', '')}</div>
+        <div class="col" style="top:auto;bottom:${bot}px;align-items:center;text-align:center"><div class="kick a2">${kick}</div>${hd(h, fitH(h, tall?88:70), 'fraun')}</div>`;
+      break; }
+    case 'grid9': {
+      const L = [...up(g).replace(/&[A-Z]+;/g, '').replace(/[^A-Z0-9]/g, '')];
+      const cells = [`<b>${L[0] || 'A'}</b>`, img(icons[0], 'fxi', ''), '<em>→</em>', img(icons[1] || icon, 'fxi', ''), `<b>${L[1] || '+'}</b>`, `<span>${kick}</span>`, `<b>${L[2] || '!'}</b>`, img(icons[2] || icon, 'fxi', ''), '<em>✦</em>'].slice(0, tall ? 9 : 6);
+      x = `<div class="g9 a1" style="top:${tall?250:110}px">${cells.map((c, i) => `<div class="t ${[0, 4, 8, 2].includes(i) ? 'ac' : ''}">${c}</div>`).join('')}</div>
+        <div class="col" style="top:auto;bottom:${bot}px">${hd(h, fitH(h, tall?100:84), 'sans')}</div>`;
+      break; }
+    case 'gradient': {
+      x = `<div class="art" style="background-image:url('${item.image}')"></div>
+        ${img(icon, 'fx a1', `left:${(W - (tall?520:400))/2}px;top:${tall?300:110}px;width:${tall?520:400}px`)}
+        <div class="gls a2" style="bottom:${tall?320:120}px"><div class="kick">${kick}</div>${hd(h, fitH(h, tall?86:70), 'sans')}${B}</div>`;
+      break; }
+    case 'neonsign': {
+      x = `<div class="brick"></div><div class="col" style="top:${top}px;bottom:${bot}px;justify-content:center;align-items:center;text-align:center">
+          ${img(icon, 'fxi a1', `width:${tall?320:250}px;height:auto;margin-bottom:30px`)}
+          ${pre?`<div class="pre a1">${esc(pre)}</div>`:''}
+          <div class="neo a2" style="font-family:${CV_FONT.retro};font-size:${fitPx(g, 'retro', W - M*2, tall?200:170, 70)}px">${esc(g)}</div>
+          ${post?`<div class="post a3">${esc(post)}</div>`:''}</div>`;
+      break; }
+    case 'retro': {
+      const st = tall ? 320 : 120, cols = [pal.ac, pal.ac2, mixHex(pal.ac, pal.bg, .45), pal.soft];
+      x = `<div class="sun a1" style="top:${st}px;background:radial-gradient(circle at 50% 100%,transparent 0 160px,${cols[0]} 160px 232px,${cols[1]} 232px 304px,${cols[2]} 304px 376px,${cols[3]} 376px 450px,transparent 450px)"></div>
+        ${img(icon, 'fx a2', `left:${(W-260)/2}px;top:${st+210}px;width:260px`)}
+        <div class="col" style="top:${st+500}px;align-items:center;text-align:center"><div class="kick a2">${kick}</div>${hd(h, fitH(h, tall?92:74), 'retro')}</div>`;
+      break; }
+    case 'pixel': {
+      x = `<div class="pxg"></div><div class="hud a1" style="top:${tall?240:100}px"><span>SKOR ${String(item.cvSeed % 99999).padStart(5,'0')}</span><span>LV ${item.cvSeed % 9 + 1}</span><span>♥♥♥</span></div>
+        ${img(icon, 'fx a2', `left:${(W - (tall?560:420))/2}px;top:${tall?380:180}px;width:${tall?560:420}px`)}
+        <div class="col" style="top:auto;bottom:${bot}px;align-items:center;text-align:center">${hd(h, fitH(h, tall?70:58), 'mono', 'up')}<div class="ps a3">▶ GESER UNTUK MULAI</div></div>`;
+      break; }
+    case 'blueprint': {
+      x = `<div class="bpg"></div><div class="dim a1" style="top:${tall?250:100}px"><span>${kick}</span></div>
+        <div class="fig a2" style="top:${tall?360:180}px"><div class="fi">${img(icon, 'fxi', '')}</div><div class="cap">FIG. ${String(item.cvSeed % 20 + 1).padStart(2,'0')} — ${brandName || 'DETAIL'}</div></div>
+        <div class="col" style="top:auto;bottom:${bot}px">${hd(h, fitH(h, tall?88:70), 'grot')}</div>`;
+      break; }
+    case 'newspaper': {
+      const mast = (brand.name || 'Kabar Hari Ini').toUpperCase();
+      x = `<div class="nm a1" style="font-family:${CV_FONT.fraun};font-size:${fitPx(mast, 'fraun', W - M*2, 120, 60)}px;top:${tall?200:70}px">${esc(mast)}</div>
+        <div class="nl" style="top:${tall?350:200}px"><span>${esc(new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}).toUpperCase())}</span><span>EDISI ${item.cvSeed % 90 + 1}</span><span>${kick}</span></div>
+        <div class="col" style="top:${tall?430:270}px">${hd(h, fitH(h, tall?112:96), 'inst')}</div>
+        <div class="ncol a3" style="bottom:${bot}px;height:${tall?620:380}px"><div class="nimg">${img(icon, 'fxi', '')}</div><div class="lines">${'<i></i>'.repeat(tall?18:11)}</div><div class="lines">${'<i></i>'.repeat(tall?18:11)}</div></div>`;
+      break; }
+    case 'calendar': {
+      const dt = new Date(), big = num && num.length <= 3 ? esc(num) : dt.getDate();
+      x = `<div class="cal a2" style="top:${tall?300:150}px"><div class="ch"><i></i><i></i><span>${esc(dt.toLocaleDateString('id-ID', {month:'long'}).toUpperCase())}</span></div>
+          <div class="cn" style="font-family:${CV_FONT.black}">${big}</div><div class="cw">${esc(dt.toLocaleDateString('id-ID', {weekday:'long'}).toUpperCase())}</div>
+          <div class="cb">${hd(h, fitH(h, tall?76:66), 'sans', 'ink mk')}</div></div>
+        ${img(icon, 'fx a3', `right:${M-50}px;top:${tall?200:40}px;width:${tall?280:210}px`)}`;
+      break; }
+    case 'checklist': {
+      const its = (s.items?.length ? s.items : item.slides.slice(1).map(x => x.headline)).filter(Boolean).slice(0, 4);
+      x = `<div class="col" style="top:${top}px"><div class="kick a1">${kick}</div>${hd(h, fitH(h, tall?104:88), 'sans')}</div>
+        ${img(icon, 'fx a2', `right:${M-30}px;top:${tall?740:440}px;width:${tall?320:260}px`)}
+        <div class="ck a3" style="bottom:${bot}px">${(its.length ? its : [g]).map((t, i) => `<div class="${i<2?'on':''}"><b>${i<2?'✓':''}</b><span>${esc(t.length > 40 ? t.slice(0, 39) + '…' : t)}</span></div>`).join('')}</div>`;
+      break; }
+    case 'bubble': {
+      x = `<div class="dots"></div><div class="bb a2" style="top:${tall?300:120}px">${hd(h, fitH(h, tall?104:92), 'round')}</div>
+        ${img(icon, 'fx a3', `left:${M}px;bottom:${tall?300:80}px;width:${tall?320:250}px`)}
+        <div class="bbs a3" style="bottom:${tall?380:150}px">${kick} ✦</div>`;
+      break; }
+    case 'tape': {
+      const kr = ANGLE_NAMES[item.angle] || 'Tips', tp = (rot, y, t) => `<div class="tp" style="top:${y}px;transform:rotate(${rot}deg)"><div>${Array(8).fill(up(t)).join(' ▲ ')}</div></div>`;
+      x = tp(-11, tall?250:110, g) + tp(8, tall?1480:1050, kr)
+        + `<div class="col" style="top:${top+120}px;bottom:${bot+150}px;justify-content:center">${hd(h, fitH(h, tall?104:84), 'black', 'up')}${B}</div>
+        ${img(icon, 'fx a3', `right:${M-40}px;top:${tall?380:250}px;width:${tall?260:200}px`)}`;
+      break; }
+    case 'highlight': {
+      const ann = ['↑ catat ini!', '↑ penting banget', '↑ sering dilupa', '↑ coba deh'][item.cvSeed % 4];
+      x = `<div class="col" style="top:${top}px;bottom:${bot}px;justify-content:center"><div class="kick a1">${kick}</div>
+          <h2 class="cvh mk a2" style="font-family:${bf ? bf.h : CV_FONT.fraun};font-size:${fitH(h, tall?108:92)}px"><span>${hlText(h, s.hl)}</span></h2>
+          <div class="ann a3" style="font-family:${CV_FONT.marker}">${ann}</div></div>
+        ${img(icon, 'fx a3', `right:${M-30}px;bottom:${tall?300:90}px;width:${tall?240:180}px`)}`;
+      break; }
+    case 'minimal': {
+      x = `<div class="mn"></div>${img(icon, 'fx a1', `left:${(W-170)/2}px;top:${Math.round(H/2) - 360}px;width:170px`)}
+        <div class="col" style="top:${Math.round(H/2) - 150}px;left:170px;right:170px;align-items:center;text-align:center">${hd(h, fitH(h, tall?84:74), 'inst')}<div class="ml a3"></div><div class="kick a3" style="margin:0">${kick}</div></div>`;
+      break; }
+    case 'vs': {
+      const m = h.split(/\s+(?:vs\.?|versus|atau|or)\s+/i), A = m.length > 1 ? m[0] : (pre || 'Biasa aja'), Z = m.length > 1 ? m.slice(1).join(' ') : g;
+      const sz = t => Math.min(tall ? 120 : 104, Math.floor(350 / (Math.max(4, ...String(t).split(/\s+/).map(w => w.length)) * .84)));
+      const yb = tall ? 420 : 290;
+      x = `<div class="vh"></div>${img(icons[1] || icon, 'fx a1', `left:${270-110}px;top:${tall?300:120}px;width:220px`)}${img(icon, 'fx a1', `left:${810-110}px;top:${tall?300:120}px;width:220px`)}
+        <div class="va a2" style="top:${tall?560:340}px;bottom:${yb}px;font-family:${CV_FONT.black};font-size:${sz(A)}px">${up(A)}</div>
+        <div class="vb a2" style="top:${tall?560:340}px;bottom:${yb}px;font-family:${CV_FONT.black};font-size:${sz(Z)}px">${up(Z)}</div>
+        <div class="vs a3" style="top:${tall?470:270}px">VS</div><div class="vt a3" style="padding-bottom:${tall?250:110}px">${hlText(h, s.hl)}</div>`;
+      break; }
+    case 'stamp': {
+      x = `<div class="stp a1" style="top:${tall?280:110}px"><div class="si">${img(icon, 'fxi', '')}<div class="sv" style="font-family:${CV_FONT.black}">${esc(num || String(item.cvSeed % 90 + 10))}</div><div class="sn">${esc(String(brand.name || ANGLE_NAMES[item.angle] || 'POS').toUpperCase())}</div></div></div>
+        <img class="pmk a2" src="${postmark(pal.tc)}" style="top:${tall?240:80}px" alt=""/>
+        <div class="col" style="top:auto;bottom:${bot}px"><div class="kick a2">${kick}</div>${hd(h, fitH(h, tall?88:72), 'fraun')}</div>`;
+      break; }
+    case 'circle': {
+      const rs = tall ? 860 : 720, txt = (h.length < 46 ? h + ' • ' + h : h) + ' • ', fs = Math.max(28, Math.min(70, Math.floor(1780 / (txt.length * .5))));
+      x = `<div class="ringw a1" style="top:${tall?240:80}px;width:${rs}px;height:${rs}px;margin-left:-${rs/2}px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 760" width="${rs}" height="${rs}"><defs><path id="rp${item.cvSeed}" d="M380 380m-300 0a300 300 0 1 1 600 0a300 300 0 1 1-600 0"/></defs><circle cx="380" cy="380" r="232" fill="${pal.ac}"/><circle cx="380" cy="380" r="345" fill="none" stroke="${pal.tc}" stroke-opacity=".25" stroke-width="2"/><text font-family="Oswald, sans-serif" font-size="${fs}" font-weight="700" fill="${pal.tc}"><textPath href="#rp${item.cvSeed}" textLength="1860" lengthAdjust="spacing">${esc(txt.toUpperCase())}</textPath></text></svg>${img(icon, 'fxi', '')}</div>
+        <div class="col" style="top:auto;bottom:${bot}px;align-items:center;text-align:center"><div class="kick a2">${kick}</div><div class="gw a3" style="font-family:${CV_FONT.black};font-size:${fitPx(g, 'black', W - M*2, tall?130:96, 50)}px">${up(g)}</div></div>`;
+      break; }
+    case 'cutout': {
+      const fonts = [CV_FONT.black, CV_FONT.serif, CV_FONT.mono, CV_FONT.marker, CV_FONT.retro, CV_FONT.bebas], cols = [pal.ac, pal.tc, pal.soft, pal.ac2, '#FBFAF6'];
+      const words = g.toUpperCase().split(/\s+/), longest = Math.max(...words.map(w => w.length));
+      const lp = Math.min(tall ? 150 : 128, Math.floor((W - M*2) / (Math.max(4, longest) * 1.05)));
+      x = `<div class="col" style="top:${top}px;bottom:${bot}px;justify-content:center">${pre?`<div class="pre a1">${esc(pre)}</div>`:''}
+          <div class="ct a2">${words.map(w => `<span class="w">${[...w].map(ch => { const c = cols[Math.floor(R()*cols.length)], ink = contrast(c, '#141414') > contrast(c, '#FFFFFF') ? '#141414' : '#FFFFFF'; return `<span style="background:${c};color:${ink};font-family:${fonts[Math.floor(R()*fonts.length)]};font-size:${lp}px;transform:rotate(${(R()*14-7).toFixed(1)}deg)">${esc(ch)}</span>`; }).join('')}</span>`).join('')}</div>
+          ${post?`<div class="post a3">${esc(post)}</div>`:''}</div>
+        ${img(icon, 'fx a3', `right:${M-30}px;top:${tall?220:70}px;width:${tall?260:200}px`)}`;
+      break; }
+    case 'frame': {
+      x = `<div class="frm2 a1"></div>${img(icon, 'fx a2', `left:${(W-220)/2}px;top:${tall?320:150}px;width:220px`)}
+        <div class="col" style="top:${tall?620:420}px;left:150px;right:150px;align-items:center;text-align:center"><div class="kick a2">${kick}</div>${hd(h, fitH(h, tall?104:92), 'inst')}${B}</div>`;
+      break; }
+    /* ---------- cover foto AI (mode Advance) ---------- */
+    case 'ph-full': {
+      x = `<div class="pbg" style="background-image:url('${item.photo}')"></div><div class="pgr"></div>
+        <div class="col" style="top:auto;bottom:${bot}px"><div class="kick a1">${kick}</div>${hd(h, fitH(h, tall?100:84), 'sans')}${B}</div>`;
+      break; }
+    case 'ph-frame': {
+      x = `<div class="pfr a1" style="top:${tall?250:100}px;height:${tall?1000:690}px"><div style="background-image:url('${item.photo}')"></div></div>
+        ${img(icon, 'fx a3', `right:${M-30}px;top:${tall?1080:620}px;width:${tall?220:170}px`)}
+        <div class="col" style="top:auto;bottom:${bot}px"><div class="kick a2">${kick}</div>${hd(h, fitH(h, tall?80:62), 'sans')}</div>`;
+      break; }
+    case 'ph-split': {
+      x = `<div class="pbg a1" style="background-image:url('${item.photo}');bottom:${tall?'44%':'42%'}"></div>
+        <div class="pill2 a2" style="top:${tall?'52%':'54%'}">${kick}</div>
+        <div class="col" style="top:auto;bottom:${bot}px">${hd(h, fitH(h, tall?90:70), 'sans')}</div>`;
+      break; }
+    case 'ph-duo': {
+      x = `<div class="pbg duo" style="background-image:url('${item.photo}')"></div><div class="duo1"></div><div class="duo2"></div>
+        <div class="col" style="top:${top}px;bottom:${bot}px;justify-content:space-between"><div class="gw a1" style="font-family:${CV_FONT.black};font-size:${fitPx(g, 'black', W - M*2, tall?200:160, 60)}px">${up(g)}</div>
+          <div>${hd(h, fitH(h, tall?70:56), 'sans')}</div></div>`;
+      break; }
+    case 'ph-mag': {
+      const mast = (brand.name || 'THE EDIT').toUpperCase(), lines = item.slides.slice(1, 4).map(x => x.headline).filter(Boolean);
+      x = `<div class="pbg" style="background-image:url('${item.photo}')"></div><div class="pgr top"></div><div class="pgr"></div>
+        <div class="mast a1" style="font-family:${CV_FONT.serif};font-size:${fitPx(mast, 'serif', W - M*2, 200, 90)}px;top:${tall?190:60}px">${esc(mast)}</div>
+        <div class="cl a2" style="top:${tall?480:300}px">${lines.map(t => `<div>${esc(t.length > 34 ? t.slice(0, 33) + '…' : t)}</div>`).join('')}</div>
+        <div class="col" style="top:auto;bottom:${bot}px">${hd(h, fitH(h, tall?96:80), 'ital')}</div>`;
+      break; }
+    case 'ph-circle': {
+      const cs = tall ? 780 : 640;
+      x = `<div class="dots"></div><div class="pci a1" style="top:${tall?250:100}px;width:${cs}px;height:${cs}px;margin-left:-${cs/2}px;background-image:url('${item.photo}')"></div>
+        ${img(icon, 'fx a2', `left:${W/2 + cs/2 - 200}px;top:${(tall?250:100) + cs - 220}px;width:${tall?240:200}px`)}
+        <div class="col" style="top:auto;bottom:${bot}px;align-items:center;text-align:center"><div class="kick a2">${kick}</div>${hd(h, fitH(h, tall?84:66), 'sans')}</div>`;
+      break; }
   }
-  return `<div class="sl d cv cv-${id} ${tall?'tall':''} ${fmt.motion?'motion':''} ${still?'noanim':''}" style="${designVars(d, false)};--tc:${pal.tc};--bg:${pal.bg};--ac:${pal.ac};--onac:${pal.onAc};--lift:${pal.lift};--soft:${pal.soft};--deep:${pal.deep};--ac2:${pal.ac2};--acA:${hexRGB(pal.ac).join(',')};--tcA:${hexRGB(pal.tc).join(',')}">${x}${meta}${swipe}</div>`;
+  return `<div class="sl d cv cv-${id} ${tall?'tall':''} ${fmt.motion?'motion an-'+(item.anim||'rise'):''} ${still?'noanim':''}" style="${designVars(d, false)};--tc:${pal.tc};--bg:${pal.bg};--ac:${pal.ac};--onac:${pal.onAc};--lift:${pal.lift};--soft:${pal.soft};--deep:${pal.deep};--ac2:${pal.ac2};--acA:${hexRGB(pal.ac).join(',')};--tcA:${hexRGB(pal.tc).join(',')}">${x}${meta}${swipe}</div>`;
 }
 // Pilih template cover + ikon bergaya untuk satu konten. Template bergiliran dalam satu batch (tidak kembar berurutan).
 async function makeCover(item, shuffle, force){
-  const set = await loadIcons(), d = item.design || (item.design = makeDesign()), s = item.slides[0], pal = cvPal(d);
+  const set = await loadIcons(), d = item.design || (item.design = makeDesign()), s = item.slides[0];
   const seed = shuffle ? Math.floor(Math.random()*1e9) : hashStr(item.id + (item.title||''));
   const {num} = cvSplit(s);
-  let pool = COVER_IDS.filter(c => c !== 'number' || num);
+  if(force && force.startsWith('ph-') && !item.photo) force = null;
+  let pool = (item.photo ? PHOTO_IDS : TYPE_IDS).filter(c => c !== 'number' || num);
   if(!shuffle){
     const usedCv = state.items.filter(x => x !== item && x.cv).map(x => x.cv);
     const fresh = pool.filter(c => !usedCv.includes(c)); if(fresh.length) pool = fresh;
@@ -1394,20 +1971,22 @@ async function makeCover(item, shuffle, force){
   const main = names[0] || ROLE_ICON[s.role] || 'sparkle';
   const others = [...new Set([...names.slice(1), ...item.slides.slice(1).map(x => x.iconName).filter(Boolean), 'sparkle', 'star', 'heart'])].filter(n => n !== main && set[n]);
   s.iconName = main;
-  const fx = COVER_FX[item.cv];
-  item.cvIcon = fxIcon(set[main][0], pal, fx, seed);
-  item.cvIcons = [item.cvIcon, ...others.slice(0, 2).map((n, i) => fxIcon(set[n][0], pal, item.cv==='stack' ? 'glass' : fx, seed + i + 1))];
+  const fx = item.fxPick || COVER_FX[item.cv];
+  const cp = cvPalFor(item.cv, d);
+  item.cvIcon = fxIcon(set[main][0], cp, fx, seed);
+  item.cvIcons = [item.cvIcon, ...others.slice(0, 2).map((n, i) => fxIcon(set[n][0], cp, item.cv==='stack' && !item.fxPick ? 'glass' : fx, seed + i + 1))];
   // latar generatif untuk template yang memakainya (kata raksasa = mesh, lengkung = gelombang)
-  item.image = item.cv==='giant' ? genArt(set[main][0], d, FORMATS.find(f=>f.id===item.fmt).tall, 3, 'mid', seed, true)
+  item.image = item.cv==='giant' || item.cv==='gradient' ? genArt(set[main][0], d, FORMATS.find(f=>f.id===item.fmt).tall, 3, 'mid', seed, true)
     : item.cv==='arch' ? genArt(set[main][0], d, false, 5, 'top', seed, true) : '';
   item.imageKind = 'icon'; item.fx = fx;
 }
 // opts.cover=false: cover dibiarkan (foto AI); opts.onlyMissing: hanya slide yang visual AI-nya gagal/kosong.
-async function makeIconVisuals(item, shuffle){
+async function makeIconVisuals(item, shuffle, keepCover){
   const set = await loadIcons(), d = item.design || (item.design = makeDesign()), used = new Set(), pal = cvPal(d);
   // gaya ikon slide dalam: konsisten per konten (neon hanya di latar gelap)
-  const tileFx = FX_STYLES.filter(x => x !== 'neon' || lum(pal.bg) < .25);
-  if(shuffle || !item.tileFx) item.tileFx = tileFx[(shuffle ? Math.floor(Math.random()*1e6) : hashStr(item.id)) % tileFx.length];
+  const tileFx = FX_STYLES.filter(x => (x !== 'neon' || lum(pal.bg) < .25) && x !== 'glitch');
+  if(item.fxPick) item.tileFx = item.fxPick;
+  else if(shuffle || !item.tileFx) item.tileFx = tileFx[(shuffle ? Math.floor(Math.random()*1e6) : hashStr(item.id)) % tileFx.length];
   const pick = (s, hint) => {
     const c = findIcons(set, s.icon, hint).filter(n=>!used.has(n));
     const name = (shuffle ? rnd(c.slice(0,3)) : c[0]) || (used.has(ROLE_ICON[s.role]) ? 'sparkle' : ROLE_ICON[s.role]) || 'sparkle';
@@ -1420,12 +1999,13 @@ async function makeIconVisuals(item, shuffle){
     s.visual = 'icon'; if(s.v==='split'||s.v==='frame') s.v = 'icon';
     s.img = fxIcon(pick(s, s.visualPrompt), pal, item.tileFx, hashStr(item.id) + i); s.imgKind = item.tileFx==='glass' ? 'icon' : 'fx';
   });
-  await makeCover(item, shuffle);
+  await makeCover(item, shuffle, keepCover ? item.cv : undefined);
 }
 // Semua visual dibuat di browser (tanpa API gambar): cover tipografi + ikon bergaya.
 async function makeAllVisuals(item){
   if(state.stop) return;
   await makeIconVisuals(item, false).catch(e=>{ console.error(e); item.imageError = e.message; });
+  if(state.brief?.engine==='advance' && state.images) await makePhoto(item);
 }
 async function redoIcons(){
   const it = cur();
@@ -1433,9 +2013,51 @@ async function redoIcons(){
   if(state.open===it.id) refresh(); else renderCard(it,false);
 }
 async function nextCover(){
-  const it = cur(), {num} = cvSplit(it.slides[0]), pool = COVER_IDS.filter(c => c !== 'number' || num);
+  const it = cur(), {num} = cvSplit(it.slides[0]), pool = (it.photo ? COVER_IDS : TYPE_IDS).filter(c => c !== 'number' || num);
   try { await makeCover(it, false, pool[(pool.indexOf(it.cv) + 1) % pool.length]); toast('Cover: ' + COVER_NAME[it.cv]); } catch(e){ toast('Gagal: '+e.message, 5000); }
   refresh();
+}
+async function chooseCover(id){
+  const it = cur(); try { await makeCover(it, false, id); toast('Cover: ' + COVER_NAME[it.cv]); } catch(e){ toast('Gagal: '+e.message, 5000); }
+  refresh();
+}
+async function pickFx(fx){
+  const it = cur(); it.fxPick = fx || null; if(!fx) it.tileFx = null;
+  try { await makeIconVisuals(it, false, true); toast('Efek ikon: ' + (fx ? FX_LABEL[fx] : 'otomatis')); } catch(e){ toast('Gagal: '+e.message, 5000); }
+  refresh();
+}
+function pickFont(f){ const it = cur(); if(!it.design || !FONT_SET[f]) return; it.design.font = f; it.fontPick = true; refresh(); toast('Font: ' + FONT_LABEL[f]); }
+function pickAnim(a){ const it = cur(); it.anim = a; refresh(); setTimeout(playShow, 50); }
+// Pratinjau transisi: slide diputar bergantian dengan animasi pilihan (juga untuk carousel)
+let showTimer = null;
+function playShow(){
+  stopShow(); const it = cur(), box = $('showBox'); if(!it || !box) return;
+  const fmt = FORMATS.find(f=>f.id===it.fmt), w = fmt.tall ? 250 : 330; let i = 0;
+  const step = () => { box.innerHTML = `<div class="shw tr-${it.anim||'rise'}">${frame(it, i, w)}</div><div class="shc">${i+1}/${it.slides.length} · ${esc((ANIMS.find(a=>a[0]===(it.anim||'rise'))||ANIMS[0])[1])}<button class="btn soft sm" onclick="stopShow()">Tutup</button></div>`; i = (i + 1) % it.slides.length; };
+  box.classList.remove('hidden'); step(); showTimer = setInterval(step, 2600);
+}
+function stopShow(){ clearInterval(showTimer); showTimer = null; const b = $('showBox'); if(b){ b.classList.add('hidden'); b.innerHTML = ''; } }
+// Mode Advance: foto AI (Workers AI FLUX) untuk cover; gagal/kuota habis → tetap cover tipografi.
+async function makePhoto(item){
+  if(!item.imagePrompt || state.stop) return false;
+  try {
+    const fmt = FORMATS.find(f=>f.id===item.fmt);
+    const {image} = await api('/api/image', {prompt:item.imagePrompt, style:item.imgStyle||'none', variant:Math.floor(Math.random()*100), aspect:fmt.tall?'9:16':'4:5'});
+    item.photo = await shrinkImage(image, 1280, .86); delete item.photoError;
+    await makeCover(item, false);
+    return true;
+  } catch(e){
+    if(state.stop) return false;
+    item.photoError = e.message; console.warn('foto AI gagal:', e);
+    if(!state.photoWarned){ state.photoWarned = true; toast('Foto AI gagal (' + e.message + '). Konten tetap pakai cover tipografi.', 7000); }
+    return false;
+  }
+}
+async function redoPhoto(){
+  const it = cur(), btn = $('photoBtn'); if(btn){ btn.disabled = true; btn.textContent = 'Membuat foto…'; }
+  state.photoWarned = false; const ok = await makePhoto(it);
+  if(ok) toast('Foto AI dibuat: ' + COVER_NAME[it.cv]);
+  if(state.open===it.id) refresh(); else renderCard(it, false);
 }
 // Kata sandi aplikasi (hanya dipakai versi online di Cloudflare). Disimpan di browser ini saja.
 const authHeaders = () => { const p = localStorage.getItem('appPassword'); return p ? {'x-app-password':p} : {}; };
@@ -1552,11 +2174,12 @@ function renderCard(item, pending){
    6. DETAIL & KONTROL (gambar AI, acak layout, desain ulang, edit, unduh)
    ========================================================= */
 function openModal(id){ state.open = id; state.editing = false; renderModal(); $('overlay').classList.remove('hidden'); document.body.style.overflow='hidden'; }
-function closeModal(){ const it=cur(); if(it && state.editing){ renderCard(it,false); saveResults(); } state.editing=false; $('overlay').classList.add('hidden'); document.body.style.overflow=''; state.open=null; }
+function closeModal(){ stopShow(); const it=cur(); if(it && state.editing){ renderCard(it,false); saveResults(); } state.editing=false; $('overlay').classList.add('hidden'); document.body.style.overflow=''; state.open=null; }
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && state.open) closeModal(); });
 const cur = () => state.items.find(i=>i.id===state.open);
 
 function renderModal(){
+  stopShow();
   const it = cur(), fmt = FORMATS.find(f=>f.id===it.fmt);
   const ed = state.editing;
   $('modal').innerHTML = `
@@ -1565,11 +2188,20 @@ function renderModal(){
     ${it.error?`<div class="note warn">AI gagal menulis konten ini (${esc(it.error)}). Isinya draf darurat dari arahanmu: tekan "Tulis ulang (AI)".</div>`:''}
     <h3>${esc(it.title)}</h3>
     <div class="strip">${it.slides.map((_,i)=>frame(it,i,fmt.tall?190:240)).join('')}</div>
+    <div class="showbox hidden" id="showBox"></div>
+    <div class="studio">
+      <label><span>Gaya cover (${COVER_IDS.length})</span><select onchange="chooseCover(this.value)">${COVER_GROUPS.map(([gn, ids]) => `<optgroup label="${esc(gn)}">${ids.map(c => `<option value="${c}" ${it.cv===c?'selected':''} ${(c.startsWith('ph-') && !it.photo) || (c==='number' && !cvSplit(it.slides[0]).num) ? 'disabled' : ''}>${esc(COVER_NAME[c])}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <label><span>Efek ikon</span><select onchange="pickFx(this.value)"><option value="">Otomatis</option>${FX_STYLES.map(f => `<option value="${f}" ${it.fxPick===f?'selected':''}>${FX_LABEL[f]}</option>`).join('')}</select></label>
+      ${it.design?`<label><span>Font</span><select onchange="pickFont(this.value)">${Object.keys(FONT_SET).map(f => `<option value="${f}" ${it.design.font===f?'selected':''}>${FONT_LABEL[f]} · ${FONT_SET[f].name}</option>`).join('')}</select></label>`:''}
+      <label><span>Animasi</span><select onchange="pickAnim(this.value)">${ANIMS.map(([a, n]) => `<option value="${a}" ${(it.anim||'rise')===a?'selected':''}>${n}</option>`).join('')}</select></label>
+      <button class="btn soft" onclick="playShow()">▶ Putar transisi</button>
+    </div>
     <div class="controls">
       <button class="btn soft" onclick="shuffleLayout()">Acak layout</button>
       ${it.design?`<button class="btn soft" onclick="cycleFont()">Ganti font</button>`:''}
       <button class="btn soft" onclick="nextCover()">Ganti gaya cover</button>
       <button class="btn soft" onclick="redoIcons()">Acak ikon &amp; cover</button>
+      ${state.images?`<button class="btn soft" id="photoBtn" onclick="redoPhoto()">${it.photo?'Foto AI baru':'Buat foto AI'} (Advance)</button>`:''}
       ${state.ai?'<button class="btn soft" id="redesignBtn" onclick="redesign()">Tulis ulang (AI)</button>':''}
       <button class="btn soft ${ed?'on':''}" onclick="toggleEdit()">${ed?'✓ Selesai edit':'✎ Edit teks'}</button>
     </div>
@@ -1579,7 +2211,7 @@ function renderModal(){
       <button class="btn soft" onclick="downloadJSON()">Unduh script (.json)</button>
     </div>
     ${fmt.motion?'<div class="note">Video MP4 belum dirender di prototipe ini: preview di atas adalah animasi CSS. Di sistem asli dirender dengan template Remotion.</div>':''}
-    ${it.cv?`<div class="note">Cover: <b>${esc(COVER_NAME[it.cv]||it.cv)}</b> · ikon ${esc(({extrude:'3D',sticker:'stiker',glass:'kaca',riso:'risograph',neon:'neon'})[it.fx]||'')} (cover) &amp; ${esc(({extrude:'3D',sticker:'stiker',glass:'kaca',riso:'risograph',neon:'neon'})[it.tileFx]||'')} (slide) · semua dibuat di browser, tanpa API gambar.${it.design?`<br>Desain teks slide: ${esc(designLabel(it.design))}`:''}</div>`:''}
+    ${it.cv?`<div class="note">Cover: <b>${esc(COVER_NAME[it.cv]||it.cv)}</b> · ikon ${esc(FX_LABEL[it.fx]||'')} (cover) &amp; ${esc(FX_LABEL[it.tileFx]||'')} (slide) · ${it.photo?'foto cover dari Workers AI (Advance), desain lain dibuat di browser.':'semua dibuat di browser, tanpa API gambar.'}${it.photoError?` Foto AI gagal: ${esc(it.photoError)}.`:''}${it.design?`<br>Desain teks slide: ${esc(designLabel(it.design))}`:''}</div>`:''}
     ${ed?'<div class="note">Ubah teks di bawah; preview ikut berubah. Highlight = potongan persis dari teks utama yang diberi warna.</div>':''}
     <div class="box"><small>Hook</small><div>${esc(it.hook)}</div></div>
     <ol class="script">${it.slides.map((s,i)=>`<li><div>${ed?editFields(s,i):`<b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}`}<em>Layout: ${s.v?`${s.v}${s.v==='type'?' (tulisan saja, highlight: '+esc(s.hl||'-')+')':''} · teks ${s.pos}`:s.layout}${i>0&&s.visual&&s.visual!=='none'?` · Visual: ${s.iconName&&String(s.img||'').startsWith('data:image/svg')?'ikon '+esc(s.iconName):({photo:'foto baru',icon:'ikon 3D',illustration:'ilustrasi'})[s.visual]}${s.img?'':' (gagal, jadi tulisan)'} — ${esc(s.visualPrompt)}`:''}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
@@ -1691,13 +2323,15 @@ async function inlineURLs(text){
   for(const u of urls){ try{ text = text.split(u).join(await toDataURL(u)); }catch(e){ console.warn('tidak bisa disematkan:', u); } }
   return text;
 }
+const ALL_FONTS = ['Unbounded','Oswald','DM Serif Display','Playfair Display','Caveat','Space Mono','Fredoka','Plus Jakarta Sans','Bebas Neue','Archivo Black','Instrument Serif','Syne','Space Grotesk','Fraunces','Permanent Marker','Righteous'];
 async function slideToPNG(item, idx){
   const fmt = FORMATS.find(f=>f.id===item.fmt), W=1080, H=fmt.tall?1920:1350;
   // hanya @font-face yang dipakai konten ini yang disematkan (SVG lebih kecil, ekspor lebih cepat)
   const fs = it => { const f = it.design && (FONT_SET[it.design.font]||FONT_SET['sans-modern']); return f ? [f.name, f.b.includes('Fredoka')?'Fredoka':f.b.includes('Space Mono')?'Space Mono':'Plus Jakarta Sans'] : []; };
   const raw = slideHTML(item, idx, true), css0 = $('slide-css').textContent;
   // font yang dipakai: font desain + semua font yang disebut di HTML slide ini atau di aturan CSS template cover-nya
-  const used = [...fs(item), ...['Unbounded','Oswald','DM Serif Display','Playfair Display','Caveat','Space Mono','Fredoka','Plus Jakarta Sans'].filter(n => raw.includes(n) || (item.cv && idx===0 && (n==='Space Mono' || n==='Caveat')))];
+  const cvCss = item.cv && idx===0 ? css0.split('}').filter(x => x.includes('.cv-'+item.cv+' ') || x.includes('.cv-'+item.cv+'{') || x.includes('.sl.cv ')).join('}') : '';
+  const used = [...fs(item), ...ALL_FONTS.filter(n => raw.includes(n) || cvCss.includes(n))];
   const css = await inlineURLs(css0.replace(/@font-face\{[^}]*\}/g, m => used.some(n=>m.includes(`'${n}'`)) ? m : ''));
   const html = await inlineURLs(raw);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css}</style>${html}</div></foreignObject></svg>`;
@@ -1725,7 +2359,7 @@ async function checkAI(){
       const r = await fetch('/api/health', {headers:authHeaders()}); const j = await r.json();
       $('pwForm').classList.toggle('hidden', !j.locked);
       if(j.locked && localStorage.getItem('appPassword')){ $('pwMsg').textContent = 'Kata sandi salah, coba lagi.'; localStorage.removeItem('appPassword'); }
-      if(j.ai){ state.ai = true; state.images = !!j.images; state.model = j.model; pill.className='ai-pill on'; pill.innerHTML = `<i></i>Isi ditulis AI · ${esc(j.model)} · desain tanpa API gambar`; return; }
+      if(j.ai){ state.ai = true; state.images = !!j.images; state.model = j.model; pill.className='ai-pill on'; pill.innerHTML = `<i></i>Isi ditulis AI · ${esc(j.model)}${state.images?' · foto AI siap (Advance)':''}`; renderEngine(); return; }
       pill.className='ai-pill'; pill.innerHTML = `<i></i>AI belum tersambung: ${esc(j.reason||'')}`; return;
     } catch(e){}
   }
@@ -1768,7 +2402,7 @@ function quickStart(e){
 }
 function quickRef(){ carryNotes(); go(2); if(state.ai) setTimeout(()=>$('refFile').click(), 120); }
 async function init(){
-  renderLastBtn(); renderModes();
+  renderLastBtn(); renderModes(); renderEngine();
   $('refNote').textContent = `Isi konten 100% dari arahanmu, dengan ${Object.keys(ANGLE_NAMES).length} angle penyampaian. Gambar mengikuti arahan, gambar referensi, dan gaya pilihanmu.`;
   await checkAI();
 }
