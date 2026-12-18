@@ -951,11 +951,35 @@ async function redoIcons(){
 }
 // Kata sandi aplikasi (hanya dipakai versi online di Cloudflare). Disimpan di browser ini saja.
 const authHeaders = () => { const p = localStorage.getItem('appPassword'); return p ? {'x-app-password':p} : {}; };
+/* Panggilan API dengan retry: koneksi putus / 503 diulang (maks 2x, backoff eksponensial + jitter).
+   Server sendiri sudah mengulang gangguan sementara dari Workers AI, jadi 502/504 tidak diulang di sini
+   (mengulang bisa memakan kuota dua kali). Kuota harian habis (429) → panggilan AI berikutnya langsung
+   gagal selama 60 detik tanpa menghubungi server, supaya satu batch tidak menunggu puluhan request gagal. */
+let quotaBlock = null; // {until, msg}
+const wait = (ms, signal) => new Promise((res, rej) => {
+  const t = setTimeout(res, ms);
+  signal?.addEventListener('abort', () => { clearTimeout(t); rej(new DOMException('Dihentikan', 'AbortError')); }, {once:true});
+});
 async function api(url, body, signal = state.ctrl?.signal){
-  const r = await fetch(url, {method:'POST', headers:{'content-type':'application/json', ...authHeaders()}, body:JSON.stringify(body), signal});
-  const j = await r.json().catch(()=>({error:`HTTP ${r.status}`}));
-  if(!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
-  return j;
+  if(quotaBlock && Date.now() < quotaBlock.until) throw Object.assign(new Error(quotaBlock.msg), {status:429});
+  for(let attempt = 0; ; attempt++){
+    let r;
+    try {
+      r = await fetch(url, {method:'POST', headers:{'content-type':'application/json', ...authHeaders()}, body:JSON.stringify(body), signal});
+    } catch(e){
+      if(e.name === 'AbortError' || attempt >= 2) throw e.name === 'AbortError' ? e : new Error('Koneksi ke server terputus. Coba lagi.');
+      await wait(Math.min(4000, 800 * 2 ** attempt) * (0.5 + Math.random() / 2), signal); continue;
+    }
+    const j = await r.json().catch(()=>({error:`HTTP ${r.status}`}));
+    if(r.ok) return j;
+    if(r.status === 503 && attempt < 2){
+      const ra = Number(r.headers.get('retry-after'));
+      await wait(ra > 0 && ra <= 8 ? ra * 1000 : Math.min(4000, 800 * 2 ** attempt) * (0.5 + Math.random() / 2), signal); continue;
+    }
+    const msg = j.error || `HTTP ${r.status}`;
+    if(r.status === 429 && /kuota/i.test(msg)) quotaBlock = {until: Date.now() + 60_000, msg};
+    throw Object.assign(new Error(msg), {status:r.status});
+  }
 }
 async function runAI(brand, queue, upd){
   $('progLabel').textContent = 'AI menyusun ide dari arahanmu…';

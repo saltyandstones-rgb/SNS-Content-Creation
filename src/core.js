@@ -4,6 +4,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
+import { withRetry, isQuotaError, isNsfwError } from "./retry.js";
 
 export const DEFAULT_MODEL = "claude-opus-5-5";
 // Model gratis (kuota harian) di Cloudflare Workers AI, dipakai kalau tidak ada kredensial Claude.
@@ -392,8 +393,16 @@ export function polishScript(sc, brand, format, notes = "") {
  * @param {() => Promise<{file:string,text:string}[]>} opts.brandFiles      file brand .json
  * @param {string} [opts.missingKeyHint]  pesan saat kredensial Claude belum ada
  * @param {object} [opts.workersAI]  binding env.AI Cloudflare; kalau diisi (dan `client` kosong) teks ditulis Workers AI
+ * @param {object|false} [opts.retry]  opsi withRetry (src/retry.js) untuk panggilan Workers AI; false = tanpa retry
  */
-export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brandFiles, missingKeyHint, workersAI, imageAI, imageModel = DEFAULT_IMAGE_MODEL }) {
+export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brandFiles, missingKeyHint, workersAI, imageAI, imageModel = DEFAULT_IMAGE_MODEL, retry = {} }) {
+  // Gangguan sementara (rate limit per menit, 5xx, timeout) diulang dengan exponential backoff;
+  // kuota harian habis langsung gagal (dan panggilan berikutnya ditolak cepat selama 60 detik).
+  if (retry !== false) {
+    const same = workersAI && workersAI === imageAI;
+    workersAI = withRetry(workersAI, retry);
+    imageAI = same ? workersAI : withRetry(imageAI, retry);
+  }
   const keyHint = missingKeyHint || "Kredensial Claude belum diatur.";
   const useWorkersAI = !client && !!workersAI;
   if (useWorkersAI && !model.startsWith("@")) model = DEFAULT_WORKERS_AI_MODEL;
@@ -428,7 +437,7 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
       });
     } catch (err) {
       const msg = String(err?.message || err);
-      if (/3036|daily|allocation|neuron/i.test(msg))
+      if (isQuotaError(err))
         throw new HttpError(429, "Kuota AI gratis hari ini habis (reset jam 07.00 WIB). Sementara memakai template.");
       if (/JSON Mode couldn't be met/i.test(msg)) throw new HttpError(502, "Jawaban AI tidak sesuai format.");
       throw new HttpError(502, `Workers AI error: ${msg.slice(0, 160)}`);
@@ -676,8 +685,8 @@ ${arahanEnd(notes, "script", format)}`;
       aspect = "1:1";
       finalPrompt = graphicPrompt(kind, scene, palette);
     }
-    const nsfw = (err) => /NSFW|flagged|safety/i.test(String(err?.message || err));
-    const quota = (err) => /3036|daily|allocation|neuron/i.test(String(err?.message || err));
+    const nsfw = isNsfwError;
+    const quota = isQuotaError;
     let out, model = imageModel;
     try {
       out = await runImage(imageModel, finalPrompt, size, refs);
@@ -758,7 +767,7 @@ Write one paragraph of 90-150 words; do not mention people's ages.`;
       if (text.length < 40) return "";
       return /no text/i.test(text) ? text.slice(0, 1900) : `${text.slice(0, 1800)} ${NO_TEXT}`;
     } catch (err) {
-      if (/3036|daily|allocation|neuron/i.test(String(err?.message || err))) throw quotaOr(err, "Kuota");
+      if (isQuotaError(err)) throw quotaOr(err, "Kuota");
       return "";
     }
   }
@@ -821,7 +830,7 @@ Never mention the actual words, logos, or watermarks.${n ? `\nThe design will be
 
   function quotaOr(err, label) {
     const msg = String(err?.message || err);
-    if (/3036|daily|allocation|neuron/i.test(msg)) return new HttpError(429, "Kuota AI gratis hari ini habis (reset jam 07.00 WIB).");
+    if (isQuotaError(err)) return new HttpError(429, "Kuota AI gratis hari ini habis (reset jam 07.00 WIB).");
     return new HttpError(502, `${label}: ${msg.slice(0, 120)}`);
   }
 

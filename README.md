@@ -62,6 +62,12 @@ Pemakaian 17 Des 2026 (±11.400 neuron): gambar FLUX schnell ±66%, klein ±18%,
 - Cadangan FLUX schnell memakai 4 step (sebelumnya 6; 9,6 neuron per step).
 Perkiraan satu carousel: ±175 neuron (sebelumnya ±350-400 dengan semua gambar AI), jadi ±55 carousel/hari.
 
+### Rate limit & retry
+
+- **Server** (`src/retry.js`, dipasang otomatis di `createApp`): panggilan Workers AI yang gagal sementara (rate limit per menit, kapasitas penuh `3040`, 5xx, timeout, koneksi putus) diulang maksimal 3x dengan exponential backoff + jitter (±0,7 → 1,4 → 2,8 detik, maks 8 detik, ikut header `Retry-After`), dengan batas total 25 detik per panggilan. Gambar multipart (FLUX.2) di-buffer supaya bisa dikirim ulang.
+- **Tidak diulang**: kuota harian habis (`4006`/`3036`), filter keamanan (NSFW), dan error input. Setelah kuota habis, panggilan berikutnya langsung ditolak selama 60 detik tanpa menghubungi Cloudflare.
+- **Browser** (`api()` di `public/index.html`): koneksi putus / 503 diulang maks 2x; 502/504 tidak diulang (server sudah mengulang, supaya kuota tidak terpakai dua kali). Kuota habis → panggilan AI berikutnya di halaman itu langsung gagal selama 60 detik, jadi satu batch tidak menunggu puluhan request gagal.
+
 ## Cara kerjanya
 1. **Brief** (2 langkah): **arahan konten** (wajib, satu-satunya sumber isi: tema, pesan, fakta, promo, suasana), **gambar referensi** (opsional, maks 3) dan **gaya gambar** (Tanpa gaya / Ikuti referensi, Cinematic, Creative, Dynamic, Fashion, Portrait, Stock Photo, Vibrant), lalu jumlah per format (Carousel, Single image, Story, Motion, Motion Static). Knowledge brand (topik/pilar) tidak dipakai AI lagi.
 2. **Ide** (1 panggilan AI): Claude membuat judul + angle + ringkasan untuk semua slot sekaligus, supaya topiknya bervariasi.
