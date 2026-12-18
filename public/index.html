@@ -643,7 +643,7 @@ function frame(item, idx, width){
 /* =========================================================
    4. WIZARD STATE
    ========================================================= */
-const state = { imgMode:(()=>{try{return localStorage.getItem('imgMode')==='icon'?'icon':'ai'}catch(e){return 'ai'}})(), ai:false, model:'', step:0, counts:{}, refs:[], refPrompt:'', refDesign:null, refBusy:false, style:(()=>{try{return localStorage.getItem('imgStyle')||'none'}catch(e){return 'none'}})(), items:[], running:false, stop:false, open:null };
+const state = { imgMode:(()=>{try{const m=localStorage.getItem('visMode'); return ['mix','ai','icon'].includes(m)?m:'mix'}catch(e){return 'mix'}})(), ai:false, model:'', step:0, counts:{}, refs:[], refPrompt:'', refDesign:null, refBusy:false, style:(()=>{try{return localStorage.getItem('imgStyle')||'none'}catch(e){return 'none'}})(), items:[], running:false, stop:false, open:null };
 FORMATS.forEach(f=>state.counts[f.id]=0);
 const $ = id => document.getElementById(id);
 const MAX = 20;
@@ -672,18 +672,19 @@ const IMAGE_STYLES = [
   ['vibrant','Vibrant','vibrant saturated colors, bold punchy palette, bright lighting'],
 ];
 /* Visual: gambar AI (kuota Cloudflare) atau ikon Lucide + latar grafis buatan browser (tanpa kuota gambar). */
-const VIS_MODES = [['ai','Gambar AI'],['icon','Ikon saja (hemat kuota)']];
+const VIS_MODES = [['mix','Foto cover + ikon (hemat)'],['ai','Semua gambar AI'],['icon','Ikon saja (0 kuota gambar)']];
 function renderVisMode(){
   $('visChips').innerHTML = VIS_MODES.map(([id,n])=>`<button type="button" class="chip ${state.imgMode===id?'sel':''}" onclick="pickVis('${id}')">${n}</button>`).join('');
   renderStyles();
 }
-function pickVis(id){ state.imgMode = id; try{ localStorage.setItem('imgMode', id); }catch(e){} renderVisMode(); }
+function pickVis(id){ state.imgMode = id; try{ localStorage.setItem('visMode', id); }catch(e){} renderVisMode(); }
 const styleName = (id, refs) => id==='none' && refs ? 'Ikuti referensi' : (IMAGE_STYLES.find(x=>x[0]===id)||IMAGE_STYLES[0])[1];
 function renderStyles(){
   const refs = state.refs.length;
   $('styleChips').innerHTML = IMAGE_STYLES.map(([id])=>`<button type="button" class="chip ${state.style===id?'sel':''}" onclick="pickStyle('${id}')">${esc(styleName(id, refs))}</button>`).join('');
   const s = IMAGE_STYLES.find(x=>x[0]===state.style)||IMAGE_STYLES[0];
   $('styleKw').innerHTML = state.imgMode==='icon' ? 'Mode ikon: gambar AI tidak dipakai. Gaya di atas hanya menentukan font &amp; warna desain.'
+    : state.imgMode==='mix' && !refs ? `Gaya foto cover: <code>${esc(s[2])}</code> · slide lain memakai ikon gratis`
     : state.images===false && state.ai ? 'Pembuat gambar belum tersambung.'
     : s[0]==='none' && refs ? `Gaya foto, warna, dan font mengikuti ${refs} gambar referensi (gambarnya ikut dikirim ke pembuat gambar).`
     : `Prompt gaya: <code>${esc(s[2])}</code>${refs?' · warna & mood tetap dari referensi':''}`;
@@ -778,7 +779,7 @@ async function startRun(){
       // Ide gagal dibuat: semua konten jadi draf darurat dari arahan (bisa ditulis ulang AI satu per satu).
       toast('AI gagal: '+e.message, 6000); console.error(e); $('grid').innerHTML=''; state.items=[];
       queue.forEach((fmt,i)=>{ const it = newItem(brand, fmt, {angle:fmt.angles[i%fmt.angles.length]}); draftFromNotes(it, fmt, state.brief.notes, e.message); state.items.push(it); renderCard(it,false); });
-      if(state.brief.imgMode==='icon') for(const it of state.items){ await makeIconVisuals(it).catch(()=>{}); renderCard(it,false); }
+      for(const it of state.items){ await makeIconVisuals(it).catch(()=>{}); renderCard(it,false); }
       done = state.items.length; upd(done);
     }
   }
@@ -794,7 +795,7 @@ function newItem(brand, fmt, idea){
   const notes = state.brief?.notes || '';
   return {id:Math.random().toString(36).slice(2,8), brand:brand.id, fmt:fmt.id, angle:idea.angle,
     title:idea.title || notes.slice(0,80), summary:idea.summary || notes.slice(0,140), hook:'', slides:[], caption:'', image:null, source:'ai',
-    imgStyle:state.brief?.style||'none', imgRef:state.brief?.reference||'', imgMode:state.brief?.imgMode||'ai', design:makeDesign()};
+    imgStyle:state.brief?.style||'none', imgRef:state.brief?.reference||'', imgMode:state.brief?.imgMode||'mix', design:makeDesign()};
 }
 function draftFromNotes(item, fmt, notes, err){
   // Pecah arahan jadi potongan pendek supaya tiap slide beda isi (tidak mengulang arahan utuh).
@@ -908,7 +909,8 @@ function coverArt(inner, d, tall, v, pos){
     + (v===1 ? `<circle cx="${W/2}" cy="${iy+S/2}" r="${S*.66}" fill="${ac}" fill-opacity=".12" stroke="${ac}" stroke-opacity=".45" stroke-width="3"/>` : '')
     + `<g transform="translate(${ix} ${iy}) rotate(${v===1?0:v===0?-12:10} ${S/2} ${S/2}) scale(${S/24})" fill="none" stroke="${ink}" stroke-opacity="${v===1?1:.85}" stroke-width="${v===1?1.3:.9}" stroke-linecap="round" stroke-linejoin="round">${iconInk(inner, ink)}</g></svg>`);
 }
-async function makeIconVisuals(item, shuffle){
+// opts.cover=false: cover dibiarkan (foto AI); opts.onlyMissing: hanya slide yang visual AI-nya gagal/kosong.
+async function makeIconVisuals(item, shuffle, {cover = true, onlyMissing = false} = {}){
   const set = await loadIcons(), d = item.design || {}, fmt = FORMATS.find(f=>f.id===item.fmt), used = new Set();
   const pick = (s, hint) => {
     const c = findIcons(set, s.icon, hint).filter(n=>!used.has(n));
@@ -916,10 +918,12 @@ async function makeIconVisuals(item, shuffle){
     used.add(name); s.iconName = name; return set[name][0];
   };
   item.slides.forEach((s,i)=>{
+    if(onlyMissing && (i===0 ? item.image : s.img)) return;
+    if(i===0 && !cover) return;
     delete s.img; delete s.imgKind; delete s.imgError;
     if(i===0){
       const v = shuffle ? Math.floor(Math.random()*3) : Math.max(0, state.items.indexOf(item)) % 3;
-      item.image = coverArt(pick(s, item.imagePrompt || state.brief?.notes), d, fmt.tall, v, s.v==='hero' ? s.pos : 'mid'); item.imageKind = 'icon'; delete item.imageError;
+      item.image = coverArt(pick(s, item.imagePrompt || state.brief?.notes), d, fmt.tall, v, s.v==='hero' ? s.pos : 'mid'); item.imageKind = 'icon';
       return;
     }
     if(!s.visual || s.visual==='none') return;
@@ -927,6 +931,18 @@ async function makeIconVisuals(item, shuffle){
     s.img = iconTile(pick(s, s.visualPrompt), d); s.imgKind = 'icon';
   });
   pickCover(item);
+}
+// Visual satu konten sesuai mode hemat kuota: 'mix' (bawaan) foto AI hanya di cover + ikon gratis di slide dalam,
+// 'ai' semua visual dari AI, 'icon' tanpa gambar AI. Gambar AI yang gagal diganti ikon, bukan dibiarkan kosong.
+async function makeAllVisuals(item, variant){
+  const mode = item.imgMode || 'mix';
+  if(mode!=='icon' && state.images && !state.stop){
+    await makeImage(item, variant);
+    if(mode==='ai' && !state.stop) await makeVisuals(item);
+  }
+  if(state.stop) return;
+  if(mode==='ai') await makeIconVisuals(item, false, {onlyMissing:true}).catch(()=>{});
+  else await makeIconVisuals(item, false, {cover: !item.image || item.imageKind==='icon'}).catch(e=>{ item.imageError = item.imageError || e.message; });
 }
 async function redoIcons(){
   const it = cur();
@@ -961,13 +977,12 @@ async function runAI(brand, queue, upd){
         const {script} = await api('/api/script', {format:fmt, notes, reference:item.imgRef,
           idea:{angle:item.angle, title:item.title, summary:item.summary}});
         applyAIScript(item, fmt, script);
-        if(item.imgMode==='icon'){ if(!state.stop) await makeIconVisuals(item).catch(e=>{ item.imageError = e.message; }); }
-        else if(state.images && !state.stop){ await makeImage(item, (state.brief.shotStart||0) + state.items.indexOf(item)); await makeVisuals(item); }
+        if(!state.stop) await makeAllVisuals(item, (state.brief.shotStart||0) + state.items.indexOf(item));
       } catch(e){
         if(state.stop) continue;
         failed++; console.error(e);
         draftFromNotes(item, fmt, notes, e.message);
-        if(item.imgMode==='icon') await makeIconVisuals(item).catch(()=>{});
+        await makeIconVisuals(item).catch(()=>{}); // draf darurat tetap dapat cover grafis & ikon (0 kuota)
       }
       if(state.stop && !item.slides.length) continue;
       renderCard(item, false); upd(++done);
@@ -1041,9 +1056,9 @@ function renderModal(){
     <div class="controls">
       <button class="btn soft" onclick="shuffleLayout()">Acak layout</button>
       ${it.design?`<button class="btn soft" onclick="cycleFont()">Ganti font</button>`:''}
-      ${it.imgMode==='icon'?`<button class="btn soft" onclick="redoIcons()">Ganti ikon</button>`:''}
+      ${it.imgMode!=='ai'||it.slides.some(s=>s.iconName)?`<button class="btn soft" onclick="redoIcons()">Ganti ikon</button>`:''}
       ${state.images&&it.imagePrompt?`<button class="btn soft" id="imgBtn" onclick="redoImage()">${it.imageKind==='icon'?'Pakai foto AI di cover':it.image?'Ganti gambar cover (AI)':'Buat gambar (AI)'}</button>`:''}
-      ${state.images&&it.imgMode!=='icon'&&it.slides.some((s,i)=>i>0&&s.visual&&s.visual!=='none')?`<button class="btn soft" id="visBtn" onclick="redoVisuals()">Ganti visual slide (AI)</button>`:''}
+      ${state.images&&it.imgMode==='ai'&&it.slides.some((s,i)=>i>0&&s.visual&&s.visual!=='none')?`<button class="btn soft" id="visBtn" onclick="redoVisuals()">Ganti visual slide (AI)</button>`:''}
       ${state.ai?'<button class="btn soft" id="redesignBtn" onclick="redesign()">Tulis ulang (AI)</button>':''}
       <button class="btn soft ${ed?'on':''}" onclick="toggleEdit()">${ed?'✓ Selesai edit':'✎ Edit teks'}</button>
     </div>
@@ -1053,12 +1068,12 @@ function renderModal(){
       <button class="btn soft" onclick="downloadJSON()">Unduh script (.json)</button>
     </div>
     ${fmt.motion?'<div class="note">Video MP4 belum dirender di prototipe ini: preview di atas adalah animasi CSS. Di sistem asli dirender dengan template Remotion.</div>':''}
-    ${it.imageError?`<div class="note warn">Gambar belum berhasil dibuat (${esc(it.imageError)}). Slide memakai desain tanpa gambar.</div>`:''}
+    ${it.imageError?`<div class="note warn">Foto AI belum berhasil dibuat (${esc(it.imageError)}). ${it.imageKind==='icon'?'Cover memakai grafis ikon (gratis); tekan "Pakai foto AI di cover" untuk mencoba lagi.':'Slide memakai desain tanpa gambar.'}</div>`:''}
     ${it.imageKind==='icon'?`<div class="note">Mode ikon: tanpa gambar AI (0 kuota gambar). Ikon dari Lucide · cover: <b>${esc(it.slides[0]?.iconName||'')}</b>${it.design?`<br>Desain teks: ${esc(designLabel(it.design))}`:''}</div>`:''}
     ${it.imagePrompt&&it.imageKind!=='icon'?`<div class="note">Gambar · gaya <b>${esc(styleName(it.imgStyle||'none', it.imgRef))}</b>${it.imageRefs?` · meniru ${it.imageRefs} gambar referensi`:it.imgRef?' · + prompt referensi':''}${it.imageAspect?` · rasio ${it.imageAspect}`:''}${it.imageShot?` · shot: ${esc(it.imageShot)}`:''}${it.design?`<br>Desain teks: ${esc(designLabel(it.design))}`:''}<br>${esc(it.imageFinal||it.imagePrompt)}</div>`:''}
     ${ed?'<div class="note">Ubah teks di bawah; preview ikut berubah. Highlight = potongan persis dari teks utama yang diberi warna.</div>':''}
     <div class="box"><small>Hook</small><div>${esc(it.hook)}</div></div>
-    <ol class="script">${it.slides.map((s,i)=>`<li><div>${ed?editFields(s,i):`<b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}`}<em>Layout: ${s.v?`${s.v}${s.v==='type'?' (tulisan saja, highlight: '+esc(s.hl||'-')+')':''} · teks ${s.pos}`:s.layout}${i>0&&s.visual&&s.visual!=='none'?` · Visual: ${s.iconName&&s.imgKind==='icon'&&it.imageKind==='icon'?'ikon '+esc(s.iconName):({photo:'foto baru',icon:'ikon 3D',illustration:'ilustrasi'})[s.visual]}${s.img?'':' (gagal, jadi tulisan)'} — ${esc(s.visualPrompt)}`:''}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
+    <ol class="script">${it.slides.map((s,i)=>`<li><div>${ed?editFields(s,i):`<b>${esc(s.stat?s.stat+' — ':'')}${esc(s.headline)}</b>${s.body?`<span>${esc(s.body)}</span>`:''}${s.items?`<span>${s.items.map(esc).join(' · ')}</span>`:''}`}<em>Layout: ${s.v?`${s.v}${s.v==='type'?' (tulisan saja, highlight: '+esc(s.hl||'-')+')':''} · teks ${s.pos}`:s.layout}${i>0&&s.visual&&s.visual!=='none'?` · Visual: ${s.iconName&&String(s.img||'').startsWith('data:image/svg')?'ikon '+esc(s.iconName):({photo:'foto baru',icon:'ikon 3D',illustration:'ilustrasi'})[s.visual]}${s.img?'':' (gagal, jadi tulisan)'} — ${esc(s.visualPrompt)}`:''}${s.motion?' · Motion: '+esc(s.motion):''}${s.src?' · '+esc(s.src):''}</em></div></li>`).join('')}</ol>
     <div class="box"><small>Caption</small>${ed?`<textarea class="ed-cap" oninput="editCaption(this.value)">${esc(it.caption)}</textarea>`:`<div style="font-weight:400;white-space:pre-wrap;font-size:13px">${esc(it.caption)}</div>`}</div>`;
 }
 
@@ -1151,7 +1166,7 @@ async function redesign(){
       const {script} = await api('/api/script', {format:fmt, previous:it.source==='ai'?it.hook:'', notes:state.brief?.notes||'', reference:it.imgRef||'',
         idea:{angle:it.angle, title:it.title, summary:it.summary}});
       applyAIScript(it, fmt, script);
-      if(state.images){ if(btn) btn.textContent='Membuat gambar…'; await makeImage(it); await makeVisuals(it); }
+      if(btn) btn.textContent='Membuat gambar…'; await makeAllVisuals(it);
       if(state.open===it.id) refresh(); else renderCard(it,false);
       toast('Ditulis ulang oleh AI');
     } catch(e){ toast('AI gagal: '+e.message, 5000); if(btn){ btn.disabled=false; btn.textContent='Tulis ulang (AI)'; } }

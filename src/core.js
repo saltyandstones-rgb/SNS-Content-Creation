@@ -132,6 +132,15 @@ ${ROLE_GUIDE}`,
   ];
 }
 
+// Versi ringkas untuk tahap ide: cukup katalog angle + gaya bahasa (aturan slide/caption baru dipakai saat script).
+// Hemat ±60% token input per panggilan ide.
+function systemPromptLite(knowledgeFiles) {
+  const angles = knowledgeFiles.find((f) => f.file === "angles.md")?.text || "";
+  return `Kamu copywriter senior agency konten sosmed Indonesia. Tulis ide konten dengan bahasa casual ala kreator (pakai "kamu", gaul ringan), bukan bahasa iklan kaku. Jangan mengarang angka, klien, atau berita.
+
+${angles}`;
+}
+
 // Dipakai halaman (tanpa pilihan brand): konten tanpa nama/handle brand, semua dari arahan.
 export const NEUTRAL_BRAND = { id: "umum", name: "", handle: "", color: "#ff5a36", desc: "", cta: "", audience: "", tone: [], avoid: [], hashtags: [], topics: [] };
 
@@ -401,19 +410,18 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
 
   // Workers AI: mode JSON bebas + contoh format di prompt, lalu dirapikan (`normalize`) dan divalidasi zod.
   // (Mode json_schema yang ketat membuat model kecil menjawab array kosong atau mengulang tanpa henti.)
-  async function askWorkersAI({ schema, userText, normalize, example }) {
-    const system = systemPrompt(await knowledgeFiles())
-      .map((b) => b.text)
-      .join("\n");
+  async function askWorkersAI({ schema, userText, normalize, example, lite = false, maxTokens = 1800 }) {
+    const kb = await knowledgeFiles();
+    const system = lite ? systemPromptLite(kb) : systemPrompt(kb).map((b) => b.text).join("\n");
     let out;
     try {
       out = await workersAI.run(model, {
         messages: [
-          { role: "system", content: `${system}\n\nSelalu tulis dalam bahasa Indonesia casual ala kreator sosmed (ngobrol, pakai "kamu", gaul ringan seperti gak/banget/sih/nih), bukan bahasa iklan kaku. Jawab HANYA dengan JSON sesuai skema.` },
+          { role: "system", content: `${system}\n\nJawab HANYA dengan JSON sesuai skema.` },
           { role: "user", content: `${userText}\n\nJawab dengan SATU objek JSON persis berformat seperti contoh ini (ganti isinya, jangan ada teks lain):\n${example}` },
         ],
         response_format: { type: "json_object" },
-        max_tokens: 1800, // batasi supaya jawaban yang macet mengulang tidak menghabiskan kuota
+        max_tokens: maxTokens, // batasi supaya jawaban yang macet mengulang tidak menghabiskan kuota
         temperature: 0.6,
         // Gemma/Qwen: matikan mode "berpikir" supaya cepat & hemat kuota.
         ...(/gemma|qwen/i.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : {}),
@@ -439,8 +447,8 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
     return { data: parsed.data, usage: out?.usage };
   }
 
-  async function askClaude({ schema, userText, effort = "medium", normalize, example }) {
-    if (useWorkersAI) return askWorkersAI({ schema, userText, normalize, example });
+  async function askClaude({ schema, userText, effort = "medium", normalize, example, lite, maxTokens }) {
+    if (useWorkersAI) return askWorkersAI({ schema, userText, normalize, example, lite, maxTokens });
     const response = await client.beta.messages.parse({
       model,
       max_tokens: 16000,
@@ -495,13 +503,15 @@ ${arahanEnd(notes, "ide")}`;
     const example = JSON.stringify({
       ideas: slots.map((sl) => ({ slot: sl.slot, angle: sl.angles[0], title: "<judul, maks 12 kata>", summary: "<1 kalimat, maks 20 kata>" })),
     });
-    let { data, usage } = await askClaude({ schema, userText, normalize, example });
-    // Pemeriksaan: mayoritas ide harus memuat kata kunci khas arahan. Kalau tidak, minta ulang sekali.
+    const ideaOpts = { lite: true, maxTokens: Math.min(1800, 150 + 80 * slots.length) }; // ±60 token per ide
+    let { data, usage } = await askClaude({ schema, userText, normalize, example, ...ideaOpts });
+    // Pemeriksaan: mayoritas ide harus memuat kata kunci khas arahan. Kalau lebih dari separuh melenceng, minta ulang sekali
+    // (ulang = token input penuh lagi, jadi tidak dipakai untuk 1 ide yang sedikit melenceng).
     const keys = arahanKeywords(notes, brand);
     const offIdeas = (d) => d.ideas.filter((x) => !hitsArahan(`${x.title} ${x.summary}`, keys, 2));
-    if (keys.length && offIdeas(data).length) {
+    if (keys.length && offIdeas(data).length * 2 > data.ideas.length) {
       const off = offIdeas(data).map((x) => `"${x.title}"`).join(", ");
-      const retry = await askClaude({ schema, normalize, example, userText: `${userText}\n\nTEGURAN: ide ini tidak menjalankan arahan konten: ${off}. Ulangi semua ide; tiap judul/ringkasan harus jelas membahas arahan (mis. menyebut: ${keys.slice(0, 6).join(", ")}).` }).catch(() => null);
+      const retry = await askClaude({ schema, normalize, example, ...ideaOpts, userText: `${userText}\n\nTEGURAN: ide ini tidak menjalankan arahan konten: ${off}. Ulangi semua ide; tiap judul/ringkasan harus jelas membahas arahan (mis. menyebut: ${keys.slice(0, 6).join(", ")}).` }).catch(() => null);
       if (retry && offIdeas(retry.data).length < offIdeas(data).length) ({ data, usage } = retry);
     }
     // Satu ide per slot: slot kembar/salah dipindah ke slot yang masih kosong. Slot yang tetap kosong
@@ -568,7 +578,7 @@ Ketentuan:
   visualPrompt: deskripsi visual dalam BAHASA INGGRIS (maks 15 kata, objek konkret, tanpa tulisan/angka), kosongkan kalau visual "none".
 - icon: untuk SEMUA slide (termasuk slide pertama), 1-2 kata BAHASA INGGRIS untuk ikon garis sederhana yang paling mewakili isi slide itu, gaya nama ikon Lucide (contoh: snowflake, shopping-bag, clock, gift, map-pin, sparkles, heart). Pakai kata benda umum dan konkret (jacket, luggage, coffee), bukan konsep abstrak.
 - imagePrompt: deskripsi gambar untuk cover dalam BAHASA INGGRIS (maks 60 kata) yang memvisualkan ${cleanNotes(notes) ? "arahan konten" : "isi konten"} lewat adegan khas untuk ide/judul ini: objek/produk, setting, aksi atau momen, suasana. Jangan tulis gaya foto, lensa, atau sudut kamera (ditambahkan terpisah sesuai gaya pilihan tim). BUKAN kartun. Jangan sebut kata/tulisan/angka/logo yang harus muncul di gambar, dan hindari layar berisi tulisan.${ref ? `\n- Tim melampirkan GAMBAR REFERENSI, terjemahannya: "${ref}". imagePrompt memakai subjek/produk dan suasana yang senada dengan referensi ini, TAPI adegannya khas untuk konten ini (setting, aksi, momen berbeda dari referensi). Jangan menulis gaya foto/kamera di imagePrompt; gaya ditambahkan terpisah.` : ""}
-- Gaya bahasa: casual ala kreator sosmed Indonesia yang lagi works sekarang (ngobrol, "kamu", gaul ringan: gak, udah, banget, sih, nih). Hook pakai pola yang bikin berhenti scroll (POV:, Jujur ya, Ternyata, Gak ada yang bilang…). Hindari bahasa iklan kaku (Anda, dapatkan, solusi terbaik).
+- Gaya bahasa & hook: ikuti aturan copywriting di knowledge base.
 - motion: ${format.motion ? "arahan animasi singkat per slide (contoh: 'headline masuk dari bawah, gambar membesar pelan')." : 'isi "" (bukan konten motion).'}
 - hashtags tanpa tanda #.
 ${arahanEnd(notes, "script", format)}`;
@@ -628,7 +638,8 @@ ${arahanEnd(notes, "script", format)}`;
     // Pemeriksaan arahan: slide & caption harus memuat kata kunci khas arahan. Kalau tidak, tulis ulang sekali.
     const keys = arahanKeywords(notes, brand);
     const scriptText = (d) => [d.hook, ...d.slides.flatMap((x) => [x.headline, x.body, ...x.items]), d.caption].join(" ");
-    if (keys.length && !hitsArahan(scriptText(data), keys, 2)) {
+    // Hanya kalau sama sekali tidak menyebut arahan (tulis ulang = ±3.000 token input lagi).
+    if (keys.length && countHits(scriptText(data), keys) === 0) {
       const retry = await askClaude({
         schema,
         normalize,
@@ -676,7 +687,7 @@ ${arahanEnd(notes, "script", format)}`;
       console.error("klein gagal, pakai cadangan:", String(err?.message || err).slice(0, 200));
       try {
         model = FALLBACK_IMAGE_MODEL;
-        out = await imageAI.run(FALLBACK_IMAGE_MODEL, { prompt: finalPrompt.slice(0, 2000), steps: 6 });
+        out = await imageAI.run(FALLBACK_IMAGE_MODEL, { prompt: finalPrompt.slice(0, 2000), steps: 4 }); // 9,6 neuron per step
       } catch (err2) {
         if (nsfw(err2)) throw new HttpError(422, "Filter keamanan pembuat gambar menolak prompt ini. Ubah arahan atau prompt referensinya, lalu coba lagi.");
         throw quotaOr(err2, "Gagal membuat gambar");
