@@ -56,7 +56,7 @@ Project Vercel tersambung ke repo GitHub: push ke `main` = production, push ke b
 
 ### Hemat kuota Workers AI (10.000 neuron/hari)
 Pemakaian 17 Des 2026 (±11.400 neuron): gambar FLUX schnell ±66%, klein ±18%, teks Gemma ±16%. Penghematan yang dipasang:
-- Mode visual bawaan **Desain grafis (tanpa API gambar)**: cover & visual digambar di browser (0 neuron). Mode **Foto AI di cover** (±104 neuron per konten) dan **Semua gambar AI** tetap bisa dipilih.
+- Visual selalu dibuat di browser (cover tipografi + ikon bergaya), jadi 0 neuron untuk gambar. Mode foto AI sudah dihapus dari halaman.
 - Teks ditulis Groq lebih dulu kalau `GROQ_API_KEY` ada, jadi kuota Workers AI tidak terpakai untuk teks selama Groq jalan.
 - Tahap ide memakai system prompt ringkas (katalog angle saja, ±830 token, sebelumnya ±2.100) dan `max_tokens` sesuai jumlah ide.
 - `knowledge/copywriting.md` dipadatkan (aturan sama, ±40% lebih pendek); aturan gaya bahasa tidak diulang di prompt.
