@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createApp, parseBrandFiles, polishScript, cleanDesign } from "../src/core.js";
+import { createApp, parseBrandFiles, polishScript, cleanDesign, inlineBrand, NEUTRAL_BRAND } from "../src/core.js";
 import { handleApiRequest } from "../src/gate.js";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -333,4 +333,15 @@ test("gambar ikon 3D / ilustrasi: persegi 512, tanpa referensi, warna dari desai
   assert.match(img.calls[1].prompt, /^Flat editorial vector illustration of two coats compared/);
   assert.equal(il.status, 200);
   assert.equal((await app.handleApi("POST", "/api/image", async () => ({ prompt: "x", kind: "video" }))).status, 400);
+});
+
+test("Brand Kit dari browser dibersihkan sebelum masuk prompt", () => {
+  assert.equal(inlineBrand(null), NEUTRAL_BRAND);
+  assert.equal(inlineBrand({ name: "   " }), NEUTRAL_BRAND);
+  const b = inlineBrand({ name: "Kopi Senja", handle: "kopisenja", color: "red", desc: "x".repeat(500), tone: "santai, hangat ,", hashtags: "#kopisenja, kopibandung" });
+  assert.equal(b.name, "Kopi Senja");
+  assert.equal(b.color, NEUTRAL_BRAND.color);
+  assert.equal(b.desc.length, 300);
+  assert.deepEqual(b.tone, ["santai", "hangat"]);
+  assert.ok(b.hashtags.every((h) => !h.startsWith("#")));
 });

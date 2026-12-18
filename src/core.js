@@ -145,6 +145,29 @@ ${angles}`;
 // Dipakai halaman (tanpa pilihan brand): konten tanpa nama/handle brand, semua dari arahan.
 export const NEUTRAL_BRAND = { id: "umum", name: "", handle: "", color: "#ff5a36", desc: "", cta: "", audience: "", tone: [], avoid: [], hashtags: [], topics: [] };
 
+/** Profil brand dari Brand Kit di halaman (disimpan di browser tim, dikirim per permintaan). Dirapikan & dibatasi
+ *  panjangnya karena datang dari klien; tanpa nama brand → profil netral. */
+export function inlineBrand(b) {
+  if (!b || typeof b !== "object") return NEUTRAL_BRAND;
+  const t = (v, n = 120) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+  const list = (v, n = 12, m = 40) => (Array.isArray(v) ? v : String(v ?? "").split(/[,\n]/)).map((x) => t(x, m)).filter(Boolean).slice(0, n);
+  const name = t(b.name, 60);
+  if (!name) return NEUTRAL_BRAND;
+  return {
+    ...NEUTRAL_BRAND,
+    id: "kit",
+    name,
+    handle: t(b.handle, 40),
+    color: /^#[0-9a-f]{6}$/i.test(String(b.color || "")) ? b.color : NEUTRAL_BRAND.color,
+    desc: t(b.desc, 300),
+    cta: t(b.cta, 80),
+    audience: t(b.audience, 200),
+    tone: list(b.tone),
+    avoid: list(b.avoid),
+    hashtags: list(b.hashtags, 8, 40).map((h) => h.replace(/^#+/, "").replace(/\s+/g, "")).filter(Boolean),
+  };
+}
+
 function brandBlock(brand) {
   if (!brand.name)
     return `Tidak ada profil brand. Nama brand/produk, sasaran, nada, dan ajakan (CTA) diambil dari arahan konten tim; kalau arahan tidak menyebut nama brand, jangan mengarang nama. Jangan mengarang angka, nama klien, atau berita yang tidak tertulis di arahan.`;
@@ -905,7 +928,7 @@ Never mention the actual words, logos, or watermarks.${n ? `\nThe design will be
           throw new HttpError(400, "Daftar angle tidak valid.");
         if (!body.slots.every((s) => Number.isInteger(s?.slot) && Array.isArray(s.angles) && s.angles.length))
           throw new HttpError(400, "Data slot tidak valid.");
-        const brand = body.brandId ? await getBrand(body.brandId) : NEUTRAL_BRAND;
+        const brand = body.brand ? inlineBrand(body.brand) : body.brandId ? await getBrand(body.brandId) : NEUTRAL_BRAND;
         return { status: 200, json: await generateIdeas({ ...body, brand }) };
       }
       if (method === "POST" && pathname === "/api/script") {
@@ -913,7 +936,7 @@ Never mention the actual words, logos, or watermarks.${n ? `\nThe design will be
         requireFields(body, ["idea", "format"]);
         const n = body.format?.slides;
         if (!Number.isInteger(n) || n < 1 || n > 10) throw new HttpError(400, "Jumlah slide harus 1-10.");
-        const brand = body.brandId ? await getBrand(body.brandId) : NEUTRAL_BRAND;
+        const brand = body.brand ? inlineBrand(body.brand) : body.brandId ? await getBrand(body.brandId) : NEUTRAL_BRAND;
         return { status: 200, json: await generateScript({ ...body, brand }) };
       }
       if (method === "POST" && pathname === "/api/image") {

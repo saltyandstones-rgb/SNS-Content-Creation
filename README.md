@@ -10,7 +10,14 @@ Semua isi aplikasi ada di repo ini. Alurnya:
 2. Cek di link preview.
 3. Gabungkan ke `main` → https://sns-content-creation.vercel.app ikut berubah dalam ±1 menit.
 
-Aturan menulis ada di `knowledge/*.md`, tampilan & template desain di `public/index.html`. Halaman tidak lagi memakai data brand: semua isi dari arahan konten.
+Aturan menulis ada di `knowledge/*.md`, tampilan & template desain di `public/index.html`. Data brand diatur lewat **Brand Kit** di halaman (lihat di bawah), bukan file di repo.
+
+## Brand Kit (banyak brand)
+Di Langkah 1 ada baris **Brand**: pilih brand yang sudah ada, **+ Brand baru**, atau **Tanpa brand**.
+- Isi: nama, handle, bidang/produk, target audiens, gaya bahasa, kata/klaim yang dilarang, hashtag wajib, CTA standar, logo, 3 warna (latar, teks, aksen), dan font judul. Pratinjau cover & slide berubah langsung.
+- **Logo** (PNG/JPG/WebP/SVG, maks 3 MB) dikecilkan ke 320px di browser, lalu warna dominannya diambil jadi pilihan palet (aksen otomatis ikut logo kalau belum diubah). Logo tampil di pojok setiap slide dan ikut ke PNG.
+- Profil teks (tanpa logo) dikirim ke AI sebagai `brand` di `/api/ideas` & `/api/script`, dibersihkan server oleh `inlineBrand` (`src/core.js`). Warna & font dipakai desain; hasil lama menyimpan salinan brand-nya sendiri.
+- Disimpan di **browser ini** (localStorage), tidak di server. Untuk berbagi ke tim/perangkat lain: **Ekspor semua (.json)** lalu **Impor** di perangkat lain.
 
 ## Menjalankan lokal
 Butuh Node.js 22+.
@@ -103,8 +110,8 @@ Hasil racikan terakhir disimpan di browser, jadi kalau halaman tertutup atau dim
 
 Semua file di `knowledge/` dibaca ulang setiap permintaan, jadi bisa diedit tanpa restart server.
 
-## Data brand (tidak dipakai halaman)
-`knowledge/brands/*.json` masih dibaca API (`brandId` opsional di `/api/ideas` & `/api/script`), tapi halaman tidak lagi punya langkah pilih brand: semua konten memakai brand netral dan isinya 100% dari arahan.
+## Data brand lama (tidak dipakai halaman)
+`knowledge/brands/*.json` masih dibaca API (`brandId` opsional di `/api/ideas` & `/api/script`), tapi halaman memakai Brand Kit (`brand` di body permintaan) atau brand netral.
 
 ## Dokumen
 1. [Analisa video contoh](docs/01-analisa-video.md) — apa yang terjadi di video, transkrip, dan apa yang aku tangkap (+ pertanyaan konfirmasi)

@@ -215,6 +215,30 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
   }
+  /* Brand Kit */
+  .bk-chip{display:inline-flex;align-items:center;gap:7px}
+  .bk-chip i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+  .bk-chip img{height:16px;width:auto;max-width:40px;object-fit:contain}
+  .bk-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:14px}
+  @media (max-width:720px){.bk-grid{grid-template-columns:1fr}}
+  .bk-f{display:block;margin-bottom:10px}
+  .bk-f span{display:block;font-size:12px;font-weight:700;color:#bdb8c9;margin-bottom:5px}
+  .bk-f input,.bk-f textarea,.bk-f select{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:0;box-shadow:inset 0 0 0 1px var(--glass-b);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;font-size:14px;resize:vertical}
+  .bk-f textarea{margin:0;display:block;min-height:0}
+  .bk-f select option{background:#15141b}
+  .bk-logo{height:110px;border-radius:16px;background:repeating-conic-gradient(rgba(255,255,255,.06) 0 25%,transparent 0 50%) 0 0/16px 16px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px var(--glass-b);margin-bottom:8px}
+  .bk-logo img{max-height:86px;max-width:80%;object-fit:contain}
+  .bk-logo span{font-size:13px;opacity:.6}
+  .bk-row{display:flex;gap:8px;margin-bottom:6px}
+  .bk-note{font-size:12px;opacity:.65;margin:4px 0 12px}
+  .bk-note.warn{color:#ffb86b;opacity:1}
+  .bk-c{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:13px}
+  .bk-c>span{width:48px;font-weight:700;color:#bdb8c9}
+  .bk-c input[type=color]{width:34px;height:30px;border:0;background:none;padding:0;cursor:pointer}
+  .bk-c code{font-size:12px;opacity:.7;width:64px}
+  .bk-sw{display:flex;gap:5px;flex-wrap:wrap}
+  .bk-sw button{width:20px;height:20px;border-radius:6px;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);cursor:pointer}
+  .bk-prev{display:flex;gap:10px;margin-top:8px}
 </style>
 
 <!-- CSS desain slide. Disimpan terpisah supaya bisa ikut disematkan saat ekspor PNG. -->
@@ -476,6 +500,9 @@
 /* lengkung */
 .cv-arch .archw{position:absolute;left:150px;right:150px;border-radius:400px 400px 0 0;overflow:hidden;background:var(--soft)}
 .cv-arch .archi{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.85}
+.sl.d .meta span{display:inline-flex;align-items:center}
+.sl.d .meta .lg{height:46px;width:auto;max-width:220px;object-fit:contain;margin-right:16px}
+.cv-chat .chathd .av{width:74px;height:74px;border-radius:50%;object-fit:contain;background:#fff;padding:8px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -515,7 +542,9 @@
     <div class="kicker center">Langkah 1</div>
     <h2 class="q">Mau konten <em>tentang apa?</em></h2>
     <div class="panel">
-      <label class="arahan-l" for="notes">Arahan konten <span>wajib · kunci utama semua konten</span></label>
+      <div class="pill-l" style="border-top:0">Brand <span id="brandHint"></span></div>
+      <div class="chips" id="brandChips"></div>
+      <label class="arahan-l" for="notes" style="border-top:1px solid var(--line)">Arahan konten <span>wajib · kunci utama semua konten</span></label>
       <textarea id="notes" class="arahan" oninput="checkNotes()" placeholder="Tulis tema, pesan, promo, atau suasana yang diinginkan. Contoh: &quot;Promo gratis setup akun iklan sampai akhir bulan, tekankan hemat waktu buat owner yang sibuk. Suasana tenang, profesional.&quot;"></textarea>
       <!-- Gambar referensi dimatikan sementara (dibaca AI vision Cloudflare). Aktifkan lagi: hapus style display:none. -->
       <div id="refSection" style="display:none">
@@ -558,6 +587,7 @@
   </section>
 </div>
 
+<div class="overlay hidden" id="bkOverlay" onclick="if(event.target===this)closeKit()"><div class="modal" id="bkModal"></div></div>
 <div class="overlay hidden" id="overlay" onclick="if(event.target===this)closeModal()">
   <div class="modal" id="modal"></div>
 </div>
@@ -568,7 +598,7 @@
    ========================================================= */
 // Tanpa pilihan brand: semua konten memakai identitas netral (tanpa nama/handle di slide).
 const DEFAULT_BRAND = {id:'umum', name:'', handle:'', color:'#ff5a36', cta:'', hashtags:[]};
-const brandOf = () => DEFAULT_BRAND;
+const brandOf = b => (b && typeof b === 'object') ? {...DEFAULT_BRAND, ...b} : DEFAULT_BRAND; // item.brand = snapshot Brand Kit
 
 const FORMATS = [
   {id:'carousel', name:'Carousel', plat:'Feed Instagram', slides:5, tall:false, motion:false, angles:['tips','relatable','studi']},
@@ -670,7 +700,9 @@ const STYLE_DESIGN = {
 function makeDesign(brief){
   const b = brief || state.brief || {};
   if(b.design) return {...b.design};                    // dari gambar referensi: konsisten di semua konten
-  const base = rnd(STYLE_DESIGN[b.style] || STYLE_DESIGN.none);
+  let base = rnd(STYLE_DESIGN[b.style] || STYLE_DESIGN.none);
+  // Brand Kit: warna & font brand menggantikan warna/font preset gaya (tata letak tetap dimainkan)
+  if(b.kitDesign) base = {...base, font:b.kitDesign.font, textColor:b.kitDesign.text, bgColor:b.kitDesign.bg, accentColor:b.kitDesign.accent, case:b.kitDesign.font==='sans-condensed'?'upper':'normal'};
   // tanpa referensi: posisi & perataan teks dimainkan per konten
   return {...base, textPosition: Math.random()<.5 ? base.textPosition : rnd(['top','center','bottom']), align: Math.random()<.6 ? base.align : rnd(['left','center'])};
 }
@@ -738,7 +770,7 @@ function designHTML(item, idx, still){
   else if(v==='frame') bg = `<div class="frm ph"><div style="background-image:${u(img)}"></div></div>`;
   else if(v==='icon') bg = `<div class="card ph ${s.imgKind==='illustration'?'ill':''} ${s.imgKind==='fx'?'fx':''}" style="background-image:${u(img)}"></div>`;
   else bg = `<div class="ghost">${s.role==='quote'?'“':s.role==='list'?'✓':s.role==='cta'?'→':String(s.n||idx).padStart(2,'0')}</div>`;
-  const meta = `<div class="meta"><span>${esc(brand.name)}</span><span>${total>1?`${idx+1}/${total}`:''}</span></div>`;
+  const meta = `<div class="meta"><span>${brand.logo?`<img class="lg" src="${brand.logo}" alt=""/>`:''}${esc(brand.name)}</span><span>${total>1?`${idx+1}/${total}`:''}</span></div>`;
   const swipe = idx<total-1 ? '<div class="swipe">Geser →</div>' : '';
   return `<div class="${cls}" style="${designVars(d, v==='type' && s.inv)}">${bg}<div class="lay"><div class="tx">${tx}</div></div>${meta}${swipe}</div>`;
 }
@@ -748,6 +780,150 @@ function frame(item, idx, width){
   const fmt = FORMATS.find(f=>f.id===item.fmt);
   const h = fmt.tall?1920:1350, k = width/1080;
   return `<div style="width:${width}px;height:${Math.round(h*k)}px;position:relative;overflow:hidden"><div style="transform:scale(${k});transform-origin:0 0;position:absolute;left:0;top:0">${slideHTML(item, idx, width<120)}</div></div>`;
+}
+
+/* =========================================================
+   BRAND KIT: profil brand disimpan di browser ini (localStorage), bisa banyak brand.
+   Dipakai untuk: warna & font desain, logo di slide, nama/handle/CTA, dan profil brand untuk AI
+   (bidang, audiens, gaya bahasa, kata terlarang, hashtag wajib). Ekspor/impor .json untuk berbagi ke tim.
+   ========================================================= */
+const BK_KEY = 'brandKits', BK_ACTIVE = 'activeBrandKit';
+const bkLoad = () => { try { const a = JSON.parse(localStorage.getItem(BK_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } };
+let BRAND_KITS = bkLoad();
+const bkSave = () => { try { localStorage.setItem(BK_KEY, JSON.stringify(BRAND_KITS)); } catch(e){ toast('Penyimpanan browser penuh: kecilkan logo atau hapus brand lain.', 6000); } };
+const activeKit = () => { let id = ''; try { id = localStorage.getItem(BK_ACTIVE) || ''; } catch(e){} return BRAND_KITS.find(k => k.id === id) || null; };
+const bkBlank = () => ({id:'bk'+Date.now().toString(36), name:'', handle:'', desc:'', audience:'', tone:'', avoid:'', hashtags:'', cta:'', logo:'', colors:{bg:'#14131A', text:'#FFFFFF', accent:'#FF5A36'}, font:'sans-modern', swatches:[]});
+// Profil untuk AI (tanpa logo/warna yang tidak perlu dikirim)
+const kitForAI = k => k ? {name:k.name, handle:k.handle, desc:k.desc, audience:k.audience, tone:k.tone, avoid:k.avoid, hashtags:k.hashtags, cta:k.cta, color:k.colors.accent} : null;
+// Brand untuk render slide: snapshot di item (supaya hasil lama tetap sama walau Brand Kit diubah)
+const kitBrand = k => k ? {id:k.id, name:k.name, handle:k.handle ? '@'+k.handle.replace(/^@/, '') : '', color:k.colors.accent, cta:k.cta, hashtags:[], logo:k.logo || '', font:k.font} : null;
+
+function renderBrandChips(){
+  const a = activeKit();
+  $('brandChips').innerHTML = `<button type="button" class="chip ${a?'':'sel'}" onclick="pickKit('')">Tanpa brand</button>`
+    + BRAND_KITS.map(k => `<button type="button" class="chip bk-chip ${a&&a.id===k.id?'sel':''}" onclick="pickKit('${k.id}')"><i style="background:${esc(k.colors.accent)}"></i>${k.logo?`<img src="${k.logo}" alt="">`:''}${esc(k.name)}</button>`).join('')
+    + `<button type="button" class="chip" onclick="openKit('')">+ Brand baru</button>${a?`<button type="button" class="chip" onclick="openKit('${a.id}')">Edit ${esc(a.name)}</button>`:''}`;
+  $('brandHint').textContent = a ? `Warna, font, logo, dan gaya bahasa ${a.name} dipakai di semua konten.` : 'Tanpa brand: warna & font dari gaya desain; nama brand diambil dari arahan.';
+}
+function pickKit(id){ store(BK_ACTIVE, id || null); renderBrandChips(); }
+
+let bkDraft = null;
+function openKit(id){
+  const k = BRAND_KITS.find(x => x.id === id);
+  bkDraft = k ? JSON.parse(JSON.stringify(k)) : bkBlank();
+  renderKit(); $('bkOverlay').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+}
+function closeKit(){ $('bkOverlay').classList.add('hidden'); document.body.style.overflow = ''; bkDraft = null; }
+const bkField = (k, label, ph, area) => `<label class="bk-f"><span>${label}</span>${area ? `<textarea rows="2" oninput="bkSet('${k}', this.value)" placeholder="${esc(ph)}">${esc(bkDraft[k])}</textarea>` : `<input value="${esc(bkDraft[k])}" oninput="bkSet('${k}', this.value)" placeholder="${esc(ph)}">`}</label>`;
+function renderKit(){
+  const d = bkDraft, isNew = !BRAND_KITS.some(k => k.id === d.id);
+  const sw = [...new Set([...(d.swatches||[]), '#FFFFFF', '#111111', '#F4EFE6'])];
+  const colorRow = (key, label) => `<div class="bk-c"><span>${label}</span><input type="color" value="${esc(d.colors[key])}" oninput="bkColor('${key}', this.value)"><code>${esc(d.colors[key])}</code><div class="bk-sw">${sw.map(c => `<button type="button" title="${c}" style="background:${c}" onclick="bkColor('${key}','${c}')"></button>`).join('')}</div></div>`;
+  $('bkModal').innerHTML = `<button class="x" onclick="closeKit()">✕</button>
+    <h3>${isNew ? 'Brand baru' : 'Edit brand'}</h3>
+    <div class="bk-grid">
+      <div class="bk-form">
+        ${bkField('name', 'Nama brand *', 'mis. Kopi Senja')}
+        ${bkField('handle', 'Handle Instagram', 'kopisenja')}
+        ${bkField('desc', 'Bidang / produk', 'mis. kedai kopi susu gula aren, 3 cabang di Bandung', true)}
+        ${bkField('audience', 'Target audiens', 'mis. mahasiswa & pekerja muda 18-30', true)}
+        ${bkField('tone', 'Gaya bahasa (pisah koma)', 'santai, hangat, sedikit lucu')}
+        ${bkField('avoid', 'Kata/klaim yang dilarang (pisah koma)', 'termurah, paling enak se-Indonesia')}
+        ${bkField('hashtags', 'Hashtag wajib (pisah koma)', 'kopisenja, kopibandung')}
+        ${bkField('cta', 'Ajakan (CTA) standar', 'Pesan lewat link di bio')}
+      </div>
+      <div class="bk-side">
+        <div class="bk-logo">${d.logo ? `<img src="${d.logo}" alt="Logo">` : '<span>Belum ada logo</span>'}</div>
+        <input type="file" id="bkLogoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden onchange="bkLogo(this.files[0]); this.value=''">
+        <div class="bk-row"><button class="btn soft sm" type="button" onclick="$('bkLogoFile').click()">${d.logo ? 'Ganti logo' : 'Upload logo'}</button>${d.logo ? '<button class="btn soft sm" type="button" onclick="bkSet(\'logo\',\'\'); renderKit()">Hapus</button>' : ''}</div>
+        <div class="bk-note">PNG transparan atau SVG paling bagus. Warna logo otomatis jadi pilihan palet.</div>
+        ${colorRow('bg', 'Latar')}${colorRow('text', 'Teks')}${colorRow('accent', 'Aksen')}
+        ${contrast(d.colors.text, d.colors.bg) < 4 ? '<div class="bk-note warn">Teks kurang kontras dengan latar; akan disesuaikan otomatis.</div>' : ''}
+        <label class="bk-f"><span>Font judul</span><select onchange="bkSet('font', this.value); renderKit()">${Object.keys(FONT_SET).map(f => `<option value="${f}" ${d.font===f?'selected':''}>${FONT_LABEL[f]} (${FONT_SET[f].name})</option>`).join('')}</select></label>
+        <div class="bk-prev" id="bkPrev">${bkPreview()}</div>
+      </div>
+    </div>
+    <div class="controls" style="margin-top:16px">
+      <button class="btn" onclick="saveKit()">Simpan brand</button>
+      ${isNew ? '' : `<button class="btn soft" onclick="deleteKit('${d.id}')">Hapus brand</button>`}
+      <span style="flex:1"></span>
+      <button class="btn soft sm" onclick="exportKits()">Ekspor semua (.json)</button>
+      <button class="btn soft sm" onclick="$('bkImport').click()">Impor</button>
+      <input type="file" id="bkImport" accept="application/json,.json" hidden onchange="importKits(this.files[0]); this.value=''">
+    </div>`;
+}
+function bkSet(k, v){ bkDraft[k] = v; if(k==='name' || k==='handle') bkRefreshPrev(); }
+function bkColor(k, v){ bkDraft.colors[k] = v; renderKit(); }
+const bkRefreshPrev = () => { const el = $('bkPrev'); if(el) el.innerHTML = bkPreview(); };
+// Pratinjau cover memakai template "Majalah" dan slide teks dengan warna/font/logo draf.
+function bkPreview(){
+  const d = bkDraft, design = {font:d.font, case:'normal', weight:'black', textPosition:'bottom', align:'left', textColor:d.colors.text, accentColor:d.colors.accent, bgColor:d.colors.bg, overlay:'none', layout:'full-photo'};
+  const fake = {id:'prev', fmt:'carousel', angle:'tips', title:'', design, cv:'editorial', cvSeed:7, image:'', brand:kitBrand(d) || 'umum',
+    slides:[{role:'cover', headline:`3 hal yang bikin ${d.name || 'brand kamu'} beda`, hl:d.name || 'brand kamu'}, {role:'point', headline:'Contoh slide isi dengan highlight', hl:'highlight', body:'Teks isi memakai font & warna brand.', v:'type', pos:'center', al:'left', n:1}]};
+  if(!d.name) fake.brand = {name:'Nama Brand', handle:'@handle', color:d.colors.accent, cta:d.cta, hashtags:[], logo:d.logo, font:d.font};
+  return frame(fake, 0, 150) + frame(fake, 1, 150);
+}
+// Logo → dikecilkan (maks 320px, PNG) + palet warna dominan diambil di browser.
+async function bkLogo(file){
+  if(!file) return;
+  if(file.size > 3e6){ toast('Logo terlalu besar (maks 3 MB).'); return; }
+  const url = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(file); });
+  const img = new Image(); img.src = url; await img.decode().catch(() => {});
+  if(!img.naturalWidth && !img.width){ toast('File logo tidak bisa dibaca.'); return; }
+  const w0 = img.naturalWidth || 320, h0 = img.naturalHeight || 320, k = Math.min(1, 320 / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0*k)); c.height = Math.max(1, Math.round(h0*k));
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height);
+  bkDraft.logo = c.toDataURL('image/png');
+  bkDraft.swatches = extractPalette(g, c.width, c.height);
+  // Belum pernah memilih warna? Pakai warna logo paling mencolok sebagai aksen.
+  if(bkDraft.swatches.length && bkDraft.colors.accent === '#FF5A36') bkDraft.colors.accent = bkDraft.swatches[0];
+  renderKit();
+}
+function extractPalette(g, w, h){
+  const px = g.getImageData(0, 0, w, h).data, buckets = new Map();
+  for(let i=0; i<px.length; i+=16){
+    if(px[i+3] < 128) continue;
+    const key = (px[i]>>4) << 8 | (px[i+1]>>4) << 4 | (px[i+2]>>4);
+    const b = buckets.get(key) || {n:0, r:0, g:0, b:0}; b.n++; b.r += px[i]; b.g += px[i+1]; b.b += px[i+2]; buckets.set(key, b);
+  }
+  const cols = [...buckets.values()].map(b => { const r = b.r/b.n, gg = b.g/b.n, bb = b.b/b.n, mx = Math.max(r,gg,bb), mn = Math.min(r,gg,bb); return {n:b.n, rgb:[r,gg,bb], sat:mx ? (mx-mn)/mx : 0}; })
+    .sort((a, b) => (b.n * (0.35 + b.sat)) - (a.n * (0.35 + a.sat)));
+  const out = [];
+  for(const c of cols){
+    if(out.some(o => Math.hypot(...o.rgb.map((v, i) => v - c.rgb[i])) < 70)) continue;
+    out.push(c); if(out.length >= 5) break;
+  }
+  return out.sort((a, b) => b.sat - a.sat).map(c => '#' + c.rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase());
+}
+function saveKit(){
+  const d = bkDraft; d.name = d.name.trim();
+  if(!d.name){ toast('Isi nama brand dulu.'); return; }
+  const i = BRAND_KITS.findIndex(k => k.id === d.id);
+  if(i < 0) BRAND_KITS.push(d); else BRAND_KITS[i] = d;
+  bkSave(); store(BK_ACTIVE, d.id); closeKit(); renderBrandChips(); toast(`Brand ${d.name} disimpan & dipilih`);
+}
+function deleteKit(id){
+  const k = BRAND_KITS.find(x => x.id === id); if(!k || !confirm(`Hapus brand ${k.name}?`)) return;
+  BRAND_KITS = BRAND_KITS.filter(x => x.id !== id); bkSave(); if(activeKit() == null) store(BK_ACTIVE, null);
+  closeKit(); renderBrandChips(); toast('Brand dihapus');
+}
+function exportKits(){ saveBlob(new Blob([JSON.stringify({type:'sns-brand-kits', version:1, brands:BRAND_KITS}, null, 2)], {type:'application/json'}), 'brand-kit.json'); }
+async function importKits(file){
+  if(!file) return;
+  try {
+    const j = JSON.parse(await file.text()), list = Array.isArray(j) ? j : j.brands;
+    if(!Array.isArray(list)) throw new Error('format tidak dikenal');
+    const hex = v => /^#[0-9a-f]{6}$/i.test(v||'') ? v : null, str = (v, n) => String(v ?? '').slice(0, n);
+    let n = 0;
+    for(const x of list){
+      if(!x || !str(x.name, 60).trim()) continue;
+      const k = {...bkBlank(), id:str(x.id, 40) || 'bk'+Math.random().toString(36).slice(2,8), name:str(x.name, 60).trim(), handle:str(x.handle, 40), desc:str(x.desc, 300), audience:str(x.audience, 200), tone:str(x.tone, 200), avoid:str(x.avoid, 200), hashtags:str(x.hashtags, 200), cta:str(x.cta, 80),
+        logo:/^data:image\/(png|jpeg|webp|svg\+xml);base64,/.test(x.logo||'') && x.logo.length < 400000 ? x.logo : '',
+        colors:{bg:hex(x.colors?.bg)||'#14131A', text:hex(x.colors?.text)||'#FFFFFF', accent:hex(x.colors?.accent)||'#FF5A36'}, font:FONT_SET[x.font] ? x.font : 'sans-modern', swatches:(x.swatches||[]).filter(hex).slice(0, 6)};
+      const i = BRAND_KITS.findIndex(b => b.id === k.id); if(i < 0) BRAND_KITS.push(k); else BRAND_KITS[i] = k; n++;
+    }
+    bkSave(); closeKit(); renderBrandChips(); toast(`${n} brand diimpor`);
+  } catch(e){ toast('Gagal impor: ' + e.message, 5000); }
 }
 
 /* =========================================================
@@ -765,7 +941,7 @@ function go(n){
   ['landing',null,'step2','step3','run'].forEach((id,i)=>id && $(id).classList.toggle('hidden', i!==n));
   document.body.classList.toggle('deep', n!==0);
   if(n===0){ renderLastBtn(); renderModes(); }
-  if(n===2){ renderRef(); renderStyles(); checkNotes(); }
+  if(n===2){ renderBrandChips(); renderRef(); renderStyles(); checkNotes(); }
   if(n===3) renderFormats();
   window.scrollTo(0,0);
 }
@@ -863,13 +1039,13 @@ const sleep = ms => new Promise(r=>setTimeout(r,ms));
 async function startRun(){
   if(!state.ai){ toast('AI belum aktif. Masukkan kata sandi aplikasi di halaman awal.', 5000); go(0); return; }
   go(4);
-  const brand = DEFAULT_BRAND;
+  const kit = activeKit(), brand = kitBrand(kit) || DEFAULT_BRAND;
   const queue = []; FORMATS.forEach(f=>{ for(let i=0;i<state.counts[f.id];i++) queue.push(f); });
   // Sesi baru setiap racik: hasil, gambar, dan permintaan lama dibuang (tidak ada "memori" dari racikan sebelumnya).
   state.ctrl?.abort(); state.items=[]; state.open=null; $('copyAllBtn').classList.remove('hidden'); state.stop=false; state.running=true; state.ctrl = new AbortController();
   $('grid').innerHTML=''; $('progBlock').classList.remove('hidden'); $('doneBar').classList.add('hidden');
   const total = queue.length;
-  state.brief = {shotStart:Math.floor(Math.random()*100), notes:$('notes').value.trim(), style:state.style, reference:(state.refPrompt||'').trim(), refCount:state.refs.length, refImages:state.refs.slice(0,3).map(r=>r.thumb), design:state.refs.length?state.refDesign:null, counts:{...state.counts}, imgMode:state.imgMode};
+  state.brief = {shotStart:Math.floor(Math.random()*100), notes:$('notes').value.trim(), style:state.style, reference:(state.refPrompt||'').trim(), refCount:state.refs.length, refImages:state.refs.slice(0,3).map(r=>r.thumb), design:state.refs.length?state.refDesign:null, counts:{...state.counts}, imgMode:state.imgMode, kit:kitForAI(kit), kitName:kit?.name||'', kitDesign:kit?{...kit.colors, font:kit.font}:null};
   const upd = d => { $('progNum').innerHTML = `${d}<span>/${total}</span>`; $('progBar').style.width = (d/total*100)+'%'; };
   upd(0);
   let done = 0;
@@ -894,7 +1070,7 @@ async function startRun(){
 /* Draf darurat saat AI gagal: isi diambil dari arahan apa adanya, supaya kartu tetap bisa ditulis ulang. */
 function newItem(brand, fmt, idea){
   const notes = state.brief?.notes || '';
-  return {id:Math.random().toString(36).slice(2,8), brand:brand.id, fmt:fmt.id, angle:idea.angle,
+  return {id:Math.random().toString(36).slice(2,8), brand:brand.id==='umum' ? 'umum' : brand, fmt:fmt.id, angle:idea.angle,
     title:idea.title || notes.slice(0,80), summary:idea.summary || notes.slice(0,140), hook:'', slides:[], caption:'', image:null, source:'ai',
     imgStyle:state.brief?.style||'none', imgRef:state.brief?.reference||'', imgMode:state.brief?.imgMode||'icon', design:makeDesign()};
 }
@@ -1095,9 +1271,11 @@ function coverHTML(item, still){
   const kick = esc((ANGLE_NAMES[item.angle] || 'Tips').toUpperCase());
   const icon = item.cvIcon || '', icons = item.cvIcons || [icon];
   const total = item.slides.length, brandName = esc(brand.name || '');
-  const meta = `<div class="meta"><span>${brandName}</span><span>${total>1?`1/${total}`:''}</span></div>`;
+  const meta = `<div class="meta"><span>${brand.logo?`<img class="lg" src="${brand.logo}" alt=""/>`:''}${brandName}</span><span>${total>1?`1/${total}`:''}</span></div>`;
   const swipe = total > 1 ? '<div class="swipe">Geser →</div>' : '';
-  const hd = (t, px, f, cls = '') => `<h2 class="cvh ${cls} a2" style="font-family:${CV_FONT[f]};font-size:${px}px">${hlText(t, s.hl)}</h2>`;
+  // Brand Kit: judul cover memakai font brand; kata dekoratif (raksasa, pita, masthead) tetap font template
+  const bf = brand.font && FONT_SET[brand.font] ? FONT_SET[brand.font] : null;
+  const hd = (t, px, f, cls = '') => `<h2 class="cvh ${cls} a2" style="font-family:${bf ? bf.h : CV_FONT[f]};font-size:${Math.round(px * (bf ? (bf.k||1) : 1))}px">${hlText(t, s.hl)}</h2>`;
   const B = s.body ? `<p class="cvb a3">${esc(s.body)}</p>` : '';
   const img = (src, cls, st = '') => src ? `<img class="${cls}" src="${src}" style="${st}" alt=""/>` : '';
   const top = tall ? 250 : 130, bot = tall ? 300 : 120;
@@ -1151,7 +1329,7 @@ function coverHTML(item, still){
         + `<div class="card2 a2" style="top:${tall?640:420}px">${img(icon, 'fxc', '')}${hd(h, fitH(h, tall?84:68), 'sans')}</div>`;
       break; }
     case 'chat': {
-      x = `<div class="chathd a1"><i></i><b>${brandName || 'Bestie'}</b><span>online</span></div>
+      x = `<div class="chathd a1">${brand.logo?`<img class="av" src="${brand.logo}" alt=""/>`:'<i></i>'}<b>${brandName || 'Bestie'}</b><span>online</span></div>
         <div class="col chat" style="top:${tall?420:230}px;bottom:auto">
           <div class="bub in a1" style="font-family:${CV_FONT.sans}">${hlText(h, s.hl)}</div>
           <div class="bub out a2">serius? spill dong!</div>
@@ -1295,7 +1473,7 @@ async function runAI(brand, queue, upd){
   $('progLabel').textContent = 'AI menyusun ide dari arahanmu…';
   const slots = queue.map((f,i)=>({slot:i, formatName:f.name, platform:f.plat, slides:f.slides, angles:f.angles}));
   const notes = state.brief.notes;
-  const {ideas} = await api('/api/ideas', {notes, slots, angles:ANGLE_LIST});
+  const {ideas} = await api('/api/ideas', {notes, slots, angles:ANGLE_LIST, brand:state.brief.kit || undefined});
   queue.forEach((fmt,i)=>{
     // Slot tanpa ide dari AI: judul diambil dari arahan, script tetap ditulis AI (jumlah konten sesuai brief).
     const idea = ideas.find(x=>x.slot===i) || {angle:fmt.angles[i%fmt.angles.length]};
@@ -1308,7 +1486,7 @@ async function runAI(brand, queue, upd){
     while(next < state.items.length && !state.stop){
       const item = state.items[next++], fmt = FORMATS.find(f=>f.id===item.fmt);
       try {
-        const {script} = await api('/api/script', {format:fmt, notes, reference:item.imgRef,
+        const {script} = await api('/api/script', {format:fmt, notes, reference:item.imgRef, brand:state.brief.kit || undefined,
           idea:{angle:item.angle, title:item.title, summary:item.summary}});
         applyAIScript(item, fmt, script);
         if(!state.stop) await makeAllVisuals(item, (state.brief.shotStart||0) + state.items.indexOf(item));
@@ -1480,7 +1658,7 @@ async function redesign(){
     const btn = document.getElementById('redesignBtn'); if(btn){ btn.disabled=true; btn.textContent='AI menulis ulang…'; }
     try {
       state.ctrl = new AbortController(); state.stop = false;
-      const {script} = await api('/api/script', {format:fmt, previous:it.source==='ai'?it.hook:'', notes:state.brief?.notes||'', reference:it.imgRef||'',
+      const {script} = await api('/api/script', {format:fmt, previous:it.source==='ai'?it.hook:'', notes:state.brief?.notes||'', reference:it.imgRef||'', brand:state.brief?.kit || undefined,
         idea:{angle:it.angle, title:it.title, summary:it.summary}});
       applyAIScript(it, fmt, script);
       if(btn) btn.textContent='Membuat gambar…'; await makeAllVisuals(it);
