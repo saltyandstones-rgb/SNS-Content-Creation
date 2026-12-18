@@ -8,7 +8,6 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { createApp, DEFAULT_MODEL } from "./src/core.js";
-import { groqText, aiHorde } from "./src/fallbacks.js";
 import { handleApiRequest, json } from "./src/gate.js";
 import { knowledgeFiles, brandFiles, publicFiles } from "./build/worker-data.js";
 
@@ -27,7 +26,7 @@ let cached = null; // { sig, app } per isolate
 function getApp(env) {
   const useClaude = !!env.ANTHROPIC_API_KEY;
   const model = useClaude ? env.CLAUDE_MODEL || DEFAULT_MODEL : env.WORKERS_AI_MODEL || "";
-  const sig = `${useClaude}|${env.ANTHROPIC_API_KEY || ""}|${model}|${env.GROQ_API_KEY || ""}|${env.GROQ_MODEL || ""}|${env.HORDE_API_KEY || ""}`;
+  const sig = `${useClaude}|${env.ANTHROPIC_API_KEY || ""}|${model}`;
   if (!cached || cached.sig !== sig) {
     cached = {
       sig,
@@ -35,8 +34,6 @@ function getApp(env) {
         client: useClaude ? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined }) : null,
         workersAI: env.AI,
         imageAI: env.AI, // gambar cover selalu dari Workers AI (gratis), juga saat teks memakai Claude
-        textFallback: groqText(env.GROQ_API_KEY, env.GROQ_MODEL || undefined), // secret opsional
-        imageFallback: aiHorde(env.HORDE_API_KEY),
         model: model || undefined,
         knowledgeFiles: async () => knowledgeFiles,
         brandFiles: async () => brandFiles,
@@ -64,7 +61,7 @@ export default {
 
     return handleApiRequest(request, {
       appPassword: env.APP_PASSWORD,
-      aiConfigured: !!(env.ANTHROPIC_API_KEY || env.AI || env.GROQ_API_KEY),
+      aiConfigured: !!(env.ANTHROPIC_API_KEY || env.AI),
       getApp: () => getApp(env),
     });
   },

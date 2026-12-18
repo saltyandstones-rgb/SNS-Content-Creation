@@ -13,7 +13,6 @@ import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { createApp, DEFAULT_MODEL } from "./src/core.js";
 import { workersAIRest } from "./src/workers-ai-rest.js";
-import { groqText, aiHorde } from "./src/fallbacks.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 await loadDotEnv(path.join(here, ".env"));
@@ -35,8 +34,6 @@ const app = createApp({
   client: USE_WORKERS_AI ? null : new Anthropic(),
   workersAI: USE_WORKERS_AI ? CF : null,
   imageAI: CF, // gambar cover dari Workers AI (butuh akun Cloudflare)
-  textFallback: USE_WORKERS_AI ? groqText(env.GROQ_API_KEY, env.GROQ_MODEL || undefined) : null,
-  imageFallback: aiHorde(env.HORDE_API_KEY),
   model: MODEL || undefined,
   knowledgeFiles: () => readDir(path.join(here, "knowledge"), ".md"),
   brandFiles: () => readDir(path.join(here, "knowledge", "brands"), ".json"),
