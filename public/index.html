@@ -280,6 +280,28 @@
 
 <!-- CSS desain slide. Disimpan terpisah supaya bisa ikut disematkan saat ekspor PNG. -->
 <style id="slide-css">
+.sl.cv-gen{overflow:hidden}
+.sl.cv-gen .gl-l{position:absolute;white-space:pre;z-index:3;margin:0}
+.sl.cv-gen .gl-l.sh{z-index:2}
+.sl.cv-gen .gl-l span{white-space:pre}
+.sl.cv-gen .gx{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.sl.cv-gen .gx.bg{z-index:1}.sl.cv-gen .gx.mk{z-index:2}.sl.cv-gen .gx.ov{z-index:4}
+.sl.cv-gen .gfxw{position:absolute;inset:0;z-index:1}
+.sl.cv-gen .gi{position:absolute;z-index:2;height:auto}
+.sl.cv-gen .gph{position:absolute;background-size:cover;background-position:center;z-index:1}
+.sl.cv-gen .gbx{position:absolute;z-index:2;background:var(--bg);border:6px solid var(--tc);box-shadow:14px 14px 0 var(--tc);display:flex;align-items:center;justify-content:center}
+.sl.cv-gen .gbx img{width:72%;height:auto}
+.sl.cv-gen .gtex{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.sl.cv-gen .gk{position:absolute;z-index:4;font-family:'Space Mono',monospace;font-size:24px;font-weight:700;letter-spacing:.16em;white-space:nowrap}
+.sl.cv-gen .gk .pill{border:3px solid;border-radius:99px;padding:8px 22px}
+.sl.cv-gen .grule{position:absolute;left:84px;right:84px;z-index:4;border-top:2px solid;padding-top:14px;display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:22px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.sl.cv-gen .gst{position:absolute;z-index:4;height:auto;transform:rotate(-12deg)}
+.sl.cv-gen .gpill{position:absolute;z-index:4}
+.sl.cv-gen .gpill span{display:inline-block;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:30px;padding:16px 32px;border-radius:99px}
+.sl.cv-gen .glabel{position:absolute;z-index:4;font-family:'Space Mono',monospace;font-weight:700;font-size:26px;letter-spacing:.08em;padding:12px 22px;text-transform:uppercase}
+.sl.cv-gen .gpanel{position:absolute;inset:0;z-index:0}
+.sl.cv-gen .meta,.sl.cv-gen .swipe{z-index:6}
+
 .sl{--acc:#ff5a36;--dark:#16151a;position:relative;width:1080px;height:1350px;background:#f7f6f2;color:#16151a;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;overflow:hidden;display:flex;flex-direction:column;padding:84px 84px 76px;box-sizing:border-box}
 .sl *{box-sizing:border-box}
 .sl.tall{height:1920px;padding-top:160px;padding-bottom:180px}
@@ -1596,6 +1618,7 @@ function cvSplit(s){
 }
 // 50 template cover dalam 6 keluarga. Keluarga "Foto AI" hanya dipakai kalau konten punya foto AI (mode Advance).
 const COVER_GROUPS = [
+  ['Generatif (tak terbatas)', ['gen']],
   ['Editorial', ['editorial','swiss','minimal','newspaper','quote','frame','sidebar','highlight']],
   ['Bold', ['giant','echo','number','marquee','outline','split','brutal','tape','vs','cutout']],
   ['Playful', ['sticker','stack','bubble','badge','stamp','polaroid','circle','grid9','note']],
@@ -1604,19 +1627,20 @@ const COVER_GROUPS = [
   ['Foto AI (Advance)', ['ph-full','ph-frame','ph-split','ph-duo','ph-mag','ph-circle']],
 ];
 const COVER_IDS = COVER_GROUPS.flatMap(g => g[1]);
-const PHOTO_IDS = COVER_IDS.filter(c => c.startsWith('ph-')), TYPE_IDS = COVER_IDS.filter(c => !c.startsWith('ph-'));
-const COVER_NAME = {giant:'Kata raksasa', echo:'Gema', editorial:'Majalah', sticker:'Stiker', number:'Angka besar', marquee:'Pita berjalan', chat:'Obrolan', note:'Catatan', ticket:'Tiket', swiss:'Swiss grid', spotlight:'Sorot 3D', sidebar:'Kolom vertikal', stack:'Tumpukan kartu', arch:'Lengkung',
+const PHOTO_IDS = COVER_IDS.filter(c => c.startsWith('ph-')), TYPE_IDS = COVER_IDS.filter(c => !c.startsWith('ph-') && c !== 'gen');
+const COVER_NAME = {gen:'Komposisi generatif', giant:'Kata raksasa', echo:'Gema', editorial:'Majalah', sticker:'Stiker', number:'Angka besar', marquee:'Pita berjalan', chat:'Obrolan', note:'Catatan', ticket:'Tiket', swiss:'Swiss grid', spotlight:'Sorot 3D', sidebar:'Kolom vertikal', stack:'Tumpukan kartu', arch:'Lengkung',
   outline:'Garis tepi', split:'Diagonal', poster:'Bauhaus', brutal:'Brutalis', quote:'Kutipan', receipt:'Struk', polaroid:'Polaroid', window:'Jendela', search:'Pencarian', notif:'Notifikasi', post:'Postingan', badge:'Lencana', grid9:'Grid kotak',
   gradient:'Gradasi kaca', neonsign:'Papan neon', retro:'Retro 70-an', pixel:'Piksel 8-bit', blueprint:'Blueprint', newspaper:'Koran', calendar:'Kalender', checklist:'Checklist', bubble:'Balon kata', tape:'Pita garis', highlight:'Stabilo',
   minimal:'Minimalis', vs:'Versus', stamp:'Perangko', circle:'Teks melingkar', cutout:'Guntingan huruf', frame:'Bingkai klasik',
   'ph-full':'Foto penuh', 'ph-frame':'Foto berbingkai', 'ph-split':'Foto atas', 'ph-duo':'Foto duotone', 'ph-mag':'Sampul majalah', 'ph-circle':'Foto bulat'};
-const COVER_FX = {giant:'extrude', echo:'neon', editorial:'riso', sticker:'sticker', number:'extrude', marquee:'sticker', chat:'glass', note:'sticker', ticket:'riso', swiss:'glass', spotlight:'extrude', sidebar:'riso', stack:'glass', arch:'extrude',
+const COVER_FX = {gen:'sticker', giant:'extrude', echo:'neon', editorial:'riso', sticker:'sticker', number:'extrude', marquee:'sticker', chat:'glass', note:'sticker', ticket:'riso', swiss:'glass', spotlight:'extrude', sidebar:'riso', stack:'glass', arch:'extrude',
   outline:'extrude', split:'sticker', poster:'riso', brutal:'sticker', quote:'gradient', receipt:'riso', polaroid:'clay', window:'glass', search:'gradient', notif:'clay', post:'clay', badge:'sticker', grid9:'clay',
   gradient:'glass', neonsign:'neon', retro:'riso', pixel:'pixel', blueprint:'outline', newspaper:'riso', calendar:'sticker', checklist:'gradient', bubble:'cutpaper', tape:'extrude', highlight:'cutpaper',
   minimal:'outline', vs:'clay', stamp:'badge', circle:'sticker', cutout:'cutpaper', frame:'emboss', 'ph-full':'sticker', 'ph-frame':'badge', 'ph-split':'sticker', 'ph-duo':'sticker', 'ph-mag':'sticker', 'ph-circle':'badge'};
 // Animasi motion & transisi pratinjau
 const ANIMS = [['rise','Naik'],['fade','Pudar'],['zoom','Zoom'],['slide','Geser'],['blur','Blur'],['flip','Balik 3D'],['pop','Pop'],['wipe','Sapu'],['bounce','Pantul'],['tilt','Miring'],['drop','Jatuh'],['type','Ketik']];
 function coverHTML(item, still){
+  if(item.cv === 'gen') return genHTML(item, still);
   const fmt = FORMATS.find(f=>f.id===item.fmt), brand = brandOf(item.brand), s = item.slides[0], d = item.design || makeDesign();
   const id = item.cv, pal = cvPalFor(item.cv, d), tall = fmt.tall, W = 1080, H = tall ? 1920 : 1350, M = 84, R = seeded(item.cvSeed || 7);
   const {h, g, pre, post, num} = cvSplit(s), up = t => esc(String(t).toUpperCase());
@@ -1955,6 +1979,432 @@ function coverHTML(item, still){
   }
   return `<div class="sl d cv cv-${id} ${tall?'tall':''} ${fmt.motion?'motion an-'+(item.anim||'rise'):''} ${still?'noanim':''}" style="${designVars(d, false)};--tc:${pal.tc};--bg:${pal.bg};--ac:${pal.ac};--onac:${pal.onAc};--lift:${pal.lift};--soft:${pal.soft};--deep:${pal.deep};--ac2:${pal.ac2};--acA:${hexRGB(pal.ac).join(',')};--tcA:${hexRGB(pal.tc).join(',')}">${x}${meta}${swipe}</div>`;
 }
+/* =========================================================
+   MESIN KOMPOSISI GENERATIF (mode Simple, 100% di browser, tanpa API)
+   Cover dirakit dari modul, bukan template tetap:
+   arah seni → skema warna → sistem tipografi → grid → modul grafis → aksen → tekstur.
+   Judul di-typeset dengan ukuran terukur (canvas measureText) sehingga pas persis di zonanya,
+   dan posisi tiap kata diketahui, jadi aksen (stabilo, coretan lingkaran, garis bawah) jatuh tepat di kata kunci.
+   Resep disimpan di item.gen (seed + arah seni), jadi edit teks tidak mengubah gaya.
+   ========================================================= */
+const GF = (fam, w, it, up, ls, lh) => ({fam, w, it, up, ls, lh});
+const GJ = "'Plus Jakarta Sans'";
+const GEN_TYPE = {
+  instserif: {d:GF("'Instrument Serif'",400,0,0,-.01,1.0), k:GF("'Instrument Serif'",400,1,0,-.01,1.0), tr:['flow','key-giant','flow']},
+  instupper: {d:GF("'Instrument Serif'",400,0,1,.01,.94), k:GF("'Instrument Serif'",400,1,1,.01,.94), tr:['justify','flow']},
+  playfair:  {d:GF("'Playfair Display'",800,0,0,-.02,1.02), k:GF("'Playfair Display'",800,1,0,-.02,1.02), tr:['flow','justify','key-giant']},
+  playital:  {d:GF("'Playfair Display'",500,1,0,-.02,1.04), k:GF("'Playfair Display'",800,1,0,-.02,1.04), tr:['flow','key-giant']},
+  dmserif:   {d:GF("'DM Serif Display'",400,0,0,-.01,1.02), k:GF("'DM Serif Display'",400,0,0,-.01,1.02), tr:['flow','key-giant']},
+  fraunces:  {d:GF("'Fraunces'",700,0,0,-.02,1.04), k:GF("'Fraunces'",700,1,0,-.02,1.04), tr:['flow','key-giant']},
+  archivo:   {d:GF("'Archivo Black'",400,0,1,-.02,.92), k:GF("'Archivo Black'",400,0,1,-.02,.92), tr:['justify','key-giant','flow']},
+  bebas:     {d:GF("'Bebas Neue'",400,0,1,.01,.88), k:GF("'Bebas Neue'",400,0,1,.01,.88), tr:['justify','vertical','key-giant']},
+  unbounded: {d:GF("'Unbounded'",800,0,1,-.03,.98), k:GF("'Unbounded'",800,0,1,-.03,.98), tr:['justify','flow','key-giant']},
+  oswald:    {d:GF("'Oswald'",700,0,1,0,.95), k:GF("'Oswald'",700,0,1,0,.95), tr:['justify','vertical']},
+  syne:      {d:GF("'Syne'",800,0,0,-.03,1.08), k:GF("'Syne'",800,0,0,-.03,1.08), tr:['flow','justify']},
+  grotesk:   {d:GF("'Space Grotesk'",700,0,0,-.03,1.0), k:GF("'Space Grotesk'",700,0,0,-.03,1.0), tr:['flow','justify','key-giant']},
+  jakarta:   {d:GF(GJ,800,0,0,-.03,1.02), k:GF(GJ,800,0,0,-.03,1.02), tr:['flow','justify']},
+  mono:      {d:GF("'Space Mono'",700,0,1,-.02,1.1), k:GF("'Space Mono'",700,0,1,-.02,1.1), tr:['flow']},
+  fredoka:   {d:GF("'Fredoka'",600,0,0,-.01,1.02), k:GF("'Fredoka'",600,0,0,-.01,1.02), tr:['flow','key-giant']},
+  righteous: {d:GF("'Righteous'",400,0,0,0,1.04), k:GF("'Righteous'",400,0,0,0,1.04), tr:['flow','key-giant']},
+  marker:    {d:GF("'Permanent Marker'",400,0,0,0,1.1), k:GF("'Permanent Marker'",400,0,0,0,1.1), tr:['flow']},
+  mixserif:  {d:GF(GJ,800,0,0,-.03,1.02), k:GF("'Instrument Serif'",400,1,0,-.01,1.02), tr:['flow','key-giant']},
+  mixbold:   {d:GF("'Archivo Black'",400,0,1,-.02,.94), k:GF("'Playfair Display'",800,1,0,-.02,.94), tr:['justify','flow']},
+};
+// Font isi slide dalam yang serasi dengan sistem tipografi cover
+const GEN_FONTKEY = {"'Instrument Serif'":'serif-modern', "'Playfair Display'":'serif-elegant', "'DM Serif Display'":'serif-display', "'Fraunces'":'serif-soft', "'Archivo Black'":'heavy', "'Bebas Neue'":'display-tall', "'Unbounded'":'wide', "'Oswald'":'sans-condensed', "'Syne'":'art', "'Space Grotesk'":'grotesk', [GJ]:'sans-modern', "'Space Mono'":'mono', "'Fredoka'":'rounded', "'Righteous'":'retro', "'Permanent Marker'":'marker'};
+// Arah seni: tiap arah punya kosakata visual sendiri (tipografi, grid, grafis, aksen, tekstur, skema warna, gaya highlight)
+const GEN_MOODS = {
+  editorial:{label:'Editorial', type:['instserif','playfair','dmserif','mixserif','instupper'], grids:['top-text','bottom-text','frame','left-col','stack'], gfx:['arch','rings','geo','hero','halftone','photo'], acc:['rule','crop','index','none'], tex:['grain','paper'], sch:['base','paper','night','tint'], hl:['italic','color','underline']},
+  swiss:    {label:'Swiss', type:['grotesk','jakarta','archivo'], grids:['left-col','top-text','bottom-text','stack'], gfx:['geo','rings','grid','hero','photo'], acc:['index','crop','rule'], tex:['none','grain'], sch:['base','paper','inverse'], hl:['color','box']},
+  bauhaus:  {label:'Bauhaus', type:['archivo','grotesk','jakarta','unbounded'], grids:['bottom-text','top-text','split','left-col'], gfx:['geo','geo','rings','stripes'], acc:['index','none'], tex:['paper','grain'], sch:['paper','base','tint'], hl:['color','box']},
+  brutal:   {label:'Neo-brutal', type:['archivo','unbounded','mono','grotesk','mixbold'], grids:['stack','split','bottom-text','diagonal'], gfx:['checker','hero','stripes','geo','photo'], acc:['sticker','arrow','bracket','label'], tex:['none','grain'], sch:['inverse','base','tint'], hl:['box','marker','outline']},
+  y2k:      {label:'Y2K', type:['unbounded','syne','righteous'], grids:['center','top-text','bottom-text','stack'], gfx:['chrome','sparkle','blobs','rings'], acc:['stars','pill','sticker'], tex:['grain','scan'], sch:['night','inverse','tint'], hl:['outline','color','box']},
+  zine:     {label:'Zine / risograph', type:['archivo','marker','bebas','mixbold','mono'], grids:['stack','diagonal','split','center'], gfx:['halftone','torn','stripes','hero','photo'], acc:['scribble','sticker','tape','arrow'], tex:['riso','paper','halftone'], sch:['paper','base','inverse'], hl:['circle','marker','box','underline']},
+  memphis:  {label:'Memphis', type:['fredoka','righteous','syne','jakarta'], grids:['center','top-text','bottom-text'], gfx:['memphis','memphis','blobs','sparkle','hero'], acc:['sticker','stars','pill'], tex:['none','grain'], sch:['tint','base','inverse'], hl:['marker','box','circle']},
+  retro:    {label:'Retro 70-an', type:['righteous','fraunces','playital','bebas'], grids:['bottom-text','top-text','center','frame'], gfx:['sunset','sunburst','waves','rings'], acc:['sticker','rule','pill'], tex:['paper','grain'], sch:['paper','tint','base'], hl:['italic','color','underline']},
+  organic:  {label:'Organik kalem', type:['fraunces','instserif','jakarta','dmserif'], grids:['bottom-text','top-text','frame','center'], gfx:['blobs','waves','arch','hero','photo'], acc:['rule','pill','none'], tex:['paper','grain'], sch:['tint','paper','base'], hl:['italic','color','underline']},
+  tech:     {label:'Tech', type:['grotesk','mono','unbounded','bebas'], grids:['left-col','top-text','stack','frame'], gfx:['halftone','waves','grid','rings','dots'], acc:['crop','index','bracket'], tex:['scan','grain'], sch:['night','base','inverse'], hl:['box','color','marker']},
+  luxe:     {label:'Mewah', type:['playital','instupper','dmserif','instserif'], grids:['frame','center','bottom-text'], gfx:['arch','rings','hero','photo'], acc:['rule','crop'], tex:['paper','grain'], sch:['night','paper','base'], hl:['italic','color']},
+  bold:     {label:'Bold kinetik', type:['bebas','archivo','oswald','unbounded'], grids:['stack','stack','split','vertical','bottom-text'], gfx:['sunburst','stripes','hero','halftone','photo'], acc:['sticker','arrow','pill','label'], tex:['grain','none'], sch:['base','inverse','night'], hl:['color','box','outline']},
+};
+const GEN_PALS = {
+  editorial:[['#F3EFE7','#1B1B1B','#C2410C'],['#101418','#F2EEE6','#E9C46A'],['#E7E2D6','#20201E','#5B6B4E']],
+  swiss:[['#F4F4F0','#111111','#E63322'],['#1D3BFF','#FFFFFF','#FFD400'],['#111111','#F4F4F0','#FF4D00']],
+  bauhaus:[['#F1E9DA','#1C1C1C','#D7372F'],['#24305E','#F1E9DA','#F5B700'],['#F1E9DA','#1C1C1C','#1F5FBF']],
+  brutal:[['#FFF06B','#0A0A0A','#FF4FA3'],['#C6F432','#0A0A0A','#7B3FF2'],['#F4F1EA','#0A0A0A','#FF5A1F']],
+  y2k:[['#0B0B1A','#F5F0FF','#B6FF3B'],['#E9E3FF','#1B103D','#FF3EA5'],['#0F1B3D','#EAF6FF','#7DF9FF']],
+  zine:[['#EDE6D6','#161616','#FF3B30'],['#F7F3EA','#1A1A1A','#2B59C3'],['#FFDDE4','#1A1A1A','#00A36C']],
+  memphis:[['#FFF4E0','#1F1F1F','#FF5C8A'],['#3DD6D0','#14213D','#FFD23F'],['#FFE9F3','#22223B','#4361EE']],
+  retro:[['#F2E3C6','#3B2416','#E26D2F'],['#3B2416','#F2E3C6','#F2A541'],['#E9D8B4','#22333B','#C8553D']],
+  organic:[['#EEE8DC','#2F3A2F','#8A9A5B'],['#E8D9C8','#3A2A22','#B5654A'],['#DDE5DA','#22302A','#C08552']],
+  tech:[['#0A0F1A','#E6F1FF','#3BF0C8'],['#F2F4F7','#0B1220','#3366FF'],['#05070D','#D9E2EC','#A3FF12']],
+  luxe:[['#0E0D0B','#EFE6D2','#C9A45C'],['#2A0E14','#F3E6D8','#D8B47A'],['#F4EFE6','#1C1A17','#9C7A3C']],
+  bold:[['#FF3D2E','#FFFFFF','#111111'],['#111111','#FFFFFF','#FF3D2E'],['#2D2DFF','#FFFFFF','#FFE600']],
+};
+const GEN_MOOD_IDS = Object.keys(GEN_MOODS);
+let genCtx = null, genFontsP = null;
+const genFonts = () => genFontsP || (genFontsP = Promise.all(Object.values(GEN_TYPE).flatMap(t => [t.d, t.k]).map(f => document.fonts.load(`${f.it?'italic ':''}${f.w} 40px ${f.fam}`).catch(() => {}))));
+const gTxt = (t, f) => f.up ? String(t).toUpperCase() : String(t);
+function gMeasure(t, f, s){
+  if(!genCtx) genCtx = document.createElement('canvas').getContext('2d');
+  genCtx.font = `${f.it?'italic ':''}${f.w} 100px ${f.fam}`;
+  const x = gTxt(t, f); return genCtx.measureText(x).width / 100 * s + f.ls * s * x.length;
+}
+// Warna yang dijamin terbaca di atas latar tertentu (digeser ke hitam/putih sampai kontras cukup)
+function gEnsure(c, bg, min = 3){
+  const to = contrast('#000000', bg) > contrast('#FFFFFF', bg) ? '#000000' : '#FFFFFF';
+  let x = c; for(let i=1; i<=10 && contrast(x, bg) < min; i++) x = mixHex(c, to, i/10); return x;
+}
+function genScheme(base, kind){
+  let bg = base.bg, tc = base.tc, ac = base.ac;
+  if(kind==='inverse'){ bg = base.ac; tc = gEnsure(base.bg, bg, 4.5); ac = gEnsure(base.tc, bg, 3); if(contrast(ac, bg) < 3 || ac===tc) ac = gEnsure(mixHex(base.bg, base.ac, .45), bg, 2.4); }
+  else if(kind==='tint'){ bg = mixHex(base.ac, '#FFFFFF', .82); tc = gEnsure(lum(base.tc) < .3 ? base.tc : mixHex(base.ac, '#111111', .82), bg, 6); ac = gEnsure(base.ac, bg, 2.4); }
+  else if(kind==='paper'){ bg = '#F1ECE2'; tc = '#1A1917'; ac = gEnsure(base.ac, bg, 2.6); }
+  else if(kind==='night'){ bg = '#0F0F13'; tc = '#F4F1EA'; ac = gEnsure(base.ac, bg, 3); }
+  else { tc = gEnsure(tc, bg, 4.5); ac = gEnsure(ac, bg, 2); }
+  const ac2 = gEnsure(mixHex(ac, kind==='paper' ? '#2B59C3' : tc, .5), bg, 1.6);
+  return {bg, tc, ac, ac2, onAc:contrast(bg, ac) >= contrast(tc, ac) ? bg : tc, lift:mixHex(bg, tc, .1), soft:mixHex(bg, ac, .22), deep:mixHex(bg, '#000000', .35), kind};
+}
+/* ---------- typesetting ---------- */
+function gWrap(tokens, T, s, maxW){
+  const sp = gMeasure(' ', T.d, s), lines = []; let cur = [], w = 0;
+  for(const tk of tokens){
+    const f = tk.key ? T.k : T.d, tw = gMeasure(tk.t, f, s) * (f.it ? 1.06 : 1.015), add = cur.length ? sp + tw : tw;
+    if(cur.length && w + add > maxW){ lines.push({tokens:cur, w, s}); cur = [tk]; w = tw; } else { cur.push(tk); w += add; }
+  }
+  if(cur.length) lines.push({tokens:cur, w, s});
+  return lines;
+}
+const gLineW = (tokens, T, s) => tokens.reduce((a, t, i) => a + gMeasure(t.t, t.key ? T.k : T.d, s) * ((t.key ? T.k : T.d).it ? 1.06 : 1.015) + (i ? gMeasure(' ', T.d, s) : 0), 0);
+// Paragraf: ukuran terbesar yang muat di zona (binary search)
+function gFlow(tokens, T, zone, maxS, minS = 30){
+  let lo = minS, hi = Math.max(minS + 1, maxS), best = null;
+  for(let i=0; i<16; i++){
+    const mid = (lo + hi) / 2, L = gWrap(tokens, T, mid, zone.w);
+    if(L.every(l => l.w <= zone.w + 0.5) && L.length * mid * T.d.lh <= zone.h){ best = mid; lo = mid; } else hi = mid;
+  }
+  const s = Math.floor(best || minS);
+  return gWrap(tokens, T, s, zone.w);
+}
+// Pecah token jadi k baris seimbang (berdasar jumlah huruf)
+function gSplitSeg(tok, k){
+  k = Math.max(1, Math.min(k, tok.length));
+  const tot = tok.reduce((a, t) => a + t.t.length + 1, 0), out = []; let cur = [], acc = 0;
+  tok.forEach((t, i) => {
+    cur.push(t); acc += t.t.length + 1;
+    const leftTok = tok.length - i - 1, leftLines = k - out.length - 1;
+    if(leftLines > 0 && (acc >= tot * (out.length + 1) / k || leftTok === leftLines)){ out.push(cur); cur = []; }
+  });
+  if(cur.length) out.push(cur);
+  return out;
+}
+// Tumpukan rata kiri-kanan: tiap baris diperbesar sampai selebar zona; kata kunci jadi baris sendiri
+function gJustify(segs, T, zone, capFrac = .42){
+  segs = segs.filter(x => x.length);
+  const nw = segs.reduce((a, x) => a + x.length, 0), cap = zone.h * capFrac;
+  let best = null, fallback = null;
+  for(let n = segs.length; n <= Math.min(8, nw); n++){
+    const alloc = segs.map(() => 1);
+    for(let r = n - segs.length; r > 0; r--){
+      let bi = -1, bv = -1;
+      segs.forEach((sg, i) => { if(alloc[i] < sg.length){ const v = sg.reduce((a, t) => a + t.t.length, 0) / alloc[i]; if(v > bv){ bv = v; bi = i; } } });
+      if(bi < 0) break; alloc[bi]++;
+    }
+    const lines = segs.flatMap((sg, i) => gSplitSeg(sg, alloc[i])).map(tokens => {
+      const s = Math.min(cap, zone.w / gLineW(tokens, T, 1));
+      return {tokens, s, w:gLineW(tokens, T, s)};
+    });
+    const total = lines.reduce((a, l) => a + l.s * T.d.lh, 0), sz = lines.map(l => l.s), ratio = Math.max(...sz) / Math.min(...sz);
+    const cand = {lines, total};
+    if(!fallback || total < fallback.total) fallback = cand;
+    if(total <= zone.h){ cand.score = total / zone.h - (ratio > 2.4 ? (ratio - 2.4) * .25 : 0); if(!best || cand.score > best.score) best = cand; }
+  }
+  const pick = best || fallback, k = pick.total > zone.h ? zone.h / pick.total : 1;
+  return pick.lines.map(l => ({...l, s:Math.floor(l.s * k), w:l.w * k}));
+}
+// Tempatkan baris di zona (rata & posisi vertikal)
+function gPlace(lines, T, zone, align, valign, gap = 0){
+  const ex = lines.map((l, i) => i && Math.abs(l.s - lines[i-1].s) > l.s * .3 ? Math.min(l.s, lines[i-1].s) * .12 : 0);
+  const hs = lines.map((l, i) => l.s * (l.lh || T.d.lh) + (ex[i+1] || 0)), total = hs.reduce((a, b) => a + b, 0) + gap * Math.max(0, lines.length - 1);
+  let y = valign==='top' ? zone.y : valign==='bottom' ? zone.y + zone.h - total : zone.y + (zone.h - total) / 2;
+  return lines.map((l, i) => { const o = {...l, x: align==='center' ? zone.x + (zone.w - l.w) / 2 : align==='right' ? zone.x + zone.w - l.w : zone.x, y}; y += hs[i] + gap; return o; });
+}
+/* ---------- grafis (SVG, koordinat kanvas) ---------- */
+const gPt = n => +n.toFixed(1);
+function gShape(kind, x, y, s, c, rot = 0){
+  const h = s / 2, cx = x + h, cy = y + h;
+  const tf = rot ? ` transform="rotate(${rot} ${gPt(cx)} ${gPt(cy)})"` : '';
+  switch(kind){
+    case 'circle': return `<circle cx="${gPt(cx)}" cy="${gPt(cy)}" r="${gPt(h)}" fill="${c}"/>`;
+    case 'half': return `<path d="M${gPt(x)} ${gPt(cy)}A${gPt(h)} ${gPt(h)} 0 0 1 ${gPt(x+s)} ${gPt(cy)}Z" fill="${c}"${tf}/>`;
+    case 'quarter': return `<path d="M${gPt(x)} ${gPt(y+s)}V${gPt(y)}A${gPt(s)} ${gPt(s)} 0 0 1 ${gPt(x+s)} ${gPt(y+s)}Z" fill="${c}"${tf}/>`;
+    case 'tri': return `<path d="M${gPt(x)} ${gPt(y+s)}L${gPt(cx)} ${gPt(y)}L${gPt(x+s)} ${gPt(y+s)}Z" fill="${c}"${tf}/>`;
+    case 'rect': return `<rect x="${gPt(x)}" y="${gPt(y)}" width="${gPt(s)}" height="${gPt(s)}" fill="${c}"/>`;
+    case 'ring': return `<circle cx="${gPt(cx)}" cy="${gPt(cy)}" r="${gPt(h*.78)}" fill="none" stroke="${c}" stroke-width="${gPt(s*.16)}"/>`;
+    case 'arch': return `<path d="M${gPt(x)} ${gPt(y+s)}V${gPt(cy)}A${gPt(h)} ${gPt(h)} 0 0 1 ${gPt(x+s)} ${gPt(cy)}V${gPt(y+s)}Z" fill="${c}"${tf}/>`;
+    case 'plus': { const t = s*.28; return `<path d="M${gPt(cx-t/2)} ${gPt(y+s*.1)}h${gPt(t)}v${gPt(h-t/2-s*.1)}h${gPt(h-t/2-s*.1)}v${gPt(t)}h-${gPt(h-t/2-s*.1)}v${gPt(h-t/2-s*.1)}h-${gPt(t)}v-${gPt(h-t/2-s*.1)}h-${gPt(h-t/2-s*.1)}v-${gPt(t)}h${gPt(h-t/2-s*.1)}Z" fill="${c}"${tf}/>`; }
+    case 'dots': { let o = ''; for(let i=0;i<3;i++) for(let j=0;j<3;j++) o += `<circle cx="${gPt(x+s*(.2+i*.3))}" cy="${gPt(y+s*(.2+j*.3))}" r="${gPt(s*.07)}" fill="${c}"/>`; return o; }
+  }
+  return '';
+}
+const gSpark = (cx, cy, r, c) => `<path d="M${gPt(cx)} ${gPt(cy-r)}C${gPt(cx+r*.12)} ${gPt(cy-r*.12)} ${gPt(cx+r*.12)} ${gPt(cy-r*.12)} ${gPt(cx+r)} ${gPt(cy)}C${gPt(cx+r*.12)} ${gPt(cy+r*.12)} ${gPt(cx+r*.12)} ${gPt(cy+r*.12)} ${gPt(cx)} ${gPt(cy+r)}C${gPt(cx-r*.12)} ${gPt(cy+r*.12)} ${gPt(cx-r*.12)} ${gPt(cy+r*.12)} ${gPt(cx-r)} ${gPt(cy)}C${gPt(cx-r*.12)} ${gPt(cy-r*.12)} ${gPt(cx-r*.12)} ${gPt(cy-r*.12)} ${gPt(cx)} ${gPt(cy-r)}Z" fill="${c}"/>`;
+// Modul grafis → {svg (di belakang teks), html (ikon/foto), defs}
+function genGfx(kind, z, P, R, ctx){
+  const pick = a => a[Math.floor(R()*a.length)], cols = [P.ac, P.ac2, P.tc, P.soft];
+  const mn = Math.min(z.w, z.h), cx = z.x + z.w/2, cy = z.y + z.h/2;
+  let svg = '', defs = '', html = '';
+  const clip = id => { defs += `<clipPath id="${id}"><rect x="${gPt(z.x)}" y="${gPt(z.y)}" width="${gPt(z.w)}" height="${gPt(z.h)}"/></clipPath>`; return `clip-path="url(#${id})"`; };
+  const hero = (sz, x, y, src) => `<img class="gi a2" src="${src || ctx.icon}" style="left:${gPt(x)}px;top:${gPt(y)}px;width:${gPt(sz)}px" alt=""/>`;
+  switch(kind){
+    case 'geo': { // komposisi Bauhaus: bentuk dasar di grid
+      const c = z.w > z.h * 1.4 ? 3 : 2, r = Math.max(1, Math.round(z.h / (z.w / c))), cs = Math.min(z.w / c, z.h / r);
+      const ox = z.x + (z.w - cs*c) / 2, oy = z.y + (z.h - cs*r) / 2, kinds = ['circle','half','quarter','tri','rect','ring','arch','half','quarter'];
+      for(let i=0;i<c;i++) for(let j=0;j<r;j++){ if(R() < .14) continue; const k = pick(kinds), col = pick(cols.slice(0, 3)); if(R() < .3) svg += `<rect x="${gPt(ox+i*cs)}" y="${gPt(oy+j*cs)}" width="${gPt(cs)}" height="${gPt(cs)}" fill="${pick([P.soft, P.lift])}"/>`; svg += gShape(k, ox+i*cs, oy+j*cs, cs, col === P.soft ? P.ac : col, [0,90,180,270][Math.floor(R()*4)]); }
+      if(R() < .6) html += hero(cs * .78, ox + cs*.11 + Math.floor(R()*c)*cs, oy + cs*.11 + Math.floor(R()*r)*cs);
+      break; }
+    case 'rings': {
+      const n = 5 + Math.floor(R()*6), rr = mn * .5, ox = cx + (R() - .5) * z.w * .3;
+      for(let i=n; i>0; i--) svg += `<circle cx="${gPt(ox)}" cy="${gPt(cy)}" r="${gPt(rr*i/n)}" fill="${i%2 ? P.ac : P.bg}"/>`;
+      if(R() < .7) html += hero(rr * .9, ox - rr*.45, cy - rr*.45);
+      break; }
+    case 'arch': {
+      const w = Math.min(z.w * .72, z.h * .62), h = Math.min(z.h, w * 1.45), x = cx - w/2, y = z.y + (z.h - h);
+      svg += `<path d="M${gPt(x)} ${gPt(y+h)}V${gPt(y+w/2)}A${gPt(w/2)} ${gPt(w/2)} 0 0 1 ${gPt(x+w)} ${gPt(y+w/2)}V${gPt(y+h)}Z" fill="${P.ac}"/>`;
+      if(R() < .5) svg += `<path d="M${gPt(x+w*.14)} ${gPt(y+h)}V${gPt(y+w/2)}A${gPt(w*.36)} ${gPt(w*.36)} 0 0 1 ${gPt(x+w*.86)} ${gPt(y+w/2)}V${gPt(y+h)}" fill="none" stroke="${P.onAc}" stroke-opacity=".35" stroke-width="3"/>`;
+      html += hero(w * .62, cx - w*.31, y + h - w*.78);
+      break; }
+    case 'hero': { const sz = Math.min(mn * .92, 560); html += hero(sz, cx - sz/2, cy - sz/2); if(R() < .5) svg += `<circle cx="${gPt(cx)}" cy="${gPt(cy)}" r="${gPt(sz*.46)}" fill="${P.soft}"/>`; break; }
+    case 'halftone': { // titik halftone membesar ke satu titik fokus
+      const st = 26 + Math.floor(R()*12), fx = z.x + R()*z.w, fy = z.y + R()*z.h, md = Math.hypot(z.w, z.h) * .8, a = clip('hc');
+      let d = ''; for(let x = z.x; x <= z.x + z.w; x += st) for(let y = z.y; y <= z.y + z.h; y += st){ const t = 1 - Math.min(1, Math.hypot(x - fx, y - fy) / md); const r = st * .5 * Math.pow(t, 1.6); if(r > 1) d += `<circle cx="${gPt(x)}" cy="${gPt(y)}" r="${gPt(r)}"/>`; }
+      svg += `<g fill="${P.ac}" ${a}>${d}</g>`;
+      if(R() < .6) html += hero(mn * .6, cx - mn*.3, cy - mn*.3);
+      break; }
+    case 'dots': { const st = 34, a = clip('dc'); let d = ''; for(let x = z.x + st/2; x < z.x + z.w; x += st) for(let y = z.y + st/2; y < z.y + z.h; y += st) d += `<circle cx="${gPt(x)}" cy="${gPt(y)}" r="3"/>`; svg += `<g fill="${P.ac}" opacity=".55" ${a}>${d}</g>`; html += hero(mn * .62, cx - mn*.31, cy - mn*.31); break; }
+    case 'waves': { // garis kontur bergelombang
+      const n = 10 + Math.floor(R()*8), f = (1.5 + R()*2.5) * Math.PI * 2 / z.w, A = 10 + R()*28, ph = R()*6, a = clip('wc');
+      let d = ''; for(let i=0;i<n;i++){ const y0 = z.y + (i + .5) * z.h / n; let p = `M${gPt(z.x)} ${gPt(y0)}`; for(let x = 0; x <= z.w; x += 18) p += `L${gPt(z.x + x)} ${gPt(y0 + A * Math.sin(x * f + ph + i * .45))}`; d += `<path d="${p}"/>`; }
+      svg += `<g fill="none" stroke="${P.ac}" stroke-width="${gPt(3 + R()*4)}" stroke-linecap="round" ${a}>${d}</g>`;
+      if(R() < .55) html += hero(mn * .5, cx - mn*.25, cy - mn*.25);
+      break; }
+    case 'sunburst': { const n = 16 + 2*Math.floor(R()*8), r = Math.hypot(z.w, z.h), a = clip('sc'), ox = cx, oy = z.y + z.h * (R() < .5 ? .5 : 1);
+      let d = ''; for(let i=0;i<n;i+=2){ const a1 = i/n*Math.PI*2, a2 = (i+1)/n*Math.PI*2; d += `M${gPt(ox)} ${gPt(oy)}L${gPt(ox+Math.cos(a1)*r)} ${gPt(oy+Math.sin(a1)*r)}L${gPt(ox+Math.cos(a2)*r)} ${gPt(oy+Math.sin(a2)*r)}Z`; }
+      svg += `<path d="${d}" fill="${P.soft}" ${a}/><circle cx="${gPt(ox)}" cy="${gPt(oy)}" r="${gPt(mn*.32)}" fill="${P.ac}" ${a}/>`;
+      html += hero(mn * .5, ox - mn*.25, oy - mn*.25 - (oy > cy ? mn*.18 : 0));
+      break; }
+    case 'sunset': { const r0 = Math.min(z.w * .48, z.h * .95), ox = cx, oy = z.y + z.h, bands = 5; defs += `<clipPath id="ss"><rect x="0" y="0" width="1080" height="${gPt(oy)}"/></clipPath>`;
+      const cs = [P.ac, P.ac2, mixHex(P.ac, P.bg, .4), P.soft, mixHex(P.ac2, P.bg, .5)];
+      for(let i=0;i<bands;i++) svg += `<circle cx="${gPt(ox)}" cy="${gPt(oy)}" r="${gPt(r0*(1-i*.17))}" fill="${cs[i]}" clip-path="url(#ss)"/>`;
+      svg += `<circle cx="${gPt(ox)}" cy="${gPt(oy)}" r="${gPt(r0*.2)}" fill="${P.bg}" clip-path="url(#ss)"/>`;
+      if(R() < .7) html += hero(r0 * .5, ox - r0*.25, oy - r0*.62);
+      break; }
+    case 'stripes': { const s = Math.min(z.w, z.h) * .9, x = cx - s/2, y = cy - s/2, w = 18 + R()*18, a = R() < .5;
+      defs += `<pattern id="sp" width="${gPt(w*2)}" height="${gPt(w*2)}" patternUnits="userSpaceOnUse" patternTransform="rotate(${R()<.5?45:-45})"><rect width="${gPt(w)}" height="${gPt(w*2)}" fill="${P.ac}"/></pattern>`;
+      svg += a ? `<circle cx="${gPt(cx)}" cy="${gPt(cy)}" r="${gPt(s/2)}" fill="url(#sp)"/>` : `<path d="M${gPt(x)} ${gPt(y+s)}V${gPt(y+s/2)}A${gPt(s/2)} ${gPt(s/2)} 0 0 1 ${gPt(x+s)} ${gPt(y+s/2)}V${gPt(y+s)}Z" fill="url(#sp)"/>`;
+      html += hero(s * .5, cx - s*.25, cy - s*.22);
+      break; }
+    case 'checker': { const n = 6, cs = z.w / n, a = clip('cc'); let d = ''; for(let i=0;i<n;i++) for(let j=0; j*cs < z.h; j++) if((i+j)%2) d += `<rect x="${gPt(z.x+i*cs)}" y="${gPt(z.y+j*cs)}" width="${gPt(cs)}" height="${gPt(cs)}"/>`;
+      svg += `<g fill="${P.ac}" ${a}>${d}</g>`; const sz = mn * .66;
+      html += `<div class="gbx a2" style="left:${gPt(cx-sz/2)}px;top:${gPt(cy-sz/2)}px;width:${gPt(sz)}px;height:${gPt(sz)}px"><img src="${ctx.icon}" alt=""/></div>`;
+      break; }
+    case 'grid': { const st = 60, a = clip('gc'); let d = ''; for(let x = z.x; x <= z.x + z.w; x += st) d += `M${gPt(x)} ${gPt(z.y)}V${gPt(z.y+z.h)}`; for(let y = z.y; y <= z.y + z.h; y += st) d += `M${gPt(z.x)} ${gPt(y)}H${gPt(z.x+z.w)}`;
+      svg += `<path d="${d}" stroke="${P.tc}" stroke-opacity=".14" stroke-width="2" ${a}/><circle cx="${gPt(cx)}" cy="${gPt(cy)}" r="${gPt(mn*.36)}" fill="${P.ac}"/>`;
+      html += hero(mn * .5, cx - mn*.25, cy - mn*.25);
+      break; }
+    case 'blobs': { const n = 3; for(let i=0;i<n;i++){ const r = mn * (.26 + R()*.16), bx = z.x + r + R()*(z.w - 2*r), by = z.y + r + R()*Math.max(1, z.h - 2*r); svg += `<path d="${blobPath(bx, by, r, R, 9, .22)}" fill="${[P.ac, P.ac2, P.soft][i]}" opacity="${i ? .85 : 1}"/>`; }
+      if(R() < .75) html += hero(mn * .55, cx - mn*.275, cy - mn*.275);
+      break; }
+    case 'memphis': { // konfeti Memphis: zigzag, titik, segitiga, lingkaran garis
+      const n = 14; let d = '';
+      for(let i=0;i<n;i++){ const x = z.x + R()*z.w, y = z.y + R()*z.h, s = 40 + R()*70, c = pick(cols.slice(0, 3)), k = Math.floor(R()*5), rot = Math.floor(R()*360);
+        if(k===0){ let p = `M${gPt(x)} ${gPt(y)}`; for(let j=1;j<=5;j++) p += `L${gPt(x+j*s/5)} ${gPt(y+(j%2 ? -s/6 : 0))}`; d += `<path d="${p}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" transform="rotate(${rot} ${gPt(x)} ${gPt(y)})"/>`; }
+        else if(k===1) d += `<circle cx="${gPt(x)}" cy="${gPt(y)}" r="${gPt(s*.3)}" fill="none" stroke="${c}" stroke-width="9"/>`;
+        else if(k===2) d += gShape('tri', x, y, s*.7, c, rot);
+        else if(k===3) d += gShape('dots', x, y, s, c);
+        else d += `<path d="M${gPt(x)} ${gPt(y)}q${gPt(s/4)} -${gPt(s/3)} ${gPt(s/2)} 0t${gPt(s/2)} 0" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" transform="rotate(${rot} ${gPt(x)} ${gPt(y)})"/>`; }
+      svg += `<g>${d}</g>`; html += hero(mn * .58, cx - mn*.29, cy - mn*.29);
+      break; }
+    case 'sparkle': { for(let i=0;i<7;i++){ const r = 18 + R()*60; svg += gSpark(z.x + R()*z.w, z.y + R()*z.h, r, pick([P.ac, P.tc, P.ac2])); } html += hero(mn * .6, cx - mn*.3, cy - mn*.3); break; }
+    case 'chrome': { // bintang/blob krom ala Y2K: gradasi metalik + kilau
+      defs += `<linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="${mixHex(P.ac, '#FFFFFF', .5)}"/><stop offset=".55" stop-color="${mixHex(P.ac, '#000000', .35)}"/><stop offset=".75" stop-color="#FFFFFF"/><stop offset="1" stop-color="${P.ac2}"/></linearGradient>`;
+      const r = mn * .46; let p = ''; const k = 8; for(let i=0;i<k*2;i++){ const a = i / (k*2) * Math.PI * 2 - Math.PI/2, rr = i%2 ? r*.42 : r; p += (i ? 'L' : 'M') + gPt(cx + Math.cos(a)*rr) + ' ' + gPt(cy + Math.sin(a)*rr); }
+      svg += `<path d="${p}Z" fill="url(#cg)" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="3" stroke-linejoin="round"/>` + gSpark(cx + r*.8, cy - r*.75, 34, '#FFFFFF') + gSpark(cx - r*.9, cy + r*.6, 22, '#FFFFFF');
+      break; }
+    case 'torn': { // kertas sobek ditempel selotip
+      const w = z.w * .8, h = Math.min(z.h * .9, w * .9), x = cx - w/2, y = cy - h/2; let p = `M${gPt(x)} ${gPt(y)}`;
+      for(let i=1;i<=24;i++) p += `L${gPt(x + w*i/24)} ${gPt(y + (R()-.5)*14)}`; p += `L${gPt(x+w)} ${gPt(y+h)}`; for(let i=23;i>=0;i--) p += `L${gPt(x + w*i/24)} ${gPt(y + h + (R()-.5)*14)}`;
+      svg += `<path d="${p}Z" fill="${P.kind==='paper' ? '#FFFFFF' : P.lift}" transform="rotate(${gPt((R()-.5)*6)} ${gPt(cx)} ${gPt(cy)})"/><rect x="${gPt(cx-90)}" y="${gPt(y-26)}" width="180" height="50" fill="${P.ac}" opacity=".75" transform="rotate(-4 ${gPt(cx)} ${gPt(y)})"/>`;
+      if(ctx.photo) html += `<div class="gph a2" style="left:${gPt(x+24)}px;top:${gPt(y+24)}px;width:${gPt(w-48)}px;height:${gPt(h-48)}px;background-image:url('${ctx.photo}');filter:grayscale(1) contrast(1.2)"></div>`;
+      else html += hero(Math.min(w, h) * .7, cx - Math.min(w, h)*.35, cy - Math.min(w, h)*.35);
+      break; }
+    case 'photo': { // foto AI dalam bentuk (mode Advance); tanpa foto → ikon besar
+      if(!ctx.photo){ const sz = Math.min(mn * .9, 560); html += hero(sz, cx - sz/2, cy - sz/2); svg += `<circle cx="${gPt(cx)}" cy="${gPt(cy)}" r="${gPt(sz*.48)}" fill="${P.soft}"/>`; break; }
+      const sh = pick(['circle','arch','round','blob']), w = sh==='circle' ? mn : z.w, h = sh==='circle' ? mn : z.h;
+      const st = sh==='circle' ? 'border-radius:50%' : sh==='arch' ? `border-radius:${gPt(w/2)}px ${gPt(w/2)}px 0 0` : sh==='round' ? 'border-radius:36px' : `clip-path:path('${blobPath(w/2, h/2, Math.min(w, h)*.46, R, 9, .14)}')`;
+      if(R() < .7) svg += sh==='circle' ? `<circle cx="${gPt(cx + 26)}" cy="${gPt(cy + 26)}" r="${gPt(mn/2)}" fill="${P.ac}"/>` : `<rect x="${gPt(cx - w/2 + 24)}" y="${gPt(cy - h/2 + 24)}" width="${gPt(w)}" height="${gPt(h)}" rx="36" fill="${P.ac}"/>`;
+      html += `<div class="gph a1" style="left:${gPt(cx-w/2)}px;top:${gPt(cy-h/2)}px;width:${gPt(w)}px;height:${gPt(h)}px;background-image:url('${ctx.photo}');${st}"></div>`;
+      break; }
+  }
+  return {svg, defs, html};
+}
+// Tekstur penutup (data URL SVG, ikut terekspor ke PNG)
+function genTex(kind, P, W, H, R){
+  const dark = lum(P.bg) < .3;
+  if(kind==='grain') return `<img class="gtex" src="${svgURL(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 ${dark?1:0}  0 0 0 0 ${dark?1:0}  0 0 0 0 ${dark?1:0}  0 0 0 .11 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>`)}" alt=""/>`;
+  if(kind==='paper') return `<img class="gtex" src="${svgURL(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><filter id="p"><feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="3" seed="${Math.floor(R()*99)}"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .3  0 0 0 .16 0"/></filter><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .08 0"/></filter><rect width="100%" height="100%" filter="url(#p)"/><rect width="100%" height="100%" filter="url(#n)"/></svg>`)}" alt=""/>`;
+  if(kind==='halftone') return `<div class="gtex" style="background-image:radial-gradient(rgba(${hexRGB(P.tc).join(',')},.09) 2px,transparent 2.6px);background-size:12px 12px"></div>`;
+  if(kind==='scan') return `<div class="gtex" style="background-image:repeating-linear-gradient(0deg,rgba(${hexRGB(P.tc).join(',')},.06) 0 2px,transparent 2px 6px)"></div>`;
+  if(kind==='riso') return genTex('grain', P, W, H, R) + `<div class="gtex" style="background-image:radial-gradient(rgba(${hexRGB(P.ac).join(',')},.12) 1.6px,transparent 2px);background-size:9px 9px;mix-blend-mode:multiply"></div>`;
+  return '';
+}
+// Aksen di sekitar kata kunci: lingkaran coretan, garis bawah bergelombang, panah
+function genScribble(kind, box, c, R){
+  const [x, y, w, h] = box; let p = '';
+  if(kind==='circle'){ const cx = x + w/2, cy = y + h/2, rx = w/2 + h*.3, ry = h*.56; p = `M${gPt(cx - rx*.2)} ${gPt(cy - ry*1.02)}`; for(let i=0;i<=26;i++){ const a = -Math.PI/2 - .25 + i/24 * Math.PI * 2.08, k = 1 + (R()-.5)*.06 + i*.004; p += `L${gPt(cx + Math.cos(a)*rx*k)} ${gPt(cy + Math.sin(a)*ry*k)}`; } return `<path d="${p}" fill="none" stroke="${c}" stroke-width="${gPt(Math.max(5, h*.06))}" stroke-linecap="round" stroke-linejoin="round"/>`; }
+  if(kind==='underline'){ const yy = y + h*.92, amp = h*.05; p = `M${gPt(x)} ${gPt(yy)}`; for(let i=1;i<=Math.max(4, Math.round(w/40));i++) p += `Q${gPt(x + (i-.5)*w/Math.max(4, Math.round(w/40)))} ${gPt(yy + (i%2 ? amp : -amp)*2)} ${gPt(x + i*w/Math.max(4, Math.round(w/40)))} ${gPt(yy)}`; return `<path d="${p}" fill="none" stroke="${c}" stroke-width="${gPt(Math.max(5, h*.07))}" stroke-linecap="round"/>`; }
+  return '';
+}
+const genArrow = (x, y, s, c, flip) => `<path d="M${gPt(x)} ${gPt(y)}c${gPt(s*.3)} ${gPt(-s*.5*(flip?-1:1))} ${gPt(s*.8)} ${gPt(-s*.4*(flip?-1:1))} ${gPt(s)} ${gPt(s*.1*(flip?-1:1))}m${gPt(-s*.22)} ${gPt(-s*.16)}l${gPt(s*.22)} ${gPt(s*.16)} ${gPt(-s*.1)} ${gPt(s*.24)}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+function genMood(item){
+  const g = item.gen || {};
+  if(g.mood && GEN_MOODS[g.mood]) return g.mood;
+  const R = seeded((g.seed || 7) + 101), st = item.imgStyle || 'none', tone = String(state.brief?.kit?.tone || '').toLowerCase();
+  let pool = ({cinematic:['luxe','editorial','bold'], fashion:['luxe','editorial','swiss'], portrait:['organic','editorial','luxe'], creative:['zine','memphis','y2k'], dynamic:['bold','brutal','zine'], vibrant:['memphis','y2k','bold'], stock:['swiss','organic','tech']}[st]) || GEN_MOOD_IDS.slice();
+  if(/lucu|santai|ceria|fun|playful|gen ?z/.test(tone)) pool.push('memphis','y2k','zine');
+  if(/mewah|elegan|premium|luxury|eksklusif/.test(tone)) pool.push('luxe','luxe','editorial');
+  if(/tegas|berani|bold|enerjik/.test(tone)) pool.push('bold','brutal');
+  if(/tenang|kalem|lembut|hangat|natural/.test(tone)) pool.push('organic','retro');
+  if(item.angle==='studi') pool.push('tech','swiss');
+  return pool[Math.floor(R()*pool.length)];
+}
+/* ---------- perakit utama ---------- */
+function genHTML(item, still){
+  const fmt = FORMATS.find(f=>f.id===item.fmt), tall = fmt.tall, W = 1080, H = tall ? 1920 : 1350;
+  const s = item.slides[0], brand = brandOf(item.brand), d = item.design || makeDesign();
+  const G = item.gen || (item.gen = {seed:item.cvSeed || 7});
+  const base = G.base || {bg:d.bgColor || '#111111', tc:d.textColor || '#FFFFFF', ac:d.accentColor || '#FF5A36'};
+  const R = seeded(G.seed), pick = a => a[Math.floor(R()*a.length)];
+  const moodId = genMood(item), MO = GEN_MOODS[moodId];
+  const locked = !!(state.brief?.kitDesign || state.brief?.design || G.base?.locked);
+  const mp = !locked && R() < .55 ? pick(GEN_PALS[moodId]) : null;
+  const P = genScheme(mp ? {bg:mp[0], tc:mp[1], ac:mp[2]} : base, mp ? 'base' : pick(locked ? ['base','base','inverse','tint'] : MO.sch));
+  const typeId = pick(MO.type); let T = GEN_TYPE[typeId];
+  const bfKey = item.fontPick ? d.font : brand.font, bf = bfKey && FONT_SET[bfKey];
+  if(bf){ const fam = bf.h.split(',')[0].trim(), up = /Bebas|Oswald|Archivo|Unbounded/.test(fam); T = {d:GF(fam, bf.w || 800, 0, up, -.01, bf.lh || 1.02), k:GF(fam, bf.w || 800, /Playfair|Fraunces|Instrument/.test(fam) ? 1 : 0, up, -.01, bf.lh || 1.02), tr:T.tr}; }
+  T = {...T, k:{...T.k, up:T.d.up, ls:T.d.ls}}; // satu baris = satu text-transform & letter-spacing
+  const {h, g, pre, post, num} = cvSplit(s);
+  let grid = pick(MO.grids), treat = pick(T.tr), hlk = pick(MO.hl), gfxK = pick(MO.gfx), acc = pick(MO.acc), tex = pick(MO.tex);
+  if(item.photo && R() < .75) gfxK = MO.gfx.includes('torn') ? 'torn' : 'photo';
+  const kickStyle = pick(['mono','pill','bracket','index','line']), align = pick(grid==='frame' || grid==='center' ? ['center'] : ['left','left','center']);
+  const m = 84, top = tall ? 250 : 130, bot = tall ? 300 : 120, SA = {x:m, y:top, w:W - 2*m, h:H - top - bot};
+  // ---- grid: zona teks & grafis ----
+  let tz, gz, panel = null, frame = false, gfxOpacity = 1;
+  const kh = 74; // ruang kicker
+  if(grid==='top-text'){ tz = {x:SA.x, y:SA.y + kh, w:SA.w, h:SA.h*.56 - kh}; gz = {x:SA.x, y:SA.y + SA.h*.6, w:SA.w, h:SA.h*.4}; }
+  else if(grid==='bottom-text'){ gz = {x:SA.x, y:SA.y, w:SA.w, h:SA.h*.44}; tz = {x:SA.x, y:SA.y + SA.h*.48 + kh, w:SA.w, h:SA.h*.52 - kh}; }
+  else if(grid==='left-col'){ tz = {x:SA.x, y:SA.y + kh, w:SA.w*.64, h:SA.h - kh}; gz = {x:SA.x + SA.w*.68, y:SA.y, w:SA.w*.32, h:SA.h}; }
+  else if(grid==='frame'){ frame = true; gz = {x:SA.x + 60, y:SA.y + 30, w:SA.w - 120, h:SA.h*.3}; tz = {x:SA.x + 50, y:SA.y + SA.h*.36 + kh, w:SA.w - 100, h:SA.h*.6 - kh}; }
+  else if(grid==='center'){ gz = {x:0, y:SA.y - 40, w:W, h:SA.h + 80}; tz = {x:SA.x + 30, y:SA.y + SA.h*.2 + kh/2, w:SA.w - 60, h:SA.h*.6}; gfxOpacity = .28; }
+  else if(grid==='split' || grid==='diagonal'){ const sy = SA.y + SA.h*.46; panel = {y:sy + 40, diag:grid==='diagonal'}; gz = {x:SA.x, y:SA.y - 20, w:SA.w, h:sy - SA.y}; tz = {x:SA.x, y:sy + 110 + kh, w:SA.w, h:H - bot - sy - 110 - kh}; }
+  else if(grid==='vertical'){ tz = {x:SA.x, y:SA.y + kh, w:SA.w, h:SA.h - kh}; gz = null; }
+  else { tz = {x:SA.x, y:SA.y + kh, w:SA.w, h:SA.h - kh}; gz = null; } // stack
+  // ---- tipografi ----
+  const tok = (t, key) => String(t || '').split(/\s+/).filter(Boolean).map(x => ({t:x, key}));
+  const preT = tok(pre, false), keyT = tok(g, true), postT = tok(post, false), all = [...preT, ...keyT, ...postT];
+  const capFrac = grid==='stack' || grid==='vertical' ? .34 : .5;
+  let lines = [], vRot = null;
+  if(grid==='vertical' || treat==='vertical'){
+    const Lw = gLineW(keyT, T, 1), vs = Math.min(tz.w * .36, (tz.h) / Lw);
+    if(vs >= 110){ vRot = {s:Math.floor(vs), x:tz.x, y:tz.y + tz.h, w:Lw * vs}; const rz = {x:tz.x + vs*1.08 + 10, y:tz.y, w:tz.w - vs*1.08 - 10, h:tz.h}; lines = gPlace(gFlow([...preT, ...postT].length ? [...preT, ...postT] : keyT, T, rz, 120), T, rz, 'left', 'bottom'); }
+    else treat = 'justify';
+  }
+  if(!vRot){
+    if(treat==='justify') lines = gPlace(gJustify([preT, keyT, postT], T, tz, capFrac), T, tz, align, grid==='top-text' ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center');
+    else if(treat==='key-giant' && (preT.length || postT.length)){
+      const sz = Math.min(tall ? 64 : 56, Math.floor(tz.w / 14));
+      const preL = preT.length ? gFlow(preT, T, {w:tz.w, h:tz.h*.24}, sz, 30) : [], postL = postT.length ? gFlow(postT, T, {w:tz.w, h:tz.h*.24}, sz, 30) : [];
+      const used = [...preL, ...postL].reduce((a, l) => a + l.s * T.d.lh, 0) + 40;
+      const keyL = gJustify([keyT], T, {w:tz.w, h:tz.h - used}, .62);
+      lines = gPlace([...preL, ...keyL, ...postL], T, tz, align, grid==='top-text' ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center', 6);
+    } else lines = gPlace(gFlow(all, T, tz, Math.min(tz.h * .34, tall ? 150 : 132)), T, tz, align, grid==='top-text' ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center');
+  }
+  // ---- warna teks & highlight ----
+  const keyCol = hlk==='marker' || hlk==='box' ? gEnsure(P.onAc, P.ac, 4) : gEnsure(P.ac, P.bg, 2.6);
+  let under = '', over = '', textHTML = '', boxes = [];
+  const shadow = tex==='riso' ? P.ac2 : null;
+  for(const l of lines){
+    let x = l.x; const lh = l.s * T.d.lh, sp = gMeasure(' ', T.d, l.s), spans = [];
+    l.tokens.forEach((t, i) => {
+      const f = t.key ? T.k : T.d, w = gMeasure(t.t, f, l.s);
+      if(i) x += sp;
+      if(t.key){ const last = boxes[boxes.length - 1]; if(last && last.line === l && Math.abs(last.x + last.w + sp - x) < 2) last.w = x + w - last.x; else boxes.push({line:l, x, y:l.y, w, h:lh}); }
+      spans.push(`<span style="font-family:${f.fam};font-weight:${f.w};font-style:${f.it?'italic':'normal'}${t.key ? `;color:${hlk==='outline' ? 'transparent' : keyCol}${hlk==='outline' ? `;-webkit-text-stroke:${gPt(Math.max(2, l.s*.03))}px ${P.ac}` : ''}` : ''}">${esc(t.t)}</span>`);
+      x += w;
+    });
+    const st = `left:${gPt(l.x)}px;top:${gPt(l.y)}px;font-family:${T.d.fam};font-weight:${T.d.w};font-size:${l.s}px;line-height:${gPt(lh)}px;letter-spacing:${T.d.ls}em;text-transform:${T.d.up?'uppercase':'none'}`;
+    const inner = spans.join(' ');
+    if(shadow) textHTML += `<div class="gl-l sh" style="${st};color:${shadow};transform:translate(${gPt(l.s*.05)}px,${gPt(l.s*.04)}px)">${inner.replace(/color:[^;"]+;?/g, '').replace(/-webkit-text-stroke:[^;"]+/g, '')}</div>`;
+    textHTML += `<div class="gl-l a2" style="${st};color:${P.tc}">${inner}</div>`;
+  }
+  for(const b of boxes){
+    const pad = b.h * .08;
+    if(hlk==='marker'){ const x0 = b.x - pad*1.6, x1 = b.x + b.w + pad*1.6, y0 = b.y + b.h*.06, y1 = b.y + b.h*.98; under += `<path d="M${gPt(x0+6)} ${gPt(y0+4)}L${gPt(x1)} ${gPt(y0)}L${gPt(x1-8)} ${gPt(y1-3)}L${gPt(x0)} ${gPt(y1)}Z" fill="${P.ac}" transform="rotate(-1.5 ${gPt(b.x)} ${gPt(b.y)})"/>`; }
+    if(hlk==='box') under += `<rect x="${gPt(b.x - pad*1.4)}" y="${gPt(b.y + b.h*.04)}" width="${gPt(b.w + pad*2.8)}" height="${gPt(b.h*.94)}" fill="${P.ac}"/>`;
+    if(hlk==='circle' || hlk==='underline') over += genScribble(hlk, [b.x, b.y, b.w, b.h], gEnsure(P.ac, P.bg, 2), R);
+  }
+  if(hlk==='marker' || hlk==='box'){ /* teks kunci di atas warna aksen */ }
+  if(vRot){
+    const vf = T.k;
+    textHTML += `<div class="gl-l a1" style="left:${gPt(vRot.x)}px;top:${gPt(vRot.y)}px;font-family:${vf.fam};font-weight:${vf.w};font-style:${vf.it?'italic':'normal'};font-size:${vRot.s}px;line-height:${gPt(vRot.s*.92)}px;letter-spacing:${vf.ls}em;text-transform:${vf.up?'uppercase':'none'};color:${gEnsure(P.ac, P.bg, 2.4)};transform:rotate(-90deg);transform-origin:0 0">${esc(g)}</div>`;
+  }
+  // batas blok teks (untuk menaruh kicker & aksen)
+  const bt = lines.length ? Math.min(...lines.map(l => l.y)) : tz.y, bb = lines.length ? Math.max(...lines.map(l => l.y + l.s * T.d.lh)) : tz.y + tz.h;
+  const bl = lines.length ? Math.min(...lines.map(l => l.x)) : tz.x, br = lines.length ? Math.max(...lines.map(l => l.x + l.w)) : tz.x + tz.w;
+  // ---- grafis ----
+  const ctx = {icon:item.cvIcon, icons:item.cvIcons || [item.cvIcon], photo:item.photo};
+  let gfx = {svg:'', defs:'', html:''};
+  if(gz) gfx = genGfx(gfxK, gz, panel ? {...P, ac:P.onAc === P.bg ? P.bg : P.tc, soft:mixHex(P.ac, P.onAc, .25), ac2:mixHex(P.ac, P.onAc, .5), bg:P.ac} : P, R, ctx);
+  else if(grid==='stack' || grid==='vertical'){ // tumpukan penuh: ikon kecil sebagai stiker di pojok kosong
+    const sz = tall ? 260 : 200, free = bt - SA.y > sz + 20 ? 'top' : SA.y + SA.h - bb > sz ? 'bottom' : null;
+    if(free) gfx.html = `<img class="gi a3" src="${ctx.icon}" style="left:${gPt(align==='left' || vRot ? W - m - sz : (W - sz)/2)}px;top:${gPt(free==='top' ? SA.y : SA.y + SA.h - sz)}px;width:${sz}px" alt=""/>`;
+    else gfx.html = `<img class="gi a3" src="${ctx.icon}" style="right:${m - 20}px;bottom:${gPt(H - SA.y - SA.h + 8)}px;width:${tall?200:150}px;opacity:.95" alt=""/>`;
+  }
+  // ---- aksen ----
+  const kText = (ANGLE_NAMES[item.angle] || 'Tips').toUpperCase(), kAc = gEnsure(P.ac, P.bg, 2.6);
+  const ky = Math.max(SA.y - 10, bt - 66), kx = align==='center' ? null : bl;
+  const kpos = kx==null ? `left:0;right:0;text-align:center` : `left:${gPt(kx)}px`;
+  let kick = '';
+  if(!vRot) kick = kickStyle==='pill' ? `<div class="gk a1" style="${kpos};top:${gPt(ky)}px"><span class="pill" style="border-color:${kAc};color:${kAc}">${esc(kText)}</span></div>`
+    : kickStyle==='bracket' ? `<div class="gk a1" style="${kpos};top:${gPt(ky)}px;color:${kAc}">[ ${esc(kText)} ]</div>`
+    : kickStyle==='index' ? `<div class="gk a1" style="${kpos};top:${gPt(ky)}px;color:${kAc}">No.${String(G.seed % 97 + 1).padStart(2,'0')} — ${esc(kText)}</div>`
+    : kickStyle==='line' ? `<div class="gk a1" style="${kpos};top:${gPt(ky)}px;color:${kAc}">——— ${esc(kText)}</div>`
+    : `<div class="gk a1" style="${kpos};top:${gPt(ky)}px;color:${kAc}">${esc(kText)}</div>`;
+  let accSvg = '', accHTML = '';
+  if(acc==='crop'){ const L = 34; [[m-30, top-40, 1, 1], [W-m+30, top-40, -1, 1], [m-30, H-bot+40, 1, -1], [W-m+30, H-bot+40, -1, -1]].forEach(([x, y, sx, sy]) => accSvg += `<path d="M${x} ${y+sy*L}V${y}H${x+sx*L}" fill="none" stroke="${P.tc}" stroke-opacity=".5" stroke-width="2"/>`); }
+  if(acc==='rule'){ const yy = Math.min(H - bot + 30, bb + 46); accHTML += `<div class="grule a3" style="top:${gPt(yy)}px;border-color:${P.tc}"><span>${esc(brand.name || 'Edisi khusus')}</span><span>${new Date().getFullYear()}</span></div>`; }
+  if(acc==='sticker'){ const sz = tall ? 230 : 190, sx = (gz ? gz.x + gz.w : W - m) - sz*.7, sy = gz ? gz.y - sz*.2 : SA.y; accHTML += `<img class="gst a3" src="${ringText('SAVE • SHARE • SAVE • SHARE • ', P.onAc, P.ac)}" style="left:${gPt(Math.min(W - sz - 20, sx))}px;top:${gPt(Math.max(top - 60, sy))}px;width:${sz}px" alt=""/>`; }
+  if(acc==='stars') for(let i=0, n=0; i<24 && n<4; i++){ // bintang kecil hanya di ruang kosong (tidak menimpa teks)
+    const sx = R() < .5 ? m - 30 + R()*140 : W - m + 30 - R()*140, sy = top - 40 + R()*(H - top - bot + 80), r = 16 + R()*28;
+    if(sx + r > bl - 24 && sx - r < br + 24 && sy + r > bt - 80 && sy - r < bb + 24) continue;
+    accSvg += gSpark(sx, sy, r, pick([P.ac, P.tc])); n++; }
+  if(acc==='pill' && !vRot){ const yy = Math.min(H - bot + 10, bb + 40); accHTML += `<div class="gpill a3" style="${align==='center' ? 'left:0;right:0;text-align:center' : `left:${gPt(bl)}px`};top:${gPt(yy)}px"><span style="background:${P.ac};color:${P.onAc}">Geser buat lihat →</span></div>`; }
+  if(acc==='bracket') accSvg += `<path d="M${gPt(bl-30)} ${gPt(bt-14)}h-0v${gPt(bb-bt+28)}" stroke="${P.ac}" stroke-width="8" fill="none"/><path d="M${gPt(bl-30)} ${gPt(bt-14)}h26M${gPt(bl-30)} ${gPt(bb+14)}h26" stroke="${P.ac}" stroke-width="8"/>`;
+  if(acc==='label'){ accHTML += `<div class="glabel a3" style="left:${gPt(vRot ? Math.max(m, bl) : m)}px;top:${gPt(Math.min(H - bot, bb + 30))}px;background:${P.tc};color:${P.bg}">${esc(brand.name || kText)} ↗</div>`; }
+  if(acc==='tape' && gz) accSvg += `<rect x="${gPt(gz.x + gz.w*.1)}" y="${gPt(gz.y)}" width="170" height="46" fill="${P.ac2}" opacity=".7" transform="rotate(-12 ${gPt(gz.x + gz.w*.1)} ${gPt(gz.y)})"/>`;
+  if((acc==='arrow' || acc==='scribble') && boxes.length){ const b = boxes[boxes.length - 1], ax = Math.min(W - m - 140, b.x + b.w + 20), ay = b.y + b.h*.2; accSvg += genArrow(ax, ay + (b.y > H/2 ? -40 : 60), 120, kAc, b.y > H/2); if(acc==='scribble' && hlk!=='circle' && hlk!=='underline') over += genScribble('underline', [b.x, b.y, b.w, b.h], kAc, R); }
+  // ---- panel warna (split/diagonal) & bingkai ----
+  let panelHTML = '';
+  if(panel) panelHTML = `<div class="gpanel" style="background:${P.ac};clip-path:${panel.diag ? `polygon(0 0,100% 0,100% ${gPt(panel.y - 120)}px,0 ${gPt(panel.y + 60)}px)` : `inset(0 0 ${gPt(H - panel.y)}px 0)`}"></div>`;
+  if(frame) accSvg += `<rect x="${m-36}" y="${top-50}" width="${W-2*m+72}" height="${H-top-bot+100}" fill="none" stroke="${P.ac}" stroke-width="4"/><rect x="${m-22}" y="${top-36}" width="${W-2*m+44}" height="${H-top-bot+72}" fill="none" stroke="${P.ac}" stroke-width="1.5"/>`;
+  const layer = (body, cls, defs = '') => body ? `<img class="gx ${cls}" src="${svgURL(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs}</defs>${body}</svg>`)}" alt=""/>` : '';
+  const total = item.slides.length;
+  const meta = `<div class="meta" style="color:${panel ? (contrast(P.onAc, P.ac) > 3 ? P.onAc : P.tc) : P.tc}"><span>${brand.logo?`<img class="lg" src="${brand.logo}" alt=""/>`:''}${esc(brand.name || '')}</span><span>${total>1?`1/${total}`:''}</span></div>`;
+  const swipe = total > 1 ? '<div class="swipe">Geser →</div>' : '';
+  item.genInfo = {mood:moodId, type:typeId, grid, treat:vRot ? 'vertical' : treat, gfx:gz ? gfxK : 'ikon pojok', hl:hlk, acc, tex, scheme:P.kind, font:GEN_FONTKEY[T.d.fam] || 'sans-modern', P};
+  return `<div class="sl d cv cv-gen gm-${moodId} ${tall?'tall':''} ${fmt.motion?'motion an-'+(item.anim||'rise'):''} ${still?'noanim':''}" style="${designVars(d, false)};--tc:${P.tc};--bg:${P.bg};--ac:${P.ac};--onac:${P.onAc};--tcA:${hexRGB(P.tc).join(',')};--acA:${hexRGB(P.ac).join(',')};background:${P.bg};color:${P.tc}">`
+    + panelHTML + `<div class="gfxw a1" style="opacity:${gfxOpacity}">${layer(gfx.svg, 'bg', gfx.defs)}${gfx.html}</div>` + layer(under, 'mk') + textHTML + layer(over + accSvg, 'ov') + kick + accHTML + genTex(tex, P, W, H, R) + meta + swipe + '</div>';
+}
+
 // Pilih template cover + ikon bergaya untuk satu konten. Template bergiliran dalam satu batch (tidak kembar berurutan).
 async function makeCover(item, shuffle, force){
   const set = await loadIcons(), d = item.design || (item.design = makeDesign()), s = item.slides[0];
@@ -1966,7 +2416,9 @@ async function makeCover(item, shuffle, force){
     const usedCv = state.items.filter(x => x !== item && x.cv).map(x => x.cv);
     const fresh = pool.filter(c => !usedCv.includes(c)); if(fresh.length) pool = fresh;
   } else pool = pool.filter(c => c !== item.cv);
-  item.cv = force || pool[seed % pool.length]; item.cvSeed = seed % 100000;
+  // mesin generatif dipakai ~2/3 waktu (komposisi selalu baru); sisanya template kurasi
+  const useGen = force ? force === 'gen' : (seeded(seed + 9)() < .66);
+  item.cv = useGen ? 'gen' : (force || pool[seed % pool.length]); item.cvSeed = seed % 100000;
   const names = findIcons(set, s.icon, item.imagePrompt || state.brief?.notes);
   const main = names[0] || ROLE_ICON[s.role] || 'sparkle';
   const others = [...new Set([...names.slice(1), ...item.slides.slice(1).map(x => x.iconName).filter(Boolean), 'sparkle', 'star', 'heart'])].filter(n => n !== main && set[n]);
@@ -1979,10 +2431,40 @@ async function makeCover(item, shuffle, force){
   item.image = item.cv==='giant' || item.cv==='gradient' ? genArt(set[main][0], d, FORMATS.find(f=>f.id===item.fmt).tall, 3, 'mid', seed, true)
     : item.cv==='arch' ? genArt(set[main][0], d, false, 5, 'top', seed, true) : '';
   item.imageKind = 'icon'; item.fx = fx;
+  if(item.cv === 'gen'){
+    await genFonts();
+    const g0 = item.gen || {};
+    item.gen = {seed: shuffle || !g0.seed || force==='gen-new' ? seed : g0.seed, mood: g0.mood || null, base: g0.base || {bg:d.bgColor, tc:d.textColor, ac:d.accentColor}};
+    genHTML(item, true);
+    const P = item.genInfo.P;
+    // ikon cover dibuat ulang dengan warna skema generatif
+    const gp = {...cvPal({...d, bgColor:P.bg, textColor:P.tc, accentColor:P.ac})};
+    item.cvIcon = fxIcon(set[main][0], gp, item.fxPick || GEN_FX[item.genInfo.mood] || fx, seed);
+    item.cvIcons = [item.cvIcon, ...others.slice(0, 2).map((n, i) => fxIcon(set[n][0], gp, item.fxPick || GEN_FX[item.genInfo.mood] || fx, seed + i + 1))];
+    item.fx = item.fxPick || GEN_FX[item.genInfo.mood] || fx;
+    // slide dalam ikut skema & font cover supaya satu carousel terasa satu desain
+    Object.assign(d, {bgColor:P.bg, textColor:P.tc, accentColor:P.ac});
+    const bk = brandOf(item.brand).font;
+    if(!item.fontPick && !bk) d.font = item.genInfo.font;
+  }
+}
+const GEN_FX = {editorial:'riso', swiss:'outline', bauhaus:'cutpaper', brutal:'sticker', y2k:'glass', zine:'riso', memphis:'clay', retro:'riso', organic:'clay', tech:'outline', luxe:'emboss', bold:'extrude'};
+async function newComposition(){
+  const it = cur(); if(!it.gen) it.gen = {};
+  it.gen.seed = Math.floor(Math.random()*1e9);
+  try { await makeCover(it, false, 'gen'); it.gen.seed = it.gen.seed; toast('Komposisi baru: ' + GEN_MOODS[it.genInfo.mood].label); } catch(e){ toast('Gagal: '+e.message, 5000); }
+  refresh();
+}
+async function pickMood(m){
+  const it = cur(); it.gen = {...(it.gen || {}), mood: m || null, seed: Math.floor(Math.random()*1e9)};
+  try { await makeCover(it, false, 'gen'); toast('Arah seni: ' + (m ? GEN_MOODS[m].label : 'otomatis')); } catch(e){ toast('Gagal: '+e.message, 5000); }
+  refresh();
 }
 // opts.cover=false: cover dibiarkan (foto AI); opts.onlyMissing: hanya slide yang visual AI-nya gagal/kosong.
 async function makeIconVisuals(item, shuffle, keepCover){
-  const set = await loadIcons(), d = item.design || (item.design = makeDesign()), used = new Set(), pal = cvPal(d);
+  const set = await loadIcons(), d = item.design || (item.design = makeDesign()), used = new Set();
+  await makeCover(item, shuffle, keepCover ? item.cv : undefined); // dulu: komposisi generatif bisa mengganti skema warna
+  const pal = cvPal(d);
   // gaya ikon slide dalam: konsisten per konten (neon hanya di latar gelap)
   const tileFx = FX_STYLES.filter(x => (x !== 'neon' || lum(pal.bg) < .25) && x !== 'glitch');
   if(item.fxPick) item.tileFx = item.fxPick;
@@ -1999,7 +2481,6 @@ async function makeIconVisuals(item, shuffle, keepCover){
     s.visual = 'icon'; if(s.v==='split'||s.v==='frame') s.v = 'icon';
     s.img = fxIcon(pick(s, s.visualPrompt), pal, item.tileFx, hashStr(item.id) + i); s.imgKind = item.tileFx==='glass' ? 'icon' : 'fx';
   });
-  await makeCover(item, shuffle, keepCover ? item.cv : undefined);
 }
 // Semua visual dibuat di browser (tanpa API gambar): cover tipografi + ikon bergaya.
 async function makeAllVisuals(item){
@@ -2191,6 +2672,7 @@ function renderModal(){
     <div class="showbox hidden" id="showBox"></div>
     <div class="studio">
       <label><span>Gaya cover (${COVER_IDS.length})</span><select onchange="chooseCover(this.value)">${COVER_GROUPS.map(([gn, ids]) => `<optgroup label="${esc(gn)}">${ids.map(c => `<option value="${c}" ${it.cv===c?'selected':''} ${(c.startsWith('ph-') && !it.photo) || (c==='number' && !cvSplit(it.slides[0]).num) ? 'disabled' : ''}>${esc(COVER_NAME[c])}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <label><span>Arah seni (generatif)</span><select onchange="pickMood(this.value)"><option value="" ${it.cv==='gen' && !it.gen?.mood?'selected':''}>Otomatis</option>${GEN_MOOD_IDS.map(m => `<option value="${m}" ${it.cv==='gen' && it.gen?.mood===m?'selected':''}>${GEN_MOODS[m].label}</option>`).join('')}</select></label>
       <label><span>Efek ikon</span><select onchange="pickFx(this.value)"><option value="">Otomatis</option>${FX_STYLES.map(f => `<option value="${f}" ${it.fxPick===f?'selected':''}>${FX_LABEL[f]}</option>`).join('')}</select></label>
       ${it.design?`<label><span>Font</span><select onchange="pickFont(this.value)">${Object.keys(FONT_SET).map(f => `<option value="${f}" ${it.design.font===f?'selected':''}>${FONT_LABEL[f]} · ${FONT_SET[f].name}</option>`).join('')}</select></label>`:''}
       <label><span>Animasi</span><select onchange="pickAnim(this.value)">${ANIMS.map(([a, n]) => `<option value="${a}" ${(it.anim||'rise')===a?'selected':''}>${n}</option>`).join('')}</select></label>
@@ -2199,6 +2681,7 @@ function renderModal(){
     <div class="controls">
       <button class="btn soft" onclick="shuffleLayout()">Acak layout</button>
       ${it.design?`<button class="btn soft" onclick="cycleFont()">Ganti font</button>`:''}
+      <button class="btn soft" onclick="newComposition()">✦ Komposisi baru</button>
       <button class="btn soft" onclick="nextCover()">Ganti gaya cover</button>
       <button class="btn soft" onclick="redoIcons()">Acak ikon &amp; cover</button>
       ${state.images?`<button class="btn soft" id="photoBtn" onclick="redoPhoto()">${it.photo?'Foto AI baru':'Buat foto AI'} (Advance)</button>`:''}
@@ -2211,6 +2694,7 @@ function renderModal(){
       <button class="btn soft" onclick="downloadJSON()">Unduh script (.json)</button>
     </div>
     ${fmt.motion?'<div class="note">Video MP4 belum dirender di prototipe ini: preview di atas adalah animasi CSS. Di sistem asli dirender dengan template Remotion.</div>':''}
+    ${it.cv==='gen' && it.genInfo?`<div class="note">Komposisi generatif: arah <b>${esc(GEN_MOODS[it.genInfo.mood].label)}</b> · tipografi ${esc(it.genInfo.type)} (${esc(it.genInfo.treat)}) · grid ${esc(it.genInfo.grid)} · grafis ${esc(it.genInfo.gfx)} · highlight ${esc(it.genInfo.hl)} · tekstur ${esc(it.genInfo.tex)}. Tekan "Komposisi baru" untuk rakitan lain.</div>`:''}
     ${it.cv?`<div class="note">Cover: <b>${esc(COVER_NAME[it.cv]||it.cv)}</b> · ikon ${esc(FX_LABEL[it.fx]||'')} (cover) &amp; ${esc(FX_LABEL[it.tileFx]||'')} (slide) · ${it.photo?'foto cover dari Workers AI (Advance), desain lain dibuat di browser.':'semua dibuat di browser, tanpa API gambar.'}${it.photoError?` Foto AI gagal: ${esc(it.photoError)}.`:''}${it.design?`<br>Desain teks slide: ${esc(designLabel(it.design))}`:''}</div>`:''}
     ${ed?'<div class="note">Ubah teks di bawah; preview ikut berubah. Highlight = potongan persis dari teks utama yang diberi warna.</div>':''}
     <div class="box"><small>Hook</small><div>${esc(it.hook)}</div></div>
