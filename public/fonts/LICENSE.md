@@ -18,3 +18,7 @@ Semua font di folder ini memakai SIL Open Font License 1.1 (https://openfontlice
 - fraunces*.woff2: Fraunces, © The Fraunces Project Authors
 - righteous.woff2: Righteous, © Astigmatic
 - marker.woff2: Permanent Marker, © Font Diner (Apache License 2.0)
+- anton.woff2: Anton, © The Anton Project Authors (Google Fonts, SIL OFL 1.1)
+- bagel.woff2: Bagel Fat One, © The Bagel Fat One Project Authors (Google Fonts, SIL OFL 1.1)
+- shrikhand.woff2: Shrikhand, © The Shrikhand Project Authors (Google Fonts, SIL OFL 1.1)
+- gloock.woff2: Gloock, © The Gloock Project Authors (Google Fonts, SIL OFL 1.1)
