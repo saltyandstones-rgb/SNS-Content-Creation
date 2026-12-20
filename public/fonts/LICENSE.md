@@ -22,3 +22,4 @@ Semua font di folder ini memakai SIL Open Font License 1.1 (https://openfontlice
 - bagel.woff2: Bagel Fat One, © The Bagel Fat One Project Authors (Google Fonts, SIL OFL 1.1)
 - shrikhand.woff2: Shrikhand, © The Shrikhand Project Authors (Google Fonts, SIL OFL 1.1)
 - gloock.woff2: Gloock, © The Gloock Project Authors (Google Fonts, SIL OFL 1.1)
+- intertight.woff2, intertight-italic.woff2: Inter Tight, © The Inter Project Authors (SIL OFL 1.1, via Fontsource)

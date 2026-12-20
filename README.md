@@ -132,6 +132,7 @@ Semua file di `knowledge/` dibaca ulang setiap permintaan, jadi bisa diedit tanp
 - **Hierarki**: frasa kunci jadi fokus, sisanya lapis kedua/pendukung; ukuran maksimum menyesuaikan jumlah kata. Susunan rata kiri-kanan yang membuat teks pendukung terlalu kecil otomatis diganti susunan bertingkat.
 - **Registri tata letak**: setiap teks & dekorasi terdaftar sebagai kotak; margin 84 px (1080 lebar), jarak dekorasi ≥24 px, zona grafis dipangkas agar tidak menabrak teks, meta, atau "Geser".
 - **QC sebelum ditampilkan** (`genQC`): cek overflow, margin, tabrakan teks/dekorasi, font gagal muat, dan **kontras di posisi teks sebenarnya** (latar dirender tanpa teks lalu diambil sampelnya; target 3:1 judul besar, 4.5:1 teks kecil). Perbaikan otomatis maksimal 3x (warna digeser ke terang/gelap, scrim lembut untuk judul, alas *chip* untuk teks kecil, skala, buang dekorasi, mode aman); bila tetap gagal dipilih komposisi alternatif yang serasi. Hasil QC tercatat di `item.genInfo.qc` dan tampil di catatan detail.
+- Arah seni **Minimal premium** (`minimal`): Inter Tight tipis dengan tracking rapat, satu warna aksen untuk frasa kunci, garis kepala tipis, cahaya blur lembut, kartu kaca (buram disimulasikan di SVG agar ikut ter-ekspor PNG), pita tebal berkelok, label pill sans kecil.
 - Huruf kecil-terangkat gaya 70-an dimatikan (terbaca seperti salah ketik di teks Indonesia).
 
 ## Data brand lama (tidak dipakai halaman)

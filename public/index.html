@@ -302,6 +302,8 @@
 .sl.cv-gen .gpanel{position:absolute;inset:0;z-index:0}
 .sl.cv-gen .gsp{position:absolute;z-index:0}
 .sl.cv-gen .gscrim{position:absolute;z-index:2;border-radius:30px}
+.sl.cv-gen.gm-minimal .gk{font-family:'Inter Tight',sans-serif;font-weight:500;letter-spacing:-.01em;font-size:26px}
+.sl.cv-gen.gm-minimal .gk .pill{border-width:1.5px;padding:7px 20px}
 .sl.cv-gen .gchip{position:absolute;z-index:3;border-radius:12px;opacity:.88}
 .sl.cv-gen .gx.sp0{z-index:0}
 .sl.cv-gen .gsl{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
@@ -392,6 +394,8 @@
 @font-face{font-family:'Bagel Fat One';src:url('/fonts/bagel.woff2') format('woff2');font-weight:400}
 @font-face{font-family:'Shrikhand';src:url('/fonts/shrikhand.woff2') format('woff2');font-weight:400}
 @font-face{font-family:'Gloock';src:url('/fonts/gloock.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Inter Tight';src:url('/fonts/intertight.woff2') format('woff2');font-weight:100 900;font-style:normal}
+@font-face{font-family:'Inter Tight';src:url('/fonts/intertight-italic.woff2') format('woff2');font-weight:100 900;font-style:italic}
 .sl.d{display:block;padding:0;background:var(--bg);color:var(--tc);font-family:var(--bf)}
 .sl.d .bg{position:absolute;inset:0;background-size:cover;background-position:center}
 .sl.d .ov{position:absolute;inset:0}
@@ -2028,10 +2032,14 @@ const GEN_TYPE = {
   bagel:     {d:GF("'Bagel Fat One'",400,0,1,0,.92), k:GF("'Bagel Fat One'",400,0,1,0,.92), tr:['justify']},
   bagelsm:   {d:GF("'Bagel Fat One'",400,0,0,0,1.02), k:GF("'Bagel Fat One'",400,0,0,0,1.02), tr:['flow','justify']},
   shrik:     {d:GF("'Shrikhand'",400,0,0,0,1.12), k:GF("'Shrikhand'",400,0,0,0,1.12), tr:['flow','justify']},
+  tlight:    {d:GF("'Inter Tight'",300,0,0,-.045,1.0), k:GF("'Inter Tight'",300,0,0,-.045,1.0), tr:['flow','tiered','flow']},
+  tmix:      {d:GF("'Inter Tight'",300,0,0,-.045,1.0), k:GF("'Inter Tight'",600,0,0,-.05,1.0), tr:['flow','tiered']},
+  tbold:     {d:GF("'Inter Tight'",800,0,1,-.035,.94), k:GF("'Inter Tight'",800,0,1,-.035,.94), tr:['flow','tiered']},
+  tserif:    {d:GF("'Inter Tight'",300,0,0,-.045,1.0), k:GF("'Instrument Serif'",400,1,0,-.01,1.0), tr:['flow','tiered']},
   gloock:    {d:GF("'Gloock'",400,0,1,.015,.98), k:GF("'Gloock'",400,0,1,.015,.98), tr:['flow','justify']},
 };
 // Font isi slide dalam yang serasi dengan sistem tipografi cover
-const GEN_FONTKEY = {"'Instrument Serif'":'serif-modern', "'Playfair Display'":'serif-elegant', "'DM Serif Display'":'serif-display', "'Fraunces'":'serif-soft', "'Archivo Black'":'heavy', "'Bebas Neue'":'display-tall', "'Unbounded'":'wide', "'Oswald'":'sans-condensed', "'Syne'":'art', "'Space Grotesk'":'grotesk', [GJ]:'sans-modern', "'Space Mono'":'mono', "'Fredoka'":'rounded', "'Righteous'":'retro', "'Permanent Marker'":'marker', "'Anton'":'display-tall', "'Bagel Fat One'":'rounded', "'Shrikhand'":'retro', "'Gloock'":'serif-display'};
+const GEN_FONTKEY = {"'Instrument Serif'":'serif-modern', "'Playfair Display'":'serif-elegant', "'DM Serif Display'":'serif-display', "'Fraunces'":'serif-soft', "'Archivo Black'":'heavy', "'Bebas Neue'":'display-tall', "'Unbounded'":'wide', "'Oswald'":'sans-condensed', "'Syne'":'art', "'Space Grotesk'":'grotesk', [GJ]:'sans-modern', "'Space Mono'":'mono', "'Fredoka'":'rounded', "'Righteous'":'retro', "'Permanent Marker'":'marker', "'Anton'":'display-tall', "'Bagel Fat One'":'rounded', "'Shrikhand'":'retro', "'Gloock'":'serif-display', "'Inter Tight'":'sans-modern'};
 // Arah seni: tiap arah punya kosakata visual sendiri (tipografi, grid, grafis, aksen, tekstur, skema warna, gaya highlight)
 const GEN_MOODS = {
   editorial:{label:'Editorial', type:['instserif','playfair','dmserif','mixserif','instupper'], grids:['top-text','bottom-text','frame','left-col','stack'], gfx:['arch','rings','geo','hero','halftone','photo'], acc:['rule','crop','index','none'], tex:['grain','paper'], sch:['base','paper','night','tint'], hl:['italic','color','underline']},
@@ -2055,6 +2063,7 @@ const GEN_MOODS = {
   collage:  {label:'Kolase', sp:'collage', type:['archivo'], grids:['bottom-text','top-text'], gfx:['collage'], acc:['none'], tex:['paper','riso'], sch:['paper','base'], hl:['color']},
   blueprint:{label:'Blueprint', sp:'blueprint', type:['mono','grotesk','bebas','oswald'], grids:['top-text','bottom-text'], gfx:['schematic'], acc:['none'], tex:['none','paper'], sch:['base'], hl:['outline','box','color']},
   doodle:   {label:'Coretan tangan', sp:'doodle', type:['marker','grotesk','archivo','bagelsm'], grids:['top-text','bottom-text','stack'], gfx:['none'], acc:['none'], tex:['paper','grain'], sch:['base','paper'], hl:['circle','underline','marker']},
+  minimal:  {label:'Minimal premium', sp:'minimal', type:['tlight','tlight','tmix','tbold','tserif'], grids:['top-text','bottom-text','stack'], gfx:['none'], acc:['none'], tex:['grain','none'], sch:['base'], hl:['color']},
   bold:     {label:'Bold kinetik', type:['bebas','archivo','oswald','unbounded'], grids:['stack','stack','split','vertical','bottom-text'], gfx:['sunburst','stripes','hero','halftone','photo'], acc:['sticker','arrow','pill','label'], tex:['grain','none'], sch:['base','inverse','night'], hl:['color','box','outline']},
 };
 const GEN_PALS = {
@@ -2069,6 +2078,7 @@ const GEN_PALS = {
   organic:[['#EEE8DC','#2F3A2F','#8A9A5B'],['#E8D9C8','#3A2A22','#B5654A'],['#DDE5DA','#22302A','#C08552']],
   tech:[['#0A0F1A','#E6F1FF','#3BF0C8'],['#F2F4F7','#0B1220','#3366FF'],['#05070D','#D9E2EC','#A3FF12']],
   luxe:[['#0E0D0B','#EFE6D2','#C9A45C'],['#2A0E14','#F3E6D8','#D8B47A'],['#F4EFE6','#1C1A17','#9C7A3C']],
+  minimal:[['#F4F3F0','#141414','#F26B2A'],['#0D0D0E','#F3F1ED','#FF7A2F'],['#F3F3F6','#121218','#6C4DFF'],['#0E0F10','#F4F4F2','#C6F432'],['#F5F4F1','#161616','#E8402F'],['#0B0B10','#F2F2F7','#7B61FF']],
   bold:[['#FF3D2E','#FFFFFF','#111111'],['#111111','#FFFFFF','#FF3D2E'],['#2D2DFF','#FFFFFF','#FFE600']],
   exagg:[['#FF5FA2','#111111','#FF2D20'],['#F3EEE2','#1F3BFF','#FF3B30'],['#E9E2D0','#3A1F12','#F05A28'],['#111111','#C6FF3D','#FF3DA8']],
   sticker:[['#EEEDE8','#0F7B5A','#F39A1E'],['#FFF7E8','#1D3FD8','#FF5A36'],['#F3F0FF','#3B1E8C','#FF7AB6']],
@@ -2585,6 +2595,27 @@ function genSpecial(sp, c){
     if(R() < .8) o.bs += `<path d="${gBurstPath(cx, cy, r, 14 + Math.floor(R() * 8), .55 + R() * .15, R, .18)}" fill="${fill}"/>`;
     if(R() < .5 && !lite){ const bx = W - m - 40, by = top + 30; if(free(bx - 120, by - 120, 240, 240, 24)){ o.bs += `<path d="${gBurstPath(bx, by, 120, 10, .55, R, .2)}" fill="${P.ac2}" opacity=".9"/>`; qD(bx - 120, by - 120, 240, 240, 'burst'); } }
   }
+  if(sp==='minimal'){ // minimal premium: garis kepala tipis, cahaya blur lembut, kartu kaca, pita lengkung tebal
+    const dark = lum(P.bg) < .2, v = pick(['glow','glow','glass','ribbon','glass']), ac = P.ac, hot = mixHex(ac, '#FFFFFF', dark ? .35 : .55);
+    const mY = tall ? 150 : 56; o.fs += `<line x1="${m}" y1="${mY + 46}" x2="${W - m}" y2="${mY + 46}" stroke="${tcol}" stroke-opacity=".22" stroke-width="1.5"/>`;
+    const upText = bt < H * .45, gy = upText ? H * (tall ? .86 : .9) : H * .12, gx = R() < .5 ? W * .78 : W * .3;
+    o.bd += `<filter id="mg" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${tall ? 140 : 120}"/></filter><filter id="mg2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="60"/></filter>`;
+    const glow = `<g filter="url(#mg)"><ellipse cx="${gPt(gx)}" cy="${gPt(gy)}" rx="${gPt(W * .62)}" ry="${gPt(H * .26)}" fill="${ac}" opacity="${dark ? .85 : .75}"/><ellipse cx="${gPt(gx - W * .1)}" cy="${gPt(gy + (upText ? 60 : -60))}" rx="${gPt(W * .3)}" ry="${gPt(H * .12)}" fill="${hot}" opacity=".9"/></g>`;
+    o.bs += glow;
+    if(v==='glass' && !lite && c.lines.length){ // kartu kaca membungkus teks: buram latar disimulasikan (aman untuk ekspor PNG)
+      const TB = c.Q.T.filter(t => ['head','key','body','kicker'].includes(t.k)), x0 = Math.min(...TB.map(t => t.x)), x1 = Math.max(...TB.map(t => t.x + t.w)), y0 = Math.min(...TB.map(t => t.y)), y1 = Math.max(...TB.map(t => t.y + t.h)), px = 44, cx = Math.max(40, x0 - px), cy = y0 - 40, cw = Math.min(W - 80 - cx, x1 - x0 + px * 2), ch = y1 - cy + 48;
+      if(cy > (tall ? 230 : 120) && cy + ch < safeB && x1 - x0 + px * 2 <= W - 80 - cx){
+        o.bd += `<clipPath id="gcard"><rect x="${gPt(cx)}" y="${gPt(cy)}" width="${gPt(cw)}" height="${gPt(ch)}" rx="34"/></clipPath><linearGradient id="gsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="${dark ? .14 : .55}"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="${dark ? .04 : .3}"/></linearGradient>`;
+        o.bs += `<g clip-path="url(#gcard)"><rect x="${gPt(cx)}" y="${gPt(cy)}" width="${gPt(cw)}" height="${gPt(ch)}" fill="${P.bg}" opacity="${dark ? .55 : .35}"/><g filter="url(#mg2)" opacity=".7"><ellipse cx="${gPt(gx)}" cy="${gPt(gy)}" rx="${gPt(W * .5)}" ry="${gPt(H * .2)}" fill="${ac}"/></g><rect x="${gPt(cx)}" y="${gPt(cy)}" width="${gPt(cw)}" height="${gPt(ch)}" fill="url(#gsh)"/></g><rect x="${gPt(cx + .75)}" y="${gPt(cy + .75)}" width="${gPt(cw - 1.5)}" height="${gPt(ch - 1.5)}" rx="34" fill="none" stroke="#FFFFFF" stroke-opacity="${dark ? .22 : .7}" stroke-width="1.5"/>`;
+      }
+    }
+    if(v==='ribbon' && !lite){ // pita tebal berkelok di sudut bawah, hanya bila teks jauh di atasnya
+      const y0 = safeB - 40;
+      if(bb < y0 - 300){ const sw = 30, col = dark ? '#F4F4F2' : '#111111';
+        o.fs += `<path d="M${-40} ${gPt(y0 + 10)} C ${gPt(W * .18)} ${gPt(y0 - 60)}, ${gPt(W * .28)} ${gPt(y0 - 150)}, ${gPt(W * .26)} ${gPt(y0 - 170)} L ${gPt(W * .2)} ${gPt(y0 - 60)} C ${gPt(W * .45)} ${gPt(y0 - 200)}, ${gPt(W * .75)} ${gPt(y0 - 250)}, ${W + 40} ${gPt(y0 - 240)}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        qD(0, y0 - 270, W, 300, 'ribbon'); }
+    }
+  }
   if(sp==='block'){ // tiga bidang warna: judul di atas, huruf raksasa terpotong kiri bawah, logo-lockup kanan bawah
     const Hb = Math.round(H * (tall ? .5 : .54)), c2 = mixHex(P.tc, P.ac, .25), c3 = P.ac;
     const g = cvSplit(item.slides[0]).g, big = (g.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2) || 'Aa'), f = T.k, gs = (H - Hb) * 1.05;
@@ -2794,7 +2825,7 @@ async function genQC(item){
   return item.genInfo.qc;
 }
 // Gaya desain (mode Advance) → arah seni yang boleh dipakai. Warna & font dasar ikut STYLE_DESIGN gaya itu.
-const GEN_STYLE = {cinematic:['luxe','editorial','bold','mesh','block'], fashion:['editorial','luxe','block','collage','exagg'], portrait:['organic','editorial','luxe','mesh'], creative:['zine','collage','doodle','sticker','memphis'], dynamic:['bold','exagg','surveil','brutal','tech'], vibrant:['memphis','pattern','retro70','sticker','y2k'], stock:['swiss','organic','tech','blueprint']};
+const GEN_STYLE = {cinematic:['luxe','editorial','bold','mesh','block','minimal'], fashion:['editorial','luxe','block','collage','exagg'], portrait:['organic','editorial','luxe','mesh','minimal'], creative:['zine','collage','doodle','sticker','memphis'], dynamic:['bold','exagg','surveil','brutal','tech'], vibrant:['memphis','pattern','retro70','sticker','y2k'], stock:['swiss','organic','tech','blueprint','minimal']};
 function genMood(item){
   const g = item.gen || {};
   if(g.mood && GEN_MOODS[g.mood]) return g.mood;
@@ -2851,8 +2882,9 @@ function genHTML(item, still){
   if(FX.hl) hlk = FX.hl;
   // 9:16: kolom sempit menyisakan ruang kosong di atas & bawah, kecuali tumpukan rata kiri-kanan yang memenuhi tinggi
   if(tall && grid==='left-col' && treat!=='justify') grid = R() < .5 ? 'top-text' : 'bottom-text';
-  const kickStyle = pick(['mono','pill','bracket','index','line']); let align = pick(grid==='frame' || grid==='center' ? ['center'] : ['left','left','center']);
+  let kickStyle = pick(['mono','pill','bracket','index','line']); let align = pick(grid==='frame' || grid==='center' ? ['center'] : ['left','left','center']);
   if(['exagg','sticker','block','pattern','mesh','retro70'].includes(SP)) align = 'center';
+  if(SP==='minimal'){ align = 'left'; kickStyle = 'pill'; if(treat==='justify') treat = 'flow'; }
   // margin aman relatif kanvas (±7,8% lebar); pita meta atas & penunjuk geser bawah dipesan
   const m = Math.round(W * .078), top = tall ? 250 : 130, bot = tall ? 300 : 120, SA = {x:m, y:top, w:W - 2*m, h:H - top - bot};
   const metaY = tall ? 150 : 56, swipeY = H - (tall ? 200 : 56) - 30, safeT = metaY + 30 + 24, safeB = swipeY - 24;
@@ -2884,8 +2916,8 @@ function genHTML(item, still){
   const minS = tall ? 40 : 34, nW = all.length;
   const vAl = grid==='top-text' || (tall && grid==='stack') ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center';
   // judul pendek boleh besar, judul panjang dibatasi supaya tidak semua kata sama dominan
-  const maxS = Math.min(tz.h * .5, nW <= 2 ? (tall ? 260 : 220) : nW <= 4 ? (tall ? 210 : 180) : (tall ? 170 : 150)) * (FX.scale || 1);
-  const wCap = SP==='exagg' || treat==='justify' ? 1 : [.8, .88, .96][Math.floor(R2() * 3)];
+  const maxS = Math.min(tz.h * .5, nW <= 2 ? (tall ? 260 : 220) : nW <= 4 ? (tall ? 210 : 180) : (tall ? 170 : 150)) * (FX.scale || 1) * (SP==='minimal' ? .8 : 1);
+  const wCap = SP==='exagg' || treat==='justify' ? 1 : SP==='minimal' ? [.74, .8, .86][Math.floor(R2() * 3)] : [.8, .88, .96][Math.floor(R2() * 3)];
   if(treat==='flow' && (preT.length || postT.length) && nW >= 5 && !['luxe','editorial'].includes(moodId)) treat = 'tiered';
   if(treat==='key-giant' && !(preT.length || postT.length)) treat = 'flow';
   let lines = [], vRot = null;
@@ -2988,8 +3020,8 @@ function genHTML(item, still){
     if(free && !FX.dropDecor){ const ix = align==='left' || vRot ? W - m - sz : (W - sz)/2, iy = free==='top' ? SA.y : SA.y + SA.h - sz; gfx.html = `<img class="gi a3" src="${ctx.icon}" style="left:${gPt(ix)}px;top:${gPt(iy)}px;width:${sz}px" alt=""/>`; qD(ix, iy, sz, sz, 'icon'); }
   }
   // ---- aksen ----
-  const kText = (ANGLE_NAMES[item.angle] || 'Tips').toUpperCase(), kAc = FX.kac || gEnsure(P.ac, P.bg, 4.5);
-  const KF = GF("'Space Mono'", 700, 0, 1, .16, 1), ky = Math.max(safeT, bt - 66), kx = align==='center' ? null : bl;
+  const kText = SP==='minimal' ? (ANGLE_NAMES[item.angle] || 'Tips') : (ANGLE_NAMES[item.angle] || 'Tips').toUpperCase(), kAc = FX.kac || gEnsure(P.ac, P.bg, 4.5);
+  const KF = SP==='minimal' ? GF("'Inter Tight'", 500, 0, 0, -.01, 1) : GF("'Space Mono'", 700, 0, 1, .16, 1), ky = Math.max(safeT, bt - 66), kx = align==='center' ? null : bl;
   const kLabel = kickStyle==='bracket' ? `[ ${kText} ]` : kickStyle==='index' ? `No.${String(G.seed % 97 + 1).padStart(2,'0')} — ${kText}` : kickStyle==='line' ? `——— ${kText}` : kText;
   const kw = gMeasure(kLabel, KF, 24) + (kickStyle==='pill' ? 50 : 0);
   const kpos = kx==null ? `left:0;right:0;text-align:center` : `left:${gPt(kx)}px`;
@@ -3023,7 +3055,7 @@ function genHTML(item, still){
   // alas lembut untuk teks kecil yang latarnya terlalu ramai (diminta QC)
   const chipsF = () => FX.chips ? Q.T.filter(t => FX.chips.includes(t.k) && !t.own).map(t => `<div class="gchip" style="left:${gPt(t.x - 12)}px;top:${gPt(t.y - 8)}px;width:${gPt(t.w + 24)}px;height:${gPt(t.h + 16)}px;background:${P.bg}"></div>`).join('') : '';
   const layer = (body, cls, defs = '') => body ? `<img class="gx ${cls}" src="${svgURL(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs}</defs>${body}</svg>`)}" alt=""/>` : '';
-  const SPL = SP ? genSpecial(SP, {W, H, tall, P, R, bt, bb, bl, br, boxes, lines, item, brand, top, bot, m, T, gz, card, seed:G.seed, qT, qD, lite:!!FX.dropDecor, tcol, safeT, safeB, kick:Q.T.find(q => q.k==='kicker'), small:smallCol}) : null;
+  const SPL = SP ? genSpecial(SP, {W, H, tall, P, R, bt, bb, bl, br, boxes, lines, item, brand, top, bot, m, T, gz, card, seed:G.seed, qT, qD, lite:!!FX.dropDecor, tcol, safeT, safeB, kick:Q.T.find(q => q.k==='kicker'), small:smallCol, Q}) : null;
   const total = item.slides.length;
   const metaCol = FX.mc || (panel ? (contrast(P.onAc, P.ac) > 3 ? P.onAc : P.tc) : P.tc);
   const meta = `<div class="meta" style="color:${metaCol}"><span>${brand.logo?`<img class="lg" src="${brand.logo}" alt=""/>`:''}${esc(brand.name || '')}</span><span>${total>1?`1/${total}`:''}</span></div>`;
@@ -3086,7 +3118,7 @@ async function makeCover(item, shuffle, force){
     if(!item.fontPick && !bk) d.font = item.genInfo.font;
   }
 }
-const GEN_FX = {exagg:'extrude', sticker:'sticker', block:'cutpaper', pattern:'clay', mesh:'glass', retro70:'riso', surveil:'outline', collage:'riso', blueprint:'outline', doodle:'outline', editorial:'riso', swiss:'outline', bauhaus:'cutpaper', brutal:'sticker', y2k:'glass', zine:'riso', memphis:'clay', retro:'riso', organic:'clay', tech:'outline', luxe:'emboss', bold:'extrude'};
+const GEN_FX = {minimal:'glass', exagg:'extrude', sticker:'sticker', block:'cutpaper', pattern:'clay', mesh:'glass', retro70:'riso', surveil:'outline', collage:'riso', blueprint:'outline', doodle:'outline', editorial:'riso', swiss:'outline', bauhaus:'cutpaper', brutal:'sticker', y2k:'glass', zine:'riso', memphis:'clay', retro:'riso', organic:'clay', tech:'outline', luxe:'emboss', bold:'extrude'};
 async function newComposition(){
   const it = cur(); if(!it.gen) it.gen = {};
   it.gen.seed = Math.floor(Math.random()*1e9); it.gen.autoMood = null;
@@ -3448,7 +3480,7 @@ async function inlineURLs(text){
   for(const u of urls){ try{ text = text.split(u).join(await toDataURL(u)); }catch(e){ console.warn('tidak bisa disematkan:', u); } }
   return text;
 }
-const ALL_FONTS = ['Unbounded','Oswald','DM Serif Display','Playfair Display','Caveat','Space Mono','Fredoka','Plus Jakarta Sans','Bebas Neue','Archivo Black','Instrument Serif','Syne','Space Grotesk','Fraunces','Permanent Marker','Righteous','Anton','Bagel Fat One','Shrikhand','Gloock'];
+const ALL_FONTS = ['Unbounded','Oswald','DM Serif Display','Playfair Display','Caveat','Space Mono','Fredoka','Plus Jakarta Sans','Bebas Neue','Archivo Black','Instrument Serif','Syne','Space Grotesk','Fraunces','Permanent Marker','Righteous','Anton','Bagel Fat One','Shrikhand','Gloock','Inter Tight'];
 async function slideToPNG(item, idx){
   const fmt = FORMATS.find(f=>f.id===item.fmt), W=1080, H=fmt.tall?1920:1350;
   // hanya @font-face yang dipakai konten ini yang disematkan (SVG lebih kecil, ekspor lebih cepat)
