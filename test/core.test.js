@@ -345,3 +345,25 @@ test("Brand Kit dari browser dibersihkan sebelum masuk prompt", () => {
   assert.deepEqual(b.tone, ["santai", "hangat"]);
   assert.ok(b.hashtags.every((h) => !h.startsWith("#")));
 });
+
+test("compactMd: daftar jadi satu baris tanpa membuang kata", async () => {
+  const { compactMd } = await import("../src/core.js");
+  const md = "# Judul\n\nKalimat yang\nterpotong baris.\n\n- satu\n- dua\n\n- Tiga.\n- Empat.\n";
+  assert.equal(compactMd(md), "# Judul\nKalimat yang terpotong baris.\n• satu; dua\n• Tiga. Empat.");
+});
+
+test("script: SOP copywriting di depan prompt sistem & hook konten lain di racikan ikut dikirim", async () => {
+  const sl = (role) => ({ role, headline: "Headline", highlight: "Headline", body: "", stat: "", source: "", items: [], motion: "", visual: "none", visualPrompt: "", icon: "star" });
+  const ai = fakeAI({ hook: "h", imagePrompt: "x", slides: [sl("cover"), sl("point"), sl("cta")], caption: "c", hashtags: ["a"] });
+  const app = createApp({ client: null, workersAI: ai, knowledgeFiles, brandFiles });
+  const out = await app.handleApi("POST", "/api/script", async () => ({
+    idea: { angle: "tips", title: "Judul", summary: "S" },
+    format: { name: "Motion", plat: "IG", slides: 3 },
+    recent: ["Hook pertama yang sudah dipakai", "  Hook kedua  "],
+  }));
+  assert.equal(out.status, 200);
+  const [system, user] = ai.inputs[0].messages;
+  assert.ok(system.content.indexOf('name="sop-copywriting.md"') < system.content.indexOf('name="copywriting.md"'));
+  assert.match(system.content, /Every brand deserves its own voice/);
+  assert.match(user.content, /"Hook pertama yang sudah dipakai"; "Hook kedua"/);
+});

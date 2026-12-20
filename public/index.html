@@ -2173,7 +2173,7 @@ function genGfx(kind, z, P, R, ctx){
       if(R() < .5) svg += `<path d="M${gPt(x+w*.14)} ${gPt(y+h)}V${gPt(y+w/2)}A${gPt(w*.36)} ${gPt(w*.36)} 0 0 1 ${gPt(x+w*.86)} ${gPt(y+w/2)}V${gPt(y+h)}" fill="none" stroke="${P.onAc}" stroke-opacity=".35" stroke-width="3"/>`;
       html += hero(w * .62, cx - w*.31, y + h - w*.78);
       break; }
-    case 'hero': { const sz = Math.min(mn * .92, 560); html += hero(sz, cx - sz/2, cy - sz/2); if(R() < .5) svg += `<circle cx="${gPt(cx)}" cy="${gPt(cy)}" r="${gPt(sz*.46)}" fill="${P.soft}"/>`; break; }
+    case 'hero': { const sz = Math.min(mn * .92, 720); html += hero(sz, cx - sz/2, cy - sz/2); if(R() < .5) svg += `<circle cx="${gPt(cx)}" cy="${gPt(cy)}" r="${gPt(sz*.46)}" fill="${P.soft}"/>`; break; }
     case 'halftone': { // titik halftone membesar ke satu titik fokus
       const st = 26 + Math.floor(R()*12), fx = z.x + R()*z.w, fy = z.y + R()*z.h, md = Math.hypot(z.w, z.h) * .8, a = clip('hc');
       let d = ''; for(let x = z.x; x <= z.x + z.w; x += st) for(let y = z.y; y <= z.y + z.h; y += st){ const t = 1 - Math.min(1, Math.hypot(x - fx, y - fy) / md); const r = st * .5 * Math.pow(t, 1.6); if(r > 1) d += `<circle cx="${gPt(x)}" cy="${gPt(y)}" r="${gPt(r)}"/>`; }
@@ -2238,7 +2238,7 @@ function genGfx(kind, z, P, R, ctx){
       else html += hero(Math.min(w, h) * .7, cx - Math.min(w, h)*.35, cy - Math.min(w, h)*.35);
       break; }
     case 'photo': { // foto AI dalam bentuk (mode Advance); tanpa foto → ikon besar
-      if(!ctx.photo){ const sz = Math.min(mn * .9, 560); html += hero(sz, cx - sz/2, cy - sz/2); svg += `<circle cx="${gPt(cx)}" cy="${gPt(cy)}" r="${gPt(sz*.48)}" fill="${P.soft}"/>`; break; }
+      if(!ctx.photo){ const sz = Math.min(mn * .9, 720); html += hero(sz, cx - sz/2, cy - sz/2); svg += `<circle cx="${gPt(cx)}" cy="${gPt(cy)}" r="${gPt(sz*.48)}" fill="${P.soft}"/>`; break; }
       const sh = pick(['circle','arch','round','blob']), w = sh==='circle' ? mn : z.w, h = sh==='circle' ? mn : z.h;
       const st = sh==='circle' ? 'border-radius:50%' : sh==='arch' ? `border-radius:${gPt(w/2)}px ${gPt(w/2)}px 0 0` : sh==='round' ? 'border-radius:36px' : `clip-path:path('${blobPath(w/2, h/2, Math.min(w, h)*.46, R, 9, .14)}')`;
       if(R() < .7) svg += sh==='circle' ? `<circle cx="${gPt(cx + 26)}" cy="${gPt(cy + 26)}" r="${gPt(mn/2)}" fill="${P.ac}"/>` : `<rect x="${gPt(cx - w/2 + 24)}" y="${gPt(cy - h/2 + 24)}" width="${gPt(w)}" height="${gPt(h)}" rx="36" fill="${P.ac}"/>`;
@@ -2295,6 +2295,8 @@ function genHTML(item, still){
   const {h, g, pre, post, num} = cvSplit(s);
   let grid = pick(MO.grids), treat = pick(T.tr), hlk = pick(MO.hl), gfxK = pick(MO.gfx), acc = pick(MO.acc), tex = pick(MO.tex);
   if(item.photo && R() < .75) gfxK = MO.gfx.includes('torn') ? 'torn' : 'photo';
+  // 9:16: kolom sempit menyisakan ruang kosong di atas & bawah, kecuali tumpukan rata kiri-kanan yang memenuhi tinggi
+  if(tall && grid==='left-col' && treat!=='justify') grid = R() < .5 ? 'top-text' : 'bottom-text';
   const kickStyle = pick(['mono','pill','bracket','index','line']), align = pick(grid==='frame' || grid==='center' ? ['center'] : ['left','left','center']);
   const m = 84, top = tall ? 250 : 130, bot = tall ? 300 : 120, SA = {x:m, y:top, w:W - 2*m, h:H - top - bot};
   // ---- grid: zona teks & grafis ----
@@ -2308,6 +2310,11 @@ function genHTML(item, still){
   else if(grid==='split' || grid==='diagonal'){ const sy = SA.y + SA.h*.46; panel = {y:sy + 40, diag:grid==='diagonal'}; gz = {x:SA.x, y:SA.y - 20, w:SA.w, h:sy - SA.y}; tz = {x:SA.x, y:sy + 110 + kh, w:SA.w, h:H - bot - sy - 110 - kh}; }
   else if(grid==='vertical'){ tz = {x:SA.x, y:SA.y + kh, w:SA.w, h:SA.h - kh}; gz = null; }
   else { tz = {x:SA.x, y:SA.y + kh, w:SA.w, h:SA.h - kh}; gz = null; } // stack
+  // ---- teks pendukung (body slide single/story): ruangnya dipesan dulu supaya judul tetap pas ----
+  const BF = GF(typeId==='mono' ? "'Space Mono'" : GJ, 500, 0, 0, 0, 1.36), bs = tall ? 40 : 32;
+  const bodyL = s.body ? gWrap(String(s.body).split(/\s+/).filter(Boolean).map(t => ({t, key:false})), {d:BF, k:BF}, bs, Math.min(tz.w, tall ? 860 : 820)) : [];
+  const bodyGap = tall ? 36 : 26, bodyH = bodyL.length ? bodyL.length * bs * BF.lh + bodyGap : 0;
+  if(bodyH) tz = {...tz, h:Math.max(tz.h * .45, tz.h - bodyH)};
   // ---- tipografi ----
   const tok = (t, key) => String(t || '').split(/\s+/).filter(Boolean).map(x => ({t:x, key}));
   const preT = tok(pre, false), keyT = tok(g, true), postT = tok(post, false), all = [...preT, ...keyT, ...postT];
@@ -2319,14 +2326,14 @@ function genHTML(item, still){
     else treat = 'justify';
   }
   if(!vRot){
-    if(treat==='justify') lines = gPlace(gJustify([preT, keyT, postT], T, tz, capFrac), T, tz, align, grid==='top-text' ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center');
+    if(treat==='justify') lines = gPlace(gJustify([preT, keyT, postT], T, tz, capFrac), T, tz, align, grid==='top-text' || (tall && grid==='stack') ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center');
     else if(treat==='key-giant' && (preT.length || postT.length)){
       const sz = Math.min(tall ? 64 : 56, Math.floor(tz.w / 14));
       const preL = preT.length ? gFlow(preT, T, {w:tz.w, h:tz.h*.24}, sz, 30) : [], postL = postT.length ? gFlow(postT, T, {w:tz.w, h:tz.h*.24}, sz, 30) : [];
       const used = [...preL, ...postL].reduce((a, l) => a + l.s * T.d.lh, 0) + 40;
       const keyL = gJustify([keyT], T, {w:tz.w, h:tz.h - used}, .62);
-      lines = gPlace([...preL, ...keyL, ...postL], T, tz, align, grid==='top-text' ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center', 6);
-    } else lines = gPlace(gFlow(all, T, tz, Math.min(tz.h * .34, tall ? 150 : 132)), T, tz, align, grid==='top-text' ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center');
+      lines = gPlace([...preL, ...keyL, ...postL], T, tz, align, grid==='top-text' || (tall && grid==='stack') ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center', 6);
+    } else lines = gPlace(gFlow(all, T, tz, Math.min(tz.h * .34, tall ? 150 : 132)), T, tz, align, grid==='top-text' || (tall && grid==='stack') ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center');
   }
   // ---- warna teks & highlight ----
   const keyCol = hlk==='marker' || hlk==='box' ? gEnsure(P.onAc, P.ac, 4) : gEnsure(P.ac, P.bg, 2.6);
@@ -2358,8 +2365,26 @@ function genHTML(item, still){
     textHTML += `<div class="gl-l a1" style="left:${gPt(vRot.x)}px;top:${gPt(vRot.y)}px;font-family:${vf.fam};font-weight:${vf.w};font-style:${vf.it?'italic':'normal'};font-size:${vRot.s}px;line-height:${gPt(vRot.s*.92)}px;letter-spacing:${vf.ls}em;text-transform:${vf.up?'uppercase':'none'};color:${gEnsure(P.ac, P.bg, 2.4)};transform:rotate(-90deg);transform-origin:0 0">${esc(g)}</div>`;
   }
   // batas blok teks (untuk menaruh kicker & aksen)
-  const bt = lines.length ? Math.min(...lines.map(l => l.y)) : tz.y, bb = lines.length ? Math.max(...lines.map(l => l.y + l.s * T.d.lh)) : tz.y + tz.h;
+  let bt = lines.length ? Math.min(...lines.map(l => l.y)) : tz.y, bb = lines.length ? Math.max(...lines.map(l => l.y + l.s * T.d.lh)) : tz.y + tz.h;
   const bl = lines.length ? Math.min(...lines.map(l => l.x)) : tz.x, br = lines.length ? Math.max(...lines.map(l => l.x + l.w)) : tz.x + tz.w;
+  if(bodyL.length){
+    const bw = Math.max(...bodyL.map(l => l.w)), bx = align==='center' && !vRot ? tz.x + (tz.w - bw) / 2 : vRot ? Math.max(bl, tz.x) : bl;
+    let y = bb + bodyGap;
+    for(const l of bodyL){ const lx = align==='center' && !vRot ? tz.x + (tz.w - l.w) / 2 : bx; textHTML += `<div class="gl-l gb a3" style="left:${gPt(lx)}px;top:${gPt(y)}px;font-family:${BF.fam};font-weight:500;font-size:${bs}px;line-height:${gPt(bs*BF.lh)}px;color:${mixHex(P.tc, P.bg, .14)}">${esc(l.tokens.map(t => t.t).join(' '))}</div>`; y += bs * BF.lh; }
+    bb = y;
+  }
+  // grafis mengisi sisa ruang yang ditinggalkan teks (penting di 9:16 yang lebih tinggi)
+  // 9:16: grafis boleh masuk zona aman Story (teks tetap di dalam), jadi atas/bawah tidak kosong
+  const gTop = tall ? 150 : SA.y, gBot = tall ? H - 170 : SA.y + SA.h;
+  if(gz && grid==='top-text' && gBot - (bb + 60) > gz.h) gz = {x:SA.x, y:bb + 60, w:SA.w, h:gBot - bb - 60};
+  if(gz && grid==='bottom-text' && bt - 100 - gTop > gz.h) gz = {x:SA.x, y:gTop, w:SA.w, h:bt - 100 - gTop};
+  if(gz && (grid==='split' || grid==='diagonal') && tall) gz = {...gz, y:gTop, h:gz.y + gz.h - gTop};
+  // tumpukan penuh yang menyisakan ruang besar (umumnya 9:16): ruang itu diisi modul grafis, bukan dibiarkan kosong
+  if(!gz && (grid==='stack' || grid==='vertical') && !vRot){
+    const freeT = bt - 90 - gTop, freeB = gBot - (bb + 130);
+    if(Math.max(freeT, freeB) > 300) gz = freeB >= freeT ? {x:SA.x, y:bb + 130, w:SA.w, h:freeB} : {x:SA.x, y:gTop, w:SA.w, h:freeT};
+  }
+  if(gz && grid==='frame' && bt - 100 - (SA.y + 30) > gz.h) gz = {...gz, h:bt - 100 - (SA.y + 30)};
   // ---- grafis ----
   const ctx = {icon:item.cvIcon, icons:item.cvIcons || [item.cvIcon], photo:item.photo};
   let gfx = {svg:'', defs:'', html:''};
@@ -2589,7 +2614,8 @@ async function runAI(brand, queue, upd){
     while(next < state.items.length && !state.stop){
       const item = state.items[next++], fmt = FORMATS.find(f=>f.id===item.fmt);
       try {
-        const {script} = await api('/api/script', {format:fmt, notes, reference:item.imgRef, brand:state.brief.kit || undefined,
+        const recent = state.items.filter(x => x !== item && x.source==='ai' && x.hook && x.slides.length).map(x => x.hook);
+        const {script} = await api('/api/script', {format:fmt, notes, reference:item.imgRef, brand:state.brief.kit || undefined, recent,
           idea:{angle:item.angle, title:item.title, summary:item.summary}});
         applyAIScript(item, fmt, script);
         if(!state.stop) await makeAllVisuals(item, (state.brief.shotStart||0) + state.items.indexOf(item));
@@ -2774,7 +2800,7 @@ async function redesign(){
     const btn = document.getElementById('redesignBtn'); if(btn){ btn.disabled=true; btn.textContent='AI menulis ulang…'; }
     try {
       state.ctrl = new AbortController(); state.stop = false;
-      const {script} = await api('/api/script', {format:fmt, previous:it.source==='ai'?it.hook:'', notes:state.brief?.notes||'', reference:it.imgRef||'', brand:state.brief?.kit || undefined,
+      const {script} = await api('/api/script', {format:fmt, previous:it.source==='ai'?it.hook:'', notes:state.brief?.notes||'', reference:it.imgRef||'', brand:state.brief?.kit || undefined, recent:state.items.filter(x => x !== it && x.source==='ai' && x.hook && x.slides.length).map(x => x.hook),
         idea:{angle:it.angle, title:it.title, summary:it.summary}});
       applyAIScript(it, fmt, script);
       if(btn) btn.textContent='Membuat gambar…'; await makeAllVisuals(it);

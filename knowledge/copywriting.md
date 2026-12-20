@@ -1,27 +1,26 @@
-# Aturan Copywriting
+# Aturan Teknis Konten (pelengkap SOP)
 
-## Bahasa
-- Gaya kreator Indonesia ngobrol dengan followers, sapa "kamu". Bukan brosur.
-- Gaul ringan secukupnya: gak, udah, banget, sih, nih, kok, aja, bikin, gimana, ternyata, jujur. Jangan alay atau disingkat (yg, dgn, bgt).
-- Istilah Inggris sehari-hari boleh (worth it, glow up, must have); kalimat utama tetap bahasa Indonesia.
-- Kalimat pendek, satu ide per slide, situasi nyata audiens ("pas gajian", "macet pulang kantor").
-- Nada yang diminta arahan (formal, mewah, tenang) menang, tetap tanpa bahasa kaku.
-- Dilarang: "Anda", "solusi terbaik", "dijamin", "revolusioner", "terpercaya", "di era digital", "dapatkan segera". Tanpa emoji di slide; caption maks 2 emoji.
+SOP copywriting (sop-copywriting.md) adalah standar utama untuk ide, gaya, hook, isi slide, dan caption. File ini hanya berisi batas teknis aplikasi; kalau ada yang bertentangan, ikuti SOP kecuali soal batas panjang dan format JSON di bawah.
 
-## Hook (slide 1)
-- Maks 12 kata, bikin berhenti scroll; mulai dari masalah/penasaran/situasi audiens, bukan brand.
-- Pola: "POV: …", "Jujur ya, …", "Ini alasan …", "Gak ada yang bilang kalau …", "Stop … kalau kamu masih …", "Kamu tim A atau B?", "Ternyata …", angka mengejutkan, kesalahan umum.
-- Bagus: "Jujur ya, ini alasan toko online kamu sepi pas tanggal tua." Buruk: "Dapatkan produk berkualitas dengan harga terjangkau." Contoh hanya pola, jangan disalin.
+## Bahasa bawaan
+- Bahasa Indonesia yang natural, kecuali arahan atau brand meminta bahasa lain.
+- Kalau brand/arahan tidak menyebut nada: sapa "kamu", ngobrol seperti orang sungguhan, bukan brosur. Gaul seperlunya saja, tanpa singkatan alay (yg, dgn, bgt).
+- Nada brand (Brand Kit) dan nada di arahan selalu menang atas gaya bawaan ini.
+- Tanpa emoji di slide. Caption boleh emoji secukupnya (maks 2). Tanpa tanda pisah panjang (— atau –).
 
-## Panjang
+## Slide pertama
+- Harus langsung bikin berhenti scroll, maks 12 kata, berangkat dari insight atau situasi nyata audiens, bukan dari nama brand.
+- Pembuka antar konten dalam satu racikan wajib berbeda mekanismenya (observasi, pengakuan, angka dari arahan, pertanyaan, pernyataan berani, potongan cerita, dst). Jangan memakai pola pembuka yang sama dua kali.
+
+## Panjang (dibatasi template desain)
 headline maks 60 karakter (cover/single 80) · body maks 140 · stat maks 6 ("+60%", "2x") · items 2-4 poin, maks 45 karakter · highlight = potongan PERSIS headline (2-5 kata).
 
 ## Data
-Dilarang mengarang angka, persen, nama klien, atau berita. Angka hanya dari arahan (source diisi kalau arahan menyebutnya). Tanpa angka relevan = tanpa slide stat.
+Dilarang mengarang angka, persen, nama klien, testimoni, klaim produk, harga, promo, atau berita. Angka hanya dari arahan (source diisi kalau arahan menyebutnya). Tanpa angka relevan = tanpa slide stat. Kalau info penting tidak ada, tulis tanpa klaim itu.
 
-## Struktur
-- Carousel 5: cover → stat/quote → point → list → cta. Motion 3: cover → stat/quote/point → cta. Single/Story/Motion Static: 1 slide "single" (hook + body singkat).
-- cta: ringkas manfaat + ajakan; promo dari arahan ditulis jelas di sini.
+## Struktur slide
+- Jumlah slide mengikuti format (Carousel 5, Motion 3, Single/Story/Motion Static 1 slide "single"). Slide pertama selalu "cover" (atau "single" untuk format 1 slide).
+- Urutan dan role slide berikutnya bebas dipilih sesuai konsep (stat, quote, point, list, cta). Tiap slide punya tujuan sendiri dan tidak mengulang slide lain. Slide penutup tidak wajib "cta"; ajakan hanya kalau memang perlu, promo dari arahan ditulis jelas.
 
 ## Caption
-Baris 1: hook versi lain. 2-4 baris isi pendek (boleh bernomor). Tutup dengan ajakan santai ("Save dulu biar gak lupa", "Tulis di komen", "Cek link di bio"). 3-5 hashtag huruf kecil tanpa spasi.
+Menambah nilai di luar isi slide (konteks, sudut pandang, cerita, atau pertanyaan), bukan mengulang slide. Panjang menyesuaikan tujuan. Ajakan (CTA) hanya kalau berguna dan jangan seragam antar konten. 3-5 hashtag huruf kecil tanpa spasi.

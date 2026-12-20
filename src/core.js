@@ -110,18 +110,36 @@ const ROLE_GUIDE = `Role slide yang tersedia (desainnya sudah ada sebagai templa
 - cta: penutup. headline = ringkasan manfaat, body = ajakan singkat.
 Field yang tidak dipakai sebuah role diisi string kosong "" (atau array kosong untuk items).`;
 
+// Ringkas tata letak markdown panjang (SOP) tanpa membuang kata: baris yang terpotong disambung, daftar "- a / - b"
+// jadi satu baris "a; b", baris kosong dibuang. Menghemat ±20% token input di setiap panggilan (kuota Groq per menit).
+export function compactMd(md) {
+  const out = [];
+  for (const raw of String(md).split("\n")) {
+    const line = raw.trim();
+    if (!line) { out.push(""); continue; }
+    const prev = out.length - 1;
+    if (line.startsWith("- ")) {
+      if (out[prev]?.startsWith("• ")) out[prev] += (/[.?!]$/.test(out[prev]) ? " " : "; ") + line.slice(2);
+      else out.push("• " + line.slice(2));
+    } else if (prev >= 0 && out[prev] && !out[prev].startsWith("#") && !line.startsWith("#") && !/[.:?!]$/.test(out[prev])) out[prev] += " " + line;
+    else out.push(line);
+  }
+  return out.filter(Boolean).join("\n");
+}
+
 /** files: [{ file: "copywriting.md", text: "..." }] */
 function systemPrompt(knowledgeFiles) {
+  // SOP copywriting paling depan (standar utama), lalu aturan teknis & katalog angle.
+  const rank = (f) => (f.file.startsWith("sop") ? 0 : 1);
   const kb = [...knowledgeFiles]
-    .sort((a, b) => a.file.localeCompare(b.file))
-    .map((f) => `<file name="${f.file}">\n${f.text}\n</file>`)
+    .sort((a, b) => rank(a) - rank(b) || a.file.localeCompare(b.file))
+    .map((f) => `<file name="${f.file}">\n${f.file.startsWith("sop") ? compactMd(f.text) : f.text}\n</file>`)
     .join("\n\n");
   return [
     {
       type: "text",
-      text: `Kamu adalah copywriter senior di sebuah agency konten media sosial di Indonesia.
-Tugasmu menulis isi konten (ide, hook, teks per slide, caption) yang nantinya otomatis dimasukkan ke template desain.
-Ikuti knowledge base di bawah ini dengan ketat; itu standar agency yang tidak boleh dilanggar.
+      text: `Peran dan standar kerjamu ditetapkan oleh SOP copywriting di knowledge base (sop-copywriting.md): ikuti SOP itu untuk setiap ide, hook, teks slide, dan caption.
+Tugas teknismu di aplikasi ini: menulis isi konten media sosial yang otomatis dimasukkan ke template desain, dalam format JSON yang diminta. Patuhi batas panjang dan aturan data di copywriting.md.
 
 <knowledge_base>
 ${kb}
@@ -137,7 +155,13 @@ ${ROLE_GUIDE}`,
 // Hemat ±60% token input per panggilan ide.
 function systemPromptLite(knowledgeFiles) {
   const angles = knowledgeFiles.find((f) => f.file === "angles.md")?.text || "";
-  return `Kamu copywriter senior agency konten sosmed Indonesia. Tulis ide konten dengan bahasa casual ala kreator (pakai "kamu", gaul ringan), bukan bahasa iklan kaku. Jangan mengarang angka, klien, atau berita.
+  return `Kamu senior creative copywriter, brand strategist, dan creative director. Ikuti SOP agency berikut untuk ide konten:
+- Jelajahi beberapa wilayah kreatif yang benar-benar berbeda (insight manusia, observasi sehari-hari, humor situasional, analogi, mitos, cerita orang pertama, demonstrasi, sudut pandang tak terduga, dll.) lalu pilih yang paling orisinal, relevan dengan brand, dan bermakna buat audiens.
+- Tiap ide dalam satu racikan wajib beda konsep, sudut, emosi, dan cara membuka; bukan satu ide yang ditulis ulang.
+- Berangkat dari insight manusia yang spesifik dan bisa dipercaya, bukan klaim pemasaran umum. Jangan memancing rasa tidak aman.
+- Hindari klise ("Tahukah kamu", "Pernah nggak sih", "Ini dia rahasianya", "Bukan sekadar..., tapi...", "Ternyata selama ini", dsb.) dan jangan ganti klise dengan klise lain.
+- Nada mengikuti brand & arahan; tanpa info nada: bahasa Indonesia natural, sapa "kamu", tidak kaku dan tidak alay.
+- Jangan mengarang angka, klien, testimoni, klaim, promo, atau berita.
 
 ${angles}`;
 }
@@ -590,8 +614,11 @@ ${arahanEnd(notes, "ide")}`;
   }
 
   // 2) Script per ide: hook, teks per slide, ekspresi talent, caption.
-  async function generateScript({ brand, idea, format, previous, notes, reference }) {
+  async function generateScript({ brand, idea, format, previous, notes, reference, recent }) {
     const ref = typeof reference === "string" ? reference.trim().slice(0, 700) : "";
+    // Hook konten lain di racikan yang sama: supaya pembuka, struktur, dan CTA tidak seragam (SOP bagian 12).
+    const recentHooks = (Array.isArray(recent) ? recent : []).map((h) => String(h ?? "").replace(/\s+/g, " ").trim().slice(0, 120)).filter(Boolean).slice(-6);
+    const recentBlock = recentHooks.length ? `\n- Konten lain di racikan ini sudah memakai hook berikut; buat pembuka, struktur, dan penutup yang jelas berbeda: ${recentHooks.map((h) => `"${h}"`).join("; ")}` : "";
     const schema = z.object({
       hook: z.string(),
       imagePrompt: z.string(),
@@ -635,7 +662,7 @@ Ketentuan:
   visualPrompt: deskripsi visual dalam BAHASA INGGRIS (maks 15 kata, objek konkret, tanpa tulisan/angka), kosongkan kalau visual "none".
 - icon: untuk SEMUA slide (termasuk slide pertama), 1-2 kata BAHASA INGGRIS untuk ikon yang paling mewakili isi slide itu, gaya nama ikon Phosphor (contoh: snowflake, shopping-bag, clock, gift, map-pin, sparkle, heart). Pakai kata benda umum dan konkret (jacket, luggage, coffee), bukan konsep abstrak.
 - imagePrompt: deskripsi gambar untuk cover dalam BAHASA INGGRIS (maks 60 kata) yang memvisualkan ${cleanNotes(notes) ? "arahan konten" : "isi konten"} lewat adegan khas untuk ide/judul ini: objek/produk, setting, aksi atau momen, suasana. Jangan tulis gaya foto, lensa, atau sudut kamera (ditambahkan terpisah sesuai gaya pilihan tim). BUKAN kartun. Jangan sebut kata/tulisan/angka/logo yang harus muncul di gambar, dan hindari layar berisi tulisan.${ref ? `\n- Tim melampirkan GAMBAR REFERENSI, terjemahannya: "${ref}". imagePrompt memakai subjek/produk dan suasana yang senada dengan referensi ini, TAPI adegannya khas untuk konten ini (setting, aksi, momen berbeda dari referensi). Jangan menulis gaya foto/kamera di imagePrompt; gaya ditambahkan terpisah.` : ""}
-- Gaya bahasa & hook: ikuti aturan copywriting di knowledge base.
+- Gaya bahasa, hook, struktur, dan caption: ikuti SOP copywriting (insight spesifik, tanpa klise, CTA hanya kalau berguna), dengan batas panjang di copywriting.md.${recentBlock}
 - motion: ${format.motion ? "arahan animasi singkat per slide (contoh: 'headline masuk dari bawah, gambar membesar pelan')." : 'isi "" (bukan konten motion).'}
 - hashtags tanpa tanda #.
 ${arahanEnd(notes, "script", format)}`;
