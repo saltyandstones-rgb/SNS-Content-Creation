@@ -301,6 +301,8 @@
 .sl.cv-gen .glabel{position:absolute;z-index:4;font-family:'Space Mono',monospace;font-weight:700;font-size:26px;letter-spacing:.08em;padding:12px 22px;text-transform:uppercase}
 .sl.cv-gen .gpanel{position:absolute;inset:0;z-index:0}
 .sl.cv-gen .gsp{position:absolute;z-index:0}
+.sl.cv-gen .gscrim{position:absolute;z-index:2;border-radius:30px}
+.sl.cv-gen .gchip{position:absolute;z-index:3;border-radius:12px;opacity:.88}
 .sl.cv-gen .gx.sp0{z-index:0}
 .sl.cv-gen .gsl{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
 .sl.cv-gen .grs{position:absolute;z-index:3;white-space:pre;box-shadow:4px 5px 0 rgba(0,0,0,.18)}
@@ -2026,7 +2028,7 @@ const GEN_TYPE = {
   bagel:     {d:GF("'Bagel Fat One'",400,0,1,0,.92), k:GF("'Bagel Fat One'",400,0,1,0,.92), tr:['justify']},
   bagelsm:   {d:GF("'Bagel Fat One'",400,0,0,0,1.02), k:GF("'Bagel Fat One'",400,0,0,0,1.02), tr:['flow','justify']},
   shrik:     {d:GF("'Shrikhand'",400,0,0,0,1.12), k:GF("'Shrikhand'",400,0,0,0,1.12), tr:['flow','justify']},
-  gloock:    {d:GF("'Gloock'",400,0,1,-.01,.98), k:GF("'Gloock'",400,0,1,-.01,.98), tr:['flow','justify']},
+  gloock:    {d:GF("'Gloock'",400,0,1,.015,.98), k:GF("'Gloock'",400,0,1,.015,.98), tr:['flow','justify']},
 };
 // Font isi slide dalam yang serasi dengan sistem tipografi cover
 const GEN_FONTKEY = {"'Instrument Serif'":'serif-modern', "'Playfair Display'":'serif-elegant', "'DM Serif Display'":'serif-display', "'Fraunces'":'serif-soft', "'Archivo Black'":'heavy', "'Bebas Neue'":'display-tall', "'Unbounded'":'wide', "'Oswald'":'sans-condensed', "'Syne'":'art', "'Space Grotesk'":'grotesk', [GJ]:'sans-modern', "'Space Mono'":'mono', "'Fredoka'":'rounded', "'Righteous'":'retro', "'Permanent Marker'":'marker', "'Anton'":'display-tall', "'Bagel Fat One'":'rounded', "'Shrikhand'":'retro', "'Gloock'":'serif-display'};
@@ -2173,6 +2175,132 @@ function gPlace(lines, T, zone, align, valign, gap = 0){
   const hs = lines.map((l, i) => l.s * (l.lh || T.d.lh) + (ex[i+1] || 0)), total = hs.reduce((a, b) => a + b, 0) + gap * Math.max(0, lines.length - 1);
   let y = valign==='top' ? zone.y : valign==='bottom' ? zone.y + zone.h - total : zone.y + (zone.h - total) / 2;
   return lines.map((l, i) => { const o = {...l, x: align==='center' ? zone.x + (zone.w - l.w) / 2 : align==='right' ? zone.x + zone.w - l.w : zone.x, y}; y += hs[i] + gap; return o; });
+}
+/* ---------- mesin tipografi v2: metrik glyph sebenarnya, kelompok makna, pemenggalan seimbang ---------- */
+// Metrik tinta (actualBoundingBox*) & metrik font (fontBoundingBox*) per 1px, di-cache per font+teks
+const gInkC = new Map();
+function gInk(text, f){
+  const x = gTxt(text, f), key = `${f.fam}|${f.w}|${f.it ? 1 : 0}|${x}`;
+  let m = gInkC.get(key);
+  if(!m){
+    if(!genCtx) genCtx = document.createElement('canvas').getContext('2d');
+    genCtx.font = `${f.it ? 'italic ' : ''}${f.w} 200px ${f.fam}`;
+    const t = genCtx.measureText(x);
+    m = {a:t.actualBoundingBoxAscent / 200, d:Math.max(0, t.actualBoundingBoxDescent) / 200, fa:(t.fontBoundingBoxAscent || t.actualBoundingBoxAscent) / 200, fd:(t.fontBoundingBoxDescent || 0) / 200,
+      l:t.actualBoundingBoxLeft / 200, r:t.actualBoundingBoxRight / 200, w:t.width / 200};
+    gInkC.set(key, m);
+  }
+  return m;
+}
+// Tinggi huruf kapital font (acuan highlight & jarak baris yang konsisten)
+const gCap = f => gInk('HXE', f).a;
+// Kata sambung/depan: awal kelompok makna baru (ID + EN). Kata sebelum tanda baca juga menutup kelompok.
+const G_BREAK = /^(tanpa|dengan|untuk|yang|biar|agar|supaya|saat|ketika|karena|tapi|tetapi|dan|atau|di|ke|dari|pada|sebelum|setelah|sampai|meski|walau|padahal|kalau|jika|bukan|tapi|lalu|tanpa|vs|without|with|for|and|but|or|to|in|on|at|when|that|because|before|after|while|if|so|than|of)$/i;
+function gGroups(tokens){
+  const out = []; let cur = [];
+  tokens.forEach((t, i) => {
+    const w = t.t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), prev = tokens[i - 1];
+    if(cur.length && (G_BREAK.test(w) || (prev && /[,:;.!?—–]$/.test(prev.t)) || t.key !== prev.key)){ out.push(cur); cur = []; }
+    cur.push(t);
+  });
+  if(cur.length) out.push(cur);
+  // kelompok satu kata pendek (angka, "di", "3") ikut kelompok berikutnya supaya tidak menggantung sendirian
+  for(let i = 0; i < out.length - 1; i++) if(out[i].length === 1 && out[i][0].t.replace(/[^\p{L}\p{N}]/gu, '').length <= 2 && out[i][0].key === out[i + 1][0].key){ out[i + 1] = [...out[i], ...out[i + 1]]; out.splice(i, 1); i--; }
+  return out;
+}
+// Lebar tinta satu baris (tanpa side bearing kiri huruf pertama & kanan huruf terakhir) + geser optik
+function gLineMetrics(tokens, T, s){
+  const sp = gMeasure(' ', T.d, s); let w = 0, a = 0, d = 0;
+  tokens.forEach((t, i) => { const f = t.key ? T.k : T.d, m = gInk(t.t, f); w += (i ? sp : 0) + gMeasure(t.t, f, s) * (f.it ? 1.04 : 1); a = Math.max(a, m.a * s); d = Math.max(d, m.d * s); });
+  const f0 = tokens[0].key ? T.k : T.d, fN = tokens[tokens.length - 1].key ? T.k : T.d, m0 = gInk(tokens[0].t, f0), mN = gInk(tokens[tokens.length - 1].t, fN);
+  const lb = -m0.l * s, rb = (mN.w - mN.r) * s; // lb>0: tinta mulai lebih kanan dari titik awal
+  return {w, ink:w - lb - rb, lb, rb, a, d, cap:gCap(tokens[0].key ? T.k : T.d) * s};
+}
+// Pemenggalan seimbang per kelompok makna (DP): baris serata mungkin, kelompok tidak dipecah kecuali terlalu panjang
+function gBreak(tokens, T, s, maxW){
+  if(!tokens.length) return [];
+  let units = gGroups(tokens);
+  // kelompok yang sendirian lebih lebar dari zona dipecah per kata
+  units = units.flatMap(u => gLineMetrics(u, T, s).ink > maxW ? u.map(t => [t]) : [u]);
+  const n = units.length, wOf = (i, j) => gLineMetrics(units.slice(i, j).flat(), T, s).ink;
+  const best = new Array(n + 1).fill(Infinity), prev = new Array(n + 1).fill(-1); best[0] = 0;
+  for(let j = 1; j <= n; j++) for(let i = j - 1; i >= 0; i--){
+    const w = wOf(i, j); if(w > maxW && j - i > 1) break;
+    const slack = Math.max(0, maxW - w) / maxW, lastPen = j === n && j - i === 1 && units[i].length === 1 && n > 1 ? .35 : 0; // hindari yatim di baris terakhir
+    const c = best[i] + (j === n ? slack * slack * .3 : slack * slack) + lastPen + (w > maxW ? 50 : 0) + .02;
+    if(c < best[j]){ best[j] = c; prev[j] = i; }
+  }
+  const lines = []; for(let j = n; j > 0; j = prev[j]) lines.unshift(units.slice(prev[j], j).flat());
+  return lines.map(tk => ({tokens:tk, s, ...gLineMetrics(tk, T, s)}));
+}
+// Jarak antar-baris dari tinta sebenarnya: (turun baris atas) + (naik baris bawah) + celah optik
+const gGapR = T => /Shrikhand|Marker|Caveat/.test(T.d.fam) ? .2 : T.d.up && T.d.lh < .96 ? .1 : .14;
+function gStackH(lines, T){ let h = 0; lines.forEach((l, i) => { h += (l.a || l.cap) + l.d; if(i) h += gGapR(T) * Math.min(l.s, lines[i - 1].s) + (l.grp !== lines[i - 1].grp ? Math.min(l.s, lines[i - 1].s) * .1 : 0); }); return h; }
+// Paragraf satu ukuran: ukuran terbesar yang muat (lebar & tinggi tinta), dibatasi min/maks
+function gFit(tokens, T, zone, maxS, minS = 34){
+  let lo = minS, hi = Math.max(minS + 1, maxS), best = null;
+  for(let i = 0; i < 18; i++){ const mid = (lo + hi) / 2, L = gBreak(tokens, T, mid, zone.w); if(L.every(l => l.ink <= zone.w + .5) && gStackH(L, T) <= zone.h){ best = L; lo = mid; } else hi = mid; }
+  return best || gBreak(tokens, T, minS, zone.w).map(l => ({...l, over:true}));
+}
+// Hierarki: konteks kecil, penekanan besar, pendukung sedang. Ukuran dicari bersama supaya total muat.
+function gTiered(preT, keyT, postT, T, zone, o){
+  const r = o.r || .5, minS = o.minS || 34, maxS = o.maxS || 220, wCap = zone.w * (o.wCap || 1);
+  const build = sk => {
+    const sc = Math.max(minS, sk * r), sp = Math.max(minS, sk * r * (o.rp || .92));
+    const pre = gBreak(preT, T, sc, zone.w).map(l => ({...l, grp:0})), key = gBreak(keyT, T, sk, wCap).map(l => ({...l, grp:1})), post = gBreak(postT, T, sp, zone.w).map(l => ({...l, grp:2}));
+    return [...pre, ...key, ...post];
+  };
+  let lo = minS, hi = maxS, best = null;
+  for(let i = 0; i < 18; i++){ const mid = (lo + hi) / 2, L = build(mid); if(L.every(l => l.ink <= (l.grp === 1 ? wCap : zone.w) + .5) && gStackH(L, T) <= zone.h){ best = L; lo = mid; } else hi = mid; }
+  return best || build(minS).map(l => ({...l, over:true}));
+}
+// Tumpukan rata kiri-kanan (gaya poster): kelompok makna dipertahankan, tiap baris selebar zona, ukuran asli font (tanpa ditarik)
+function gJustify2(segs, T, zone, capFrac = .42, minS = 34){
+  segs = segs.filter(x => x.length);
+  const cap = zone.h * capFrac; let best = null, fallback = null;
+  const units = segs.map(sg => gGroups(sg));
+  const nw = segs.reduce((a, x) => a + x.length, 0);
+  for(let n = segs.length; n <= Math.min(8, nw); n++){
+    // bagi baris ke segmen sebanding panjang teksnya, lalu pecah di batas kelompok yang paling seimbang
+    const alloc = segs.map(() => 1);
+    for(let r = n - segs.length; r > 0; r--){ let bi = -1, bv = -1; segs.forEach((sg, i) => { if(alloc[i] < sg.length){ const v = sg.reduce((a, t) => a + t.t.length, 0) / alloc[i]; if(v > bv){ bv = v; bi = i; } } }); if(bi < 0) break; alloc[bi]++; }
+    const lines = segs.flatMap((sg, i) => gSplitGroups(units[i], sg, alloc[i])).map((tokens, j) => {
+      const m1 = gLineMetrics(tokens, T, 1), s = Math.min(cap, zone.w / m1.ink);
+      return {tokens, s, grp:j, ...gLineMetrics(tokens, T, s)};
+    });
+    lines.forEach((l, j) => l.grp = segs.findIndex(sg => sg.includes(l.tokens[0])));
+    const total = gStackH(lines, T), sz = lines.map(l => l.s), ratio = Math.max(...sz) / Math.min(...sz);
+    const cand = {lines, total, small:Math.min(...sz)};
+    if(!fallback || total < fallback.total) fallback = cand;
+    if(total <= zone.h && cand.small >= minS && ratio <= 3.2){ cand.score = total / zone.h - (ratio > 2.4 ? (ratio - 2.4) * .25 : 0); if(!best || cand.score > best.score) best = cand; }
+  }
+  if(!best) return null; // tidak ada susunan rata yang tetap terbaca → pemanggil pindah ke susunan bertingkat
+  const pick = best;
+  return pick.lines.map(l => { const s = Math.floor(l.s); return {...l, s, ...gLineMetrics(l.tokens, T, s), grp:l.grp}; });
+}
+function gSplitGroups(groups, tok, k){
+  k = Math.max(1, Math.min(k, tok.length));
+  if(k === 1) return [tok];
+  // batas yang boleh: antar-kelompok dulu; kalau kurang, antar-kata
+  const bounds = []; let idx = 0; groups.forEach((g, i) => { idx += g.length; if(i < groups.length - 1) bounds.push(idx); });
+  const cand = bounds.length >= k - 1 ? bounds : tok.slice(1).map((_, i) => i + 1);
+  const len = i => tok.slice(0, i).reduce((a, t) => a + t.t.length + 1, 0), tot = len(tok.length);
+  const cuts = []; for(let j = 1; j < k; j++){ const target = tot * j / k; let bc = null, bd = Infinity; for(const c of cand){ if(cuts.length && c <= cuts[cuts.length - 1]) continue; const dd = Math.abs(len(c) - target); if(dd < bd){ bd = dd; bc = c; } } if(bc != null) cuts.push(bc); }
+  const out = []; let st = 0; for(const c of cuts){ out.push(tok.slice(st, c)); st = c; } out.push(tok.slice(st));
+  return out.filter(x => x.length);
+}
+// Penempatan berbasis baseline: posisi tiap baris dihitung dari tinta sebenarnya; rata kiri/kanan/tengah secara optik
+function gPlace2(lines, T, zone, align, valign){
+  const total = gStackH(lines, T);
+  let y = valign === 'top' ? zone.y : valign === 'bottom' ? zone.y + zone.h - total : zone.y + (zone.h - total) / 2;
+  return lines.map((l, i) => {
+    const a = l.a || l.cap;
+    if(i){ const p = lines[i - 1]; y += gGapR(T) * Math.min(l.s, p.s) + (l.grp !== p.grp ? Math.min(l.s, p.s) * .1 : 0); }
+    const base = y + a, f = T.d, m = gInk('H', f), fa = m.fa * l.s, fd = m.fd * l.s;
+    const inkX = align === 'center' ? zone.x + (zone.w - l.ink) / 2 : align === 'right' ? zone.x + zone.w - l.ink : zone.x;
+    const o = {...l, x:inkX - l.lb, inkX, y:base - fa, base, lhPx:fa + fd, top:base - a, bot:base + l.d};
+    y = base + l.d; return o;
+  });
 }
 /* ---------- grafis (SVG, koordinat kanvas) ---------- */
 const gPt = n => +n.toFixed(1);
@@ -2354,7 +2482,7 @@ function genScribble(kind, box, c, R){
 const genArrow = (x, y, s, c, flip) => `<path d="M${gPt(x)} ${gPt(y)}c${gPt(s*.3)} ${gPt(-s*.5*(flip?-1:1))} ${gPt(s*.8)} ${gPt(-s*.4*(flip?-1:1))} ${gPt(s)} ${gPt(s*.1*(flip?-1:1))}m${gPt(-s*.22)} ${gPt(-s*.16)}l${gPt(s*.22)} ${gPt(s*.16)} ${gPt(-s*.1)} ${gPt(s*.24)}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
 /* ---------- arah seni khusus (tren desain): modul yang butuh lebih dari grid + grafis biasa ---------- */
 // Huruf kecil menyelip di kata kapital (ala ligatur retro): satu vokal di tengah kata
-function gSmallCap(w){ const i = w.slice(1, -1).search(/[AOEaoe]/) + 1; return esc(w.slice(0, i)) + `<span style="font-size:.62em;vertical-align:.3em;text-transform:none">${esc(w[i].toLowerCase())}</span>` + esc(w.slice(i + 1)); }
+function gSmallCap(w){ const i = w.slice(1, -1).search(/[AOao]/) + 1; return esc(w.slice(0, i)) + `<span style="font-size:.62em;vertical-align:.3em;text-transform:none">${esc(w[i].toLowerCase())}</span>` + esc(w.slice(i + 1)); }
 const gJit = (R, a) => (R() - .5) * 2 * a;
 // Garis tangan: titik-titik digoyang lalu dihaluskan (kurva kuadratik lewat titik tengah)
 function gWob(pts, R, amt, close){
@@ -2444,23 +2572,25 @@ function genRansom(tokens, zone, R, P, align, valign){
 }
 /* Lapisan khusus per arah seni. Dipanggil setelah teks ditata (batas teks diketahui supaya grafis tidak menimpa). */
 function genSpecial(sp, c){
-  const {W, H, tall, P, R, bt, bb, bl, br, boxes, item, brand, top, bot, m, T, gz} = c;
+  const {W, H, tall, P, R, bt, bb, bl, br, boxes, item, brand, top, bot, m, T, gz, qT, qD, lite, tcol, safeT, safeB, kick} = c;
   const pick = a => a[Math.floor(R() * a.length)];
   const o = {bs:'', bd:'', bh:'', fs:'', fd:'', fh:''}; // b = di belakang teks, f = di depan teks
-  const free = (x, y, w, h, pad = 30) => !(x + w > bl - pad && x < br + pad && y + h > bt - 90 && y < bb + pad);
+  // ruang bebas: tidak menabrak blok teks, kicker, pita meta atas & penunjuk geser bawah (jarak minimal 24px)
+  const hitBox = (x, y, w, h, b, pad) => x + w > b.x - pad && x < b.x + b.w + pad && y + h > b.y - pad && y < b.y + b.h + pad;
+  const free = (x, y, w, h, pad = 30) => !(x + w > bl - pad && x < br + pad && y + h > bt - 90 && y < bb + pad) && !(kick && hitBox(x, y, w, h, kick, 24)) && y > safeT - 40 && y + h < safeB + 40;
   const kText = (ANGLE_NAMES[item.angle] || 'Tips').toUpperCase(), mono = GF("'Space Mono'", 700, 0, 1, .04, 1.1);
   if(sp==='exagg'){ // ledakan runcing di belakang huruf yang ditarik memenuhi kanvas
     const cx = (bl + br) / 2 + gJit(R, 80), cy = (bt + bb) / 2 + gJit(R, 120), r = Math.max(W, bb - bt) * (.55 + R() * .2);
     const fill = P.soft;
     if(R() < .8) o.bs += `<path d="${gBurstPath(cx, cy, r, 14 + Math.floor(R() * 8), .55 + R() * .15, R, .18)}" fill="${fill}"/>`;
-    if(R() < .5) o.bs += `<path d="${gBurstPath(W - m - 40, top + 30, 120, 10, .55, R, .2)}" fill="${P.ac2}" opacity=".9"/>`;
+    if(R() < .5 && !lite){ const bx = W - m - 40, by = top + 30; if(free(bx - 120, by - 120, 240, 240, 24)){ o.bs += `<path d="${gBurstPath(bx, by, 120, 10, .55, R, .2)}" fill="${P.ac2}" opacity=".9"/>`; qD(bx - 120, by - 120, 240, 240, 'burst'); } }
   }
   if(sp==='block'){ // tiga bidang warna: judul di atas, huruf raksasa terpotong kiri bawah, logo-lockup kanan bawah
     const Hb = Math.round(H * (tall ? .5 : .54)), c2 = mixHex(P.tc, P.ac, .25), c3 = P.ac;
     const g = cvSplit(item.slides[0]).g, big = (g.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2) || 'Aa'), f = T.k, gs = (H - Hb) * 1.05;
     o.bh += `<div class="gsp" style="left:0;top:${Hb}px;width:${W / 2}px;height:${H - Hb}px;background:${c2};overflow:hidden"><div style="position:absolute;left:${gPt(-gs * .08)}px;top:${gPt(-gs * .12)}px;font-family:${f.fam};font-weight:${f.w};font-style:${f.it ? 'italic' : 'normal'};font-size:${gPt(gs)}px;line-height:1;white-space:pre;color:${mixHex(P.bg, c2, .12)};text-transform:${f.up ? 'uppercase' : 'none'}">${esc(big)}</div></div>`;
     o.bh += `<div class="gsp" style="left:${W / 2}px;top:${Hb}px;width:${W / 2}px;height:${H - Hb}px;background:${c3}"></div>`;
-    o.fh += gLabel(g, W / 2 + 50, Hb + (H - Hb) * .28, W / 2 - 100, (H - Hb) * .4, gEnsure(P.bg, c3, 3), T.d, 0, 90);
+    const lc = gEnsure(P.bg, c3, 4.5); const lx = W / 2 + 48, lw = W - m - lx; o.fh += gLabel(g, lx, Hb + (H - Hb) * .28, lw, (H - Hb) * .4, lc, T.d, 0, 90); qT(lx, Hb + (H - Hb) * .28, lw, (H - Hb) * .4, 'label', lc, true, {own:true});
     if(boxes.length){ const b = boxes[0], gx = b.x + b.w / 2, gy = b.y + b.h / 2, gr = Math.max(b.w * .42, b.h * .95), lite = lum(P.bg) > .12;
       o.bd += `<filter id="gw" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${gPt(gr * .16)}"/></filter>`;
       o.bs += `<path d="M${gPt(gx - gr * .6)} ${gPt(gy + gr * 1.1)}V${gPt(gy - gr * .3)}A${gPt(gr * .6)} ${gPt(gr * .6)} 0 0 1 ${gPt(gx + gr * .6)} ${gPt(gy - gr * .3)}V${gPt(gy + gr * 1.1)}Z" fill="${lite ? '#FFE94A' : mixHex(P.ac, '#FFFFFF', .2)}" opacity="${lite ? .95 : .55}" filter="url(#gw)"/>`; }
@@ -2489,63 +2619,179 @@ function genSpecial(sp, c){
     let blobs = `<rect width="${W}" height="${H}" fill="${P.bg}"/>`;
     for(let i = 0; i < 5; i++) blobs += `<ellipse cx="${gPt(R() * W)}" cy="${gPt(R() * H)}" rx="${gPt(W * (.3 + R() * .25))}" ry="${gPt(H * (.2 + R() * .2))}" fill="${cols[i]}" opacity=".9"/>`;
     o.bs += `<g filter="url(#mb)">${blobs}</g>`;
-    o.fs += `<circle cx="${m + 10}" cy="${tall ? 260 : 150}" r="22" fill="${P.tc}"/>`;
-    const sy = Math.min(H - bot - 10, bb + 70), cw = (W - 2 * m) / 3, sm = GF("'Space Mono'", 400, 0, 0, 0, 1.3);
-    [[brand.name || 'Studio', 'Edisi ' + new Date().getFullYear()], [kText, (item.slides.length > 1 ? item.slides.length + ' slide' : 'Single')], ['Simpan', 'Bagikan →']].forEach((t, i) => {
-      o.fh += `<div class="gsl a3" style="left:${gPt(m + i * cw)}px;top:${gPt(sy)}px;width:${gPt(cw - 20)}px;text-align:left;color:${P.tc};font-family:${sm.fam};font-size:22px;line-height:30px">${esc(t[0])}<br/>${esc(t[1])}</div>`; });
+    if(!lite && free(m - 12, (tall ? 260 : 150) - 22, 44, 44, 24)){ o.fs += `<circle cx="${m + 10}" cy="${tall ? 260 : 150}" r="22" fill="${tcol}"/>`; qD(m - 12, (tall ? 260 : 150) - 22, 44, 44, 'dot'); }
+    const sy = Math.min(safeB - 70, bb + 70), cw = (W - 2 * m) / 3, sm = GF("'Space Mono'", 400, 0, 0, 0, 1.3);
+    if(sy > bb + 30) [[brand.name || 'Studio', 'Edisi ' + new Date().getFullYear()], [kText, (item.slides.length > 1 ? item.slides.length + ' slide' : 'Single')], ['Simpan', 'Bagikan →']].forEach((t, i) => {
+      o.fh += `<div class="gsl a3" style="left:${gPt(m + i * cw)}px;top:${gPt(sy)}px;width:${gPt(cw - 20)}px;justify-content:flex-start;text-align:left;color:${c.small};font-family:${sm.fam};font-size:22px;line-height:30px">${esc(t[0])}<br/>${esc(t[1])}</div>`; qT(m + i * cw, sy + 2, Math.min(cw - 20, gMeasure(t[0].length > t[1].length ? t[0] : t[1], sm, 22)), 58, 'spec', c.small, false); });
   }
   if(sp==='retro70'){ // bintang kecil & garis tipis di ruang kosong
-    if(R() < .6) for(let i = 0, n = 0; i < 30 && n < 3; i++){ const x = m + R() * (W - 2 * m), y = top + R() * (H - top - bot), r = 18 + R() * 22; if(!free(x - r, y - r, r * 2, r * 2)) continue; o.fs += gSpark(x, y, r, P.ac); n++; }
+    if(R() < .6) for(let i = 0, n = 0; i < 30 && n < 3; i++){ const x = m + R() * (W - 2 * m), y = top + R() * (H - top - bot), r = 18 + R() * 22; if(lite || !free(x - r, y - r, r * 2, r * 2)) continue; o.fs += gSpark(x, y, r, P.ac); qD(x - r, y - r, r * 2, r * 2, 'star'); n++; }
   }
   if(sp==='surveil'){ // HUD kamera pengawas: kotak deteksi, label persen, REC, timecode, crosshair
-    const neon = gEnsure(P.ac, P.bg, 3), mono2 = GF("'Space Mono'", 700, 0, 1, .02, 1.1), tag = (x, y, t, bg = neon) => `<div class="gtag a3" style="left:${gPt(x)}px;top:${gPt(y)}px;background:${bg};color:${gEnsure(P.bg, bg, 4.5)}">${esc(t)}</div>`;
+    const neon = gEnsure(P.ac, P.bg, 4.5), mono2 = GF("'Space Mono'", 700, 0, 1, .02, 1.1), tag = (x, y, t, bg = neon) => `<div class="gtag a3" style="left:${gPt(x)}px;top:${gPt(y)}px;background:${bg};color:${gEnsure(P.bg, bg, 4.5)}">${esc(t)}</div>`;
     if(item.photo){ o.bh += `<div class="gsp" style="inset:0;background-image:url('${item.photo}');background-size:cover;background-position:center;filter:grayscale(1) contrast(1.15) brightness(.8)"></div><div class="gsp" style="inset:0;background:${P.bg};opacity:.45"></div>`; }
     else { let d = ''; for(let x = 0; x <= W; x += 90) d += `M${x} 0V${H}`; for(let y = 0; y <= H; y += 90) d += `M0 ${y}H${W}`; o.bs += `<path d="${d}" stroke="${P.tc}" stroke-opacity=".07" stroke-width="2"/>`; }
     const corner = (x, y, w, h, col) => { const L = Math.min(40, w / 3, h / 3); return `<path d="M${gPt(x)} ${gPt(y + L)}V${gPt(y)}H${gPt(x + L)}M${gPt(x + w - L)} ${gPt(y)}H${gPt(x + w)}V${gPt(y + L)}M${gPt(x + w)} ${gPt(y + h - L)}V${gPt(y + h)}H${gPt(x + w - L)}M${gPt(x + L)} ${gPt(y + h)}H${gPt(x)}V${gPt(y + h - L)}" fill="none" stroke="${col}" stroke-width="5"/><rect x="${gPt(x)}" y="${gPt(y)}" width="${gPt(w)}" height="${gPt(h)}" fill="none" stroke="${col}" stroke-opacity=".45" stroke-width="2"/>`; };
     boxes.slice(0, 2).forEach((b, i) => { const p = 10, first = b.y <= bt + 2, t = `TARGET ${88 + Math.floor(R() * 11)}%`;
       o.fs += corner(b.x - p, b.y - p, b.w + 2 * p, b.h + 2 * p, neon);
-      if(first && b.y - p - 40 > (tall ? 260 : 120)) o.fh += tag(b.x - p, b.y - p - 38, t);
-      else if(b.x + b.w + p + 190 < W - 20 && Math.abs(b.line.x + b.line.w - b.x - b.w) < 6) o.fh += tag(b.x + b.w + p + 12, b.y + b.h / 2 - 18, t); });
+      const tw = gMeasure(t, GF("'Space Mono'", 700, 0, 0, .04, 1), 20) + 20;
+      if(lite) return;
+      if(first && b.y - p - 40 > safeT && !(kick && hitBox(b.x - p, b.y - p - 38, tw, 34, kick, 8))){ o.fh += tag(b.x - p, b.y - p - 38, t); qT(b.x - p, b.y - p - 38, tw, 34, 'tag', null, false, {own:true}); }
+      else if(b.x + b.w + p + tw + 12 < W - m && Math.abs(b.line.inkX + b.line.ink - b.x - b.w) < 6){ qT(b.x + b.w + p + 12, b.y + b.h / 2 - 18, tw, 34, 'tag', null, false, {own:true}); o.fh += tag(b.x + b.w + p + 12, b.y + b.h / 2 - 18, t); } });
     const z = gz || {x:m, y:top, w:W - 2 * m, h:Math.max(200, bt - 100 - top)};
     const pl = [];
     for(let i = 0, n = 0; i < 60 && n < (item.photo ? 3 : 0); i++){
       const w = 130 + R() * 200, h = w * (1.1 + R() * .9), x = z.x + R() * Math.max(1, z.w - w), y = z.y + R() * Math.max(1, z.h - h);
       if(!free(x, y, w, h, 40) || y < (tall ? 220 : 110) || pl.some(([px, py, pw, ph]) => x < px + pw + 20 && x + w + 20 > px && y < py + ph + 50 && y + h + 50 > py)) continue;
-      pl.push([x, y, w, h]); o.fs += corner(x, y, w, h, n % 2 ? '#FFD23F' : neon); o.fh += tag(x, y - 38, `${pick(['PERSON','OBJ','SUBJ'])} ${60 + Math.floor(R() * 38)}%`, n % 2 ? '#FFD23F' : neon); n++; }
-    const ry = tall ? 230 : 110, tc = `${String(Math.floor(R() * 24)).padStart(2, '0')}:${String(Math.floor(R() * 60)).padStart(2, '0')}:${String(Math.floor(R() * 60)).padStart(2, '0')}:${String(Math.floor(R() * 30)).padStart(2, '0')}`;
-    o.fh += `<div class="ghud a3" style="left:${m}px;top:${ry}px;color:${P.tc}"><span style="color:#FF3B30">●</span> REC ${tc}</div><div class="ghud a3" style="right:${m}px;top:${ry}px;color:${P.tc}">CAM 0${1 + Math.floor(R() * 8)} · ${esc(kText)}</div>`;
+      if(lite) break; pl.push([x, y, w, h]); qD(x, y - 40, w, h + 40, 'detect'); o.fs += corner(x, y, w, h, n % 2 ? '#FFD23F' : neon); o.fh += tag(x, y - 38, `${pick(['PERSON','OBJ','SUBJ'])} ${60 + Math.floor(R() * 38)}%`, n % 2 ? '#FFD23F' : neon); n++; }
+    const ry = c.H - (tall ? 200 : 56) - 30, tc = `${String(Math.floor(R() * 24)).padStart(2, '0')}:${String(Math.floor(R() * 60)).padStart(2, '0')}:${String(Math.floor(R() * 60)).padStart(2, '0')}:${String(Math.floor(R() * 30)).padStart(2, '0')}`;
+    // HUD di baris bawah kiri (sebaris dengan penunjuk geser di kanan), tidak berebut tempat dengan kicker & meta
+    const hud = `REC ${tc} · CAM 0${1 + Math.floor(R() * 8)}`, hw = gMeasure('● ' + hud, GF("'Space Mono'", 700, 0, 1, .08, 1), 22);
+    if(bb < ry - 30){ o.fh += `<div class="ghud a3" style="left:${m}px;top:${ry}px;color:${c.small}"><span style="color:#FF3B30">●</span> ${hud}</div>`; qT(m, ry, hw, 28, 'hud', c.small, false, {fixed:true}); }
     if(!item.photo && gz && gz.h > 220){ const sz = Math.min(gz.w * .5, gz.h * .7, 460), ix = gz.x + (gz.w - sz) / 2, iy = gz.y + (gz.h - sz) / 2;
-      o.fh += `<img class="gi a2" src="${item.cvIcon}" style="left:${gPt(ix)}px;top:${gPt(iy)}px;width:${gPt(sz)}px;filter:grayscale(.6)" alt=""/>`; o.fs += corner(ix - 20, iy - 20, sz + 40, sz + 40, neon); o.fh += tag(ix - 20, iy - 58, `OBJ ${80 + Math.floor(R() * 19)}%`); }
+      o.fh += `<img class="gi a2" src="${item.cvIcon}" style="left:${gPt(ix)}px;top:${gPt(iy)}px;width:${gPt(sz)}px;filter:grayscale(.6)" alt=""/>`; o.fs += corner(ix - 20, iy - 20, sz + 40, sz + 40, neon); o.fh += tag(ix - 20, iy - 58, `OBJ ${80 + Math.floor(R() * 19)}%`); qD(ix - 20, iy - 58, sz + 40, sz + 78, 'detect'); }
     const ch = gz && item.photo ? {x:gz.x + gz.w / 2, y:gz.y + gz.h / 2} : null;
     if(ch && free(ch.x - 40, ch.y - 40, 80, 80)) o.fs += `<path d="M${gPt(ch.x - 46)} ${gPt(ch.y)}H${gPt(ch.x - 14)}M${gPt(ch.x + 14)} ${gPt(ch.y)}H${gPt(ch.x + 46)}M${gPt(ch.x)} ${gPt(ch.y - 46)}V${gPt(ch.y - 14)}M${gPt(ch.x)} ${gPt(ch.y + 14)}V${gPt(ch.y + 46)}" stroke="${neon}" stroke-width="4"/>`;
-    let ticks = ''; const ty = H - (tall ? 230 : 80); for(let x = m; x <= W - m; x += 18) ticks += `M${x} ${ty}V${ty + ((x - m) % 90 ? 12 : 26)}`; o.fs += `<path d="${ticks}" stroke="${P.tc}" stroke-opacity=".5" stroke-width="2"/>`;
+    let ticks = ''; const ty = ry - 44; if(bb < ty - 30 && !lite) { for(let x = m; x <= W - m; x += 18) ticks += `M${x} ${ty}V${ty + ((x - m) % 90 ? 12 : 26)}`; o.fs += `<path d="${ticks}" stroke="${P.tc}" stroke-opacity=".5" stroke-width="2"/>`; }
   }
   if(sp==='blueprint'){ // kertas cetak biru: grid halus + grid besar, garis ukur di blok teks, tabel judul
     const ln = P.tc; let mi = '', ma = '';
     for(let x = 0; x <= W; x += 30) (x % 150 ? (mi += `M${x} 0V${H}`) : (ma += `M${x} 0V${H}`)); for(let y = 0; y <= H; y += 30) (y % 150 ? (mi += `M0 ${y}H${W}`) : (ma += `M0 ${y}H${W}`));
     o.bs += `<path d="${mi}" stroke="${ln}" stroke-opacity=".07" stroke-width="1.5"/><path d="${ma}" stroke="${ln}" stroke-opacity=".16" stroke-width="2"/>`;
-    const dy = bt - 100, ac = gEnsure(P.ac, P.bg, 2.6), arr = (x, y, d) => `M${gPt(x)} ${gPt(y)}l${d * 16} -8v16z`;
-    o.fs += `<path d="M${gPt(bl)} ${gPt(dy)}H${gPt(br)}M${gPt(bl)} ${gPt(dy - 16)}V${gPt(dy + 16)}M${gPt(br)} ${gPt(dy - 16)}V${gPt(dy + 16)}" stroke="${ac}" stroke-width="2.5"/><path d="${arr(bl, dy, 1)}${arr(br, dy, -1)}" fill="${ac}"/>`;
-    o.fh += `<div class="ghud a3" style="left:${gPt((bl + br) / 2 - 80)}px;width:160px;text-align:center;top:${gPt(dy - 40)}px;color:${ac};font-size:20px;background:${P.bg}">${Math.round(br - bl)} mm</div>`;
+    const dy = Math.min(bt - 30, (kick ? kick.y : bt) - 34), ac = gEnsure(P.ac, P.bg, 4.5), arr = (x, y, d) => `M${gPt(x)} ${gPt(y)}l${d * 16} -8v16z`;
+    if(dy - 40 > safeT){ o.fs += `<path d="M${gPt(bl)} ${gPt(dy)}H${gPt(br)}M${gPt(bl)} ${gPt(dy - 16)}V${gPt(dy + 16)}M${gPt(br)} ${gPt(dy - 16)}V${gPt(dy + 16)}" stroke="${ac}" stroke-width="2.5"/><path d="${arr(bl, dy, 1)}${arr(br, dy, -1)}" fill="${ac}"/>`;
+      const lx = kick && kick.x < (bl + br) / 2 + 80 && kick.x + kick.w > (bl + br) / 2 - 80 ? br - 160 : (bl + br) / 2 - 80;
+      o.fh += `<div class="ghud a3" style="left:${gPt(lx)}px;width:160px;text-align:center;top:${gPt(dy - 34)}px;color:${ac};font-size:20px;background:${P.bg}">${Math.round(br - bl)} mm</div>`; qT(lx, dy - 34, 160, 26, 'dim', ac, false); }
     const vx = Math.min(W - m + 40, br + 40);
     o.fs += `<path d="M${gPt(vx)} ${gPt(bt)}V${gPt(bb)}M${gPt(vx - 14)} ${gPt(bt)}H${gPt(vx + 14)}M${gPt(vx - 14)} ${gPt(bb)}H${gPt(vx + 14)}" stroke="${ac}" stroke-width="2.5"/>`;
     [[bl - 20, bt - 10], [br + 20, bb + 10]].forEach(([x, y]) => o.fs += `<circle cx="${gPt(x)}" cy="${gPt(y)}" r="12" fill="none" stroke="${ac}" stroke-width="2.5"/><path d="M${gPt(x - 20)} ${gPt(y)}H${gPt(x + 20)}M${gPt(x)} ${gPt(y - 20)}V${gPt(y + 20)}" stroke="${ac}" stroke-width="1.5"/>`);
     const tw = 330, th = 112, tx = W - m - tw + 20, ty = H - (tall ? 340 : 196);
-    if(free(tx, ty, tw, th, 10)){ o.fs += `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" fill="${P.bg}" stroke="${ln}" stroke-width="2.5"/><path d="M${tx} ${ty + th / 2}H${tx + tw}M${tx + tw * .55} ${ty}V${ty + th}" stroke="${ln}" stroke-width="2"/>`;
+    if(!lite && free(tx, ty, tw, th, 24) && !(gz && hitBox(tx, ty, tw, th, gz, 10))){ qD(tx, ty, tw, th, 'titleblock'); o.fs += `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" fill="${P.bg}" stroke="${ln}" stroke-width="2.5"/><path d="M${tx} ${ty + th / 2}H${tx + tw}M${tx + tw * .55} ${ty}V${ty + th}" stroke="${ln}" stroke-width="2"/>`;
       o.fh += `<div class="ghud a3" style="left:${tx + 12}px;top:${ty + 14}px;color:${ln};font-size:17px">${esc((brand.name || 'STUDIO').toUpperCase().slice(0, 14))}</div><div class="ghud a3" style="left:${gPt(tx + tw * .55 + 12)}px;top:${ty + 14}px;color:${ln};font-size:17px">FIG. ${String((c.seed || 7) % 90 + 10)}</div><div class="ghud a3" style="left:${tx + 12}px;top:${ty + th / 2 + 14}px;color:${ln};font-size:17px">${esc(kText.slice(0, 14))}</div><div class="ghud a3" style="left:${gPt(tx + tw * .55 + 12)}px;top:${ty + th / 2 + 14}px;color:${ln};font-size:17px">SKALA 1:1</div>`; }
   }
   if(sp==='doodle'){ // coretan tangan bertebaran di ruang kosong (efek krayon lewat displacement)
     o.bd += `<filter id="cr"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="${Math.floor(R() * 99)}"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>`;
     const ink = P.tc, fills = [P.ac, P.ac2, mixHex(P.ac, '#FFFFFF', .35)], kinds = ['star','flower','sun','spiral','heart','scribble','zig','buddy'], placed = [];
     let s = '';
-    if(gz && gz.h > 260){ const sz = Math.min(gz.w * .7, gz.h * .95, 620); s += gDoodle(pick(['buddy','buddy','flower','sun']), gz.x + (gz.w - sz) / 2, gz.y + (gz.h - sz) / 2, sz, R, ink, fills[0]); placed.push([gz.x + (gz.w - sz) / 2, gz.y + (gz.h - sz) / 2, sz, sz]); }
-    for(let i = 0, n = 0; i < 60 && n < 5; i++){
+    if(gz && gz.h > 260){ const sz = Math.min(gz.w * .7, gz.h * .95, 620); s += gDoodle(pick(['buddy','buddy','flower','sun']), gz.x + (gz.w - sz) / 2, gz.y + (gz.h - sz) / 2, sz, R, ink, fills[0]); placed.push([gz.x + (gz.w - sz) / 2, gz.y + (gz.h - sz) / 2, sz, sz]); qD(gz.x + (gz.w - sz) / 2, gz.y + (gz.h - sz) / 2, sz, sz, 'doodle'); }
+    for(let i = 0, n = 0; i < 60 && n < (lite ? 2 : 5); i++){
       const sz = 120 + R() * 140, x = m - 40 + R() * (W - 2 * m + 80 - sz), y = (tall ? 220 : 100) + R() * (H - (tall ? 460 : 200) - sz);
       if(!free(x, y, sz, sz, 20) || placed.some(([px, py, pw, ph]) => x < px + pw && x + sz > px && y < py + ph && y + sz > py)) continue;
-      s += gDoodle(pick(kinds), x, y, sz, R, ink, pick(fills)); placed.push([x, y, sz, sz]); n++; }
+      s += gDoodle(pick(kinds), x, y, sz, R, ink, pick(fills)); placed.push([x, y, sz, sz]); qD(x, y, sz, sz, 'doodle'); n++; }
     o.fs += `<g filter="url(#cr)">${s}</g>`;
   }
   return o;
+}
+/* ---------- QC visual otomatis: dicek sebelum desain ditampilkan ---------- */
+// Masalah "blok" (wajib diperbaiki): judul tidak muat, keluar margin aman, teks bertabrakan, dekorasi menutupi teks, kontras kurang, font gagal dimuat.
+// Masalah "saran" (selera, tidak memblokir): jarak dekorasi < 24px, dekorasi terlalu ramai.
+const qOver = (a, b, pad = 0) => a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
+function genLayoutIssues(item){
+  const L = item.genInfo.layout, {Q, W, m, safeT, safeB} = L, out = [];
+  if(L.over) out.push({code:'overflow', block:true, msg:'judul tidak muat di ukuran minimum'});
+  const TT = Q.T.filter(t => t.k !== 'key');
+  for(const t of TT){
+    if(t.fixed) continue;
+    if(t.x < m - 8 || t.x + t.w > W - m + 8) out.push({code:'margin', block:true, el:t.k, msg:'keluar margin samping'});
+    else if(t.y < safeT - 8 || t.y + t.h > safeB + 8) out.push({code:'margin', block:true, el:t.k, msg:'keluar margin atas/bawah'});
+  }
+  for(let i = 0; i < TT.length; i++) for(let j = i + 1; j < TT.length; j++){
+    const a = TT[i], b = TT[j];
+    if(a.fixed && b.fixed) continue;
+    if(qOver(a, b, a.k==='head' && b.k==='head' ? -2 : 0)) out.push({code:'text-collision', block:true, el:a.k + '/' + b.k});
+  }
+  for(const d of Q.D) for(const t of Q.T){
+    if(qOver(d, t, -2)) out.push({code:'decor-collision', block:true, el:d.k + '/' + t.k});
+    else if(qOver(d, t, 24)) out.push({code:'tight', block:false, el:d.k + '/' + t.k});
+  }
+  if(Q.D.length > 10) out.push({code:'clutter', block:false, msg:Q.D.length + ' elemen dekorasi'});
+  return out;
+}
+// Render latar & grafis saja (tanpa teks) ke kanvas kecil, untuk mengukur kontras tepat di posisi teks
+async function genProbe(item){
+  item.gen._probe = true; let html;
+  try { html = genHTML(item, true); } finally { delete item.gen._probe; }
+  const fmt = FORMATS.find(f => f.id===item.fmt), W = 1080, H = fmt.tall ? 1920 : 1350, sc = .25;
+  const css = await inlineURLs($('slide-css').textContent.replace(/@font-face\{[^}]*\}/g, ''));
+  const body = await inlineURLs(html);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css}</style>${body}</div></foreignObject></svg>`;
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('probe gagal')); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+  const c = document.createElement('canvas'); c.width = Math.round(W * sc); c.height = Math.round(H * sc);
+  const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(img, 0, 0, c.width, c.height);
+  return {data:g.getImageData(0, 0, c.width, c.height).data, w:c.width, h:c.height, sc};
+}
+function qSample(pr, box, skip = []){
+  const out = [], nx = Math.max(4, Math.min(12, Math.round(box.w / 60))), ny = 3;
+  for(let i = 0; i < nx; i++) for(let j = 0; j < ny; j++){
+    const x = box.x + box.w * (i + .5) / nx, y = box.y + box.h * (j + .5) / ny;
+    if(skip.some(k => x > k.x && x < k.x + k.w && y > k.y && y < k.y + k.h)) continue;
+    const px = Math.round(x * pr.sc), py = Math.round(y * pr.sc); if(px < 0 || py < 0 || px >= pr.w || py >= pr.h) continue;
+    const o = (py * pr.w + px) * 4; out.push('#' + [pr.data[o], pr.data[o + 1], pr.data[o + 2]].map(v => v.toString(16).padStart(2, '0')).join(''));
+  }
+  return out;
+}
+const qPct = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(p * (s.length - 1))]; };
+// Kontras di posisi teks sebenarnya (12% titik terburuk). Teks besar ≥ 3:1, teks kecil ≥ 4,5:1.
+function genContrast(item, pr){
+  const L = item.genInfo.layout, out = [], fix = {}, grp = {head:[], key:[], kicker:[], meta:[], swipe:[], small:[]};
+  const keys = L.Q.T.filter(t => t.k==='key');
+  for(const t of L.Q.T){ if(t.own || !t.col) continue; grp[t.k==='head' ? 'head' : t.k==='key' ? 'key' : t.k==='kicker' ? 'kicker' : t.k==='meta' ? 'meta' : t.k==='swipe' ? 'swipe' : 'small'].push(t); }
+  const need = {head:3, key:3, kicker:4.5, meta:4.5, swipe:4.5, small:4.5}, fk = {head:'tc', key:'kc', kicker:'kac', meta:'mc', swipe:'wc', small:'sc'};
+  for(const [gn, els] of Object.entries(grp)){
+    if(!els.length) continue;
+    const col = els[0].col, smp = els.flatMap(t => qSample(pr, t, gn==='head' ? keys.filter(k => k.line === t.line) : []));
+    if(!smp.length) continue;
+    const score = c => qPct(smp.map(x => contrast(c, x)), .12), now = score(col);
+    if(now >= need[gn]) continue;
+    out.push({code:'contrast', block:true, el:gn, ratio:+now.toFixed(2), need:need[gn]});
+    // warna pengganti: geser warna asli ke putih/hitam seperlunya supaya identitas warna tetap terasa
+    let best = null, top = {c:col, v:now};
+    for(const to of ['#FFFFFF', '#0E0E10']) for(let k = 1; k <= 10; k++){ const c = mixHex(col, to, k / 10), v = score(c); if(v > top.v) top = {c, v}; if(v >= need[gn]){ if(!best || k < best.k) best = {c, k}; break; } }
+    if(best) fix[fk[gn]] = best.c;
+    else if(gn==='head' || gn==='key'){ fix[fk[gn]] = top.c; fix.scrim = true; }
+    else { // teks kecil di atas latar yang terlalu ramai: beri alas lembut (chip) & warna yang kontras dengan alas itu
+      const bg = item.genInfo.P.bg; fix.chips = [...new Set([...(fix.chips || []), ...els.map(t => t.k)])];
+      fix[fk[gn]] = contrast(item.genInfo.P.tc, bg) >= 4.5 ? item.genInfo.P.tc : (contrast('#FFFFFF', bg) > contrast('#0E0E10', bg) ? '#FFFFFF' : '#0E0E10'); }
+  }
+  if(fix.scrim){ delete fix.tc; delete fix.kc; }
+  return {issues:out, fix};
+}
+async function genQC(item){
+  const G = item.gen, t0 = performance.now(); G.fix = {}; let issues = [], att = 0, alt = null;
+  const check = async () => {
+    genHTML(item, true);
+    const iss = genLayoutIssues(item), f = item.genInfo.layout.fonts;
+    if(f.some(x => !document.fonts.check(`${x.it ? 'italic ' : ''}${x.w} 40px ${x.fam}`))) iss.push({code:'font', block:true, msg:'font belum termuat'});
+    let cf = {issues:[], fix:{}};
+    try { cf = genContrast(item, await genProbe(item)); } catch(e){ iss.push({code:'probe', block:false, msg:e.message}); }
+    return {iss:[...iss, ...cf.issues], cfix:cf.fix};
+  };
+  let r = await check(); issues = r.iss;
+  // maksimal 3 koreksi otomatis
+  while(issues.some(i => i.block) && att < 3){
+    att++; const F = G.fix, B = issues.filter(i => i.block), has = c => B.some(i => i.code===c);
+    if(has('contrast')) Object.assign(F, r.cfix);
+    if(has('font')){ await genFonts(item.genInfo.mood); await document.fonts.ready; if(att > 1){ const ok = GEN_MOODS[item.genInfo.mood].type.find(id => [GEN_TYPE[id].d, GEN_TYPE[id].k].every(x => document.fonts.check(`${x.it ? 'italic ' : ''}${x.w} 40px ${x.fam}`))); if(ok) F.type = ok; } }
+    if(has('overflow') || has('margin')) F.scale = +((F.scale || 1) * .86).toFixed(3);
+    if(has('text-collision') || has('decor-collision')){ F.dropDecor = true; if(att > 1) F.scale = +((F.scale || 1) * .9).toFixed(3); }
+    if(att >= 2 && (has('text-collision') || has('decor-collision') || has('margin') || has('overflow'))) F.safe = true;
+    r = await check(); issues = r.iss;
+  }
+  // masih rusak: pilih komposisi alternatif yang serasi (seed lain di arah yang sama, lalu arah sekeluarga) daripada menampilkan desain rusak
+  if(issues.some(i => i.block)){
+    const cur = item.genInfo.mood, seed0 = G.seed;
+    const fam = G.mood ? [] : (GEN_STYLE[item.imgStyle] || Object.values(GEN_STYLE).find(p => p.includes(cur)) || []).filter(x => x !== cur);
+    const tries = [[cur, seed0 + 101], [cur, seed0 + 202], ...fam.slice(0, 3).map(mo => [mo, seed0])];
+    for(const [mo, sd] of tries){
+      G.seed = sd; if(!G.mood) G.autoMood = mo; G.fix = {safe:true};
+      await genFonts(mo); r = await check();
+      if(r.iss.some(i => i.code==='contrast' && i.block)){ Object.assign(G.fix, r.cfix); r = await check(); }
+      if(!r.iss.some(i => i.block)){ issues = r.iss; alt = mo + (sd !== seed0 ? ' (komposisi lain)' : ''); break; }
+    }
+    if(!alt){ G.seed = seed0; if(!G.mood) G.autoMood = cur; G.fix = {safe:true}; r = await check(); issues = r.iss; }
+  }
+  item.genInfo.qc = {attempts:att, alt, ms:Math.round(performance.now() - t0), issues:issues.map(({code, block, el, msg, ratio}) => ({code, block, el, msg, ratio})), fix:{...G.fix}};
+  return item.genInfo.qc;
 }
 // Gaya desain (mode Advance) → arah seni yang boleh dipakai. Warna & font dasar ikut STYLE_DESIGN gaya itu.
 const GEN_STYLE = {cinematic:['luxe','editorial','bold','mesh','block'], fashion:['editorial','luxe','block','collage','exagg'], portrait:['organic','editorial','luxe','mesh'], creative:['zine','collage','doodle','sticker','memphis'], dynamic:['bold','exagg','surveil','brutal','tech'], vibrant:['memphis','pattern','retro70','sticker','y2k'], stock:['swiss','organic','tech','blueprint']};
@@ -2575,32 +2821,41 @@ function genMood(item){
 function genHTML(item, still){
   const fmt = FORMATS.find(f=>f.id===item.fmt), tall = fmt.tall, W = 1080, H = tall ? 1920 : 1350;
   const s = item.slides[0], brand = brandOf(item.brand), d = item.design || makeDesign();
-  const G = item.gen || (item.gen = {seed:item.cvSeed || 7});
+  const G = item.gen || (item.gen = {seed:item.cvSeed || 7}), FX = G.fix || {}, probe = !!G._probe;
   const base = G.base || {bg:d.bgColor || '#111111', tc:d.textColor || '#FFFFFF', ac:d.accentColor || '#FF5A36'};
-  const R = seeded(G.seed), pick = a => a[Math.floor(R()*a.length)];
+  const R = seeded(G.seed), pick = a => a[Math.floor(R()*a.length)], R2 = seeded((G.seed || 7) * 3 + 77);
   const moodId = genMood(item), MO = GEN_MOODS[moodId], SP = MO.sp || null;
   const locked = !!(state.brief?.kitDesign || state.brief?.design || G.base?.locked || GEN_STYLE[item.imgStyle]); // gaya Advance/Brand Kit: palet dikunci
-  const mp = !locked && R() < .75 ? pick(GEN_PALS[moodId]) : null;
+  let mp = !locked && R() < .75 ? pick(GEN_PALS[moodId]) : null;
+  if(G.pal != null && !locked) mp = GEN_PALS[moodId][G.pal % GEN_PALS[moodId].length];
   let P = genScheme(mp ? {bg:mp[0], tc:mp[1], ac:mp[2]} : base, mp ? 'base' : pick(locked ? ['base','base','inverse','tint'] : MO.sch));
   if(SP==='mesh'){ // teks harus terbaca di atas semua warna gradasi: pilih warna dengan kontras terburuk paling tinggi
     const under = [P.bg, P.ac, P.ac2, mixHex(P.ac, '#FFFFFF', .45), mixHex(P.ac, P.ac2, .5)], worst = c => Math.min(...under.map(u => contrast(c, u)));
     P = {...P, tc:[P.tc, '#FFFFFF', '#101014', mixHex(P.tc, '#000000', .5)].sort((a, b) => worst(b) - worst(a))[0]}; }
-  const typeId = pick(MO.type); let T = GEN_TYPE[typeId];
+  let typeId = pick(MO.type); if(FX.type && GEN_TYPE[FX.type]) typeId = FX.type; let T = GEN_TYPE[typeId];
   const bfKey = item.fontPick ? d.font : brand.font, bf = bfKey && FONT_SET[bfKey];
   if(bf){ const fam = bf.h.split(',')[0].trim(), up = /Bebas|Oswald|Archivo|Unbounded/.test(fam); T = {d:GF(fam, bf.w || 800, 0, up, -.01, bf.lh || 1.02), k:GF(fam, bf.w || 800, /Playfair|Fraunces|Instrument/.test(fam) ? 1 : 0, up, -.01, bf.lh || 1.02), tr:T.tr}; }
   T = {...T, k:{...T.k, up:T.d.up, ls:T.d.ls}}; // satu baris = satu text-transform & letter-spacing
   const {h, g, pre, post, num} = cvSplit(s);
   let grid = pick(MO.grids), treat = pick(T.tr), hlk = pick(MO.hl), gfxK = pick(MO.gfx), acc = pick(MO.acc), tex = pick(MO.tex);
   if(item.photo && !SP && R() < (GEN_STYLE[item.imgStyle] ? .9 : .75)) gfxK = MO.gfx.includes('torn') ? 'torn' : 'photo';
-  if(SP==='exagg'){ grid = 'stack'; treat = 'stretch'; }
+  if(SP==='exagg'){ grid = 'stack'; treat = 'justify'; }
   if(SP==='retro70') treat = 'justify';
   if(SP==='collage') treat = 'ransom';
-  if(SP==='sticker' || SP==='pattern' || SP==='block') treat = treat==='key-giant' ? 'flow' : treat;
+  // ---- koreksi otomatis dari QC (disimpan di item.gen.fix supaya render ulang identik) ----
+  if(FX.safe){ // komposisi aman: zona teks & grafis terpisah tegas, tanpa aksen tambahan
+    if(!['blocks','card'].includes(grid)) grid = MO.grids.includes('top-text') ? 'top-text' : MO.grids.includes('bottom-text') ? 'bottom-text' : 'stack';
+    if(!['justify','ransom'].includes(treat)) treat = 'tiered'; acc = 'none';
+  }
+  if(FX.dropDecor) acc = 'none';
+  if(FX.hl) hlk = FX.hl;
   // 9:16: kolom sempit menyisakan ruang kosong di atas & bawah, kecuali tumpukan rata kiri-kanan yang memenuhi tinggi
   if(tall && grid==='left-col' && treat!=='justify') grid = R() < .5 ? 'top-text' : 'bottom-text';
   const kickStyle = pick(['mono','pill','bracket','index','line']); let align = pick(grid==='frame' || grid==='center' ? ['center'] : ['left','left','center']);
   if(['exagg','sticker','block','pattern','mesh','retro70'].includes(SP)) align = 'center';
-  const m = 84, top = tall ? 250 : 130, bot = tall ? 300 : 120, SA = {x:m, y:top, w:W - 2*m, h:H - top - bot};
+  // margin aman relatif kanvas (±7,8% lebar); pita meta atas & penunjuk geser bawah dipesan
+  const m = Math.round(W * .078), top = tall ? 250 : 130, bot = tall ? 300 : 120, SA = {x:m, y:top, w:W - 2*m, h:H - top - bot};
+  const metaY = tall ? 150 : 56, swipeY = H - (tall ? 200 : 56) - 30, safeT = metaY + 30 + 24, safeB = swipeY - 24;
   // ---- grid: zona teks & grafis ----
   let tz, gz, panel = null, frame = false, gfxOpacity = 1, card = null;
   const kh = 74; // ruang kicker
@@ -2618,129 +2873,171 @@ function genHTML(item, still){
   // ---- teks pendukung (body slide single/story): ruangnya dipesan dulu supaya judul tetap pas ----
   const BF = GF(typeId==='mono' ? "'Space Mono'" : GJ, 500, 0, 0, 0, 1.36), bs = tall ? 40 : 32;
   const bodyL = s.body ? gWrap(String(s.body).split(/\s+/).filter(Boolean).map(t => ({t, key:false})), {d:BF, k:BF}, bs, Math.min(tz.w, tall ? 860 : 820)) : [];
-  const bodyGap = tall ? 36 : 26, bodyH = bodyL.length ? bodyL.length * bs * BF.lh + bodyGap : 0;
+  const bodyGap = tall ? 36 : 28, bodyH = bodyL.length ? bodyL.length * bs * BF.lh + bodyGap : 0;
   if(bodyH) tz = {...tz, h:Math.max(tz.h * .45, tz.h - bodyH)};
-  // ---- tipografi ----
+  // koreksi QC: zona judul diperkecil (judul turun ukuran, ruang napas bertambah)
+  const tzFull = tz;
+  if(FX.scale && FX.scale < 1) tz = {...tz, h:tz.h * FX.scale, w:tz.w * (.55 + FX.scale * .45), x:align==='center' ? tz.x + tz.w * (1 - (.55 + FX.scale * .45)) / 2 : tz.x};
+  // ---- tipografi v2: kelompok makna + metrik glyph ----
   const tok = (t, key) => String(t || '').split(/\s+/).filter(Boolean).map(x => ({t:x, key}));
   const preT = tok(pre, false), keyT = tok(g, true), postT = tok(post, false), all = [...preT, ...keyT, ...postT];
-  const capFrac = grid==='stack' || grid==='vertical' ? .34 : .5;
+  const minS = tall ? 40 : 34, nW = all.length;
+  const vAl = grid==='top-text' || (tall && grid==='stack') ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center';
+  // judul pendek boleh besar, judul panjang dibatasi supaya tidak semua kata sama dominan
+  const maxS = Math.min(tz.h * .5, nW <= 2 ? (tall ? 260 : 220) : nW <= 4 ? (tall ? 210 : 180) : (tall ? 170 : 150)) * (FX.scale || 1);
+  const wCap = SP==='exagg' || treat==='justify' ? 1 : [.8, .88, .96][Math.floor(R2() * 3)];
+  if(treat==='flow' && (preT.length || postT.length) && nW >= 5 && !['luxe','editorial'].includes(moodId)) treat = 'tiered';
+  if(treat==='key-giant' && !(preT.length || postT.length)) treat = 'flow';
   let lines = [], vRot = null;
   if((grid==='vertical' || treat==='vertical') && (!pre || !post)){
     const Lw = gLineW(keyT, T, 1), vs = Math.min(tz.w * .36, (tz.h) / Lw);
-    if(vs >= 110){ vRot = {s:Math.floor(vs), x:tz.x, y:tz.y + tz.h, w:Lw * vs}; const rz = {x:tz.x + vs*1.08 + 10, y:tz.y, w:tz.w - vs*1.08 - 10, h:tz.h}; lines = gPlace(gFlow([...preT, ...postT].length ? [...preT, ...postT] : keyT, T, rz, 120), T, rz, 'left', 'bottom'); }
+    if(vs >= 110){ vRot = {s:Math.floor(vs), x:tz.x, y:tz.y + tz.h, w:Lw * vs}; const rz = {x:tz.x + vs*1.08 + 10, y:tz.y, w:tz.w - vs*1.08 - 10, h:tz.h}; lines = gPlace2(gFit([...preT, ...postT].length ? [...preT, ...postT] : keyT, T, rz, 120, minS), T, rz, 'left', 'bottom'); }
     else treat = 'justify';
   } else if(treat==='vertical') treat = 'justify';
   let ransomHTML = '';
-  const vAl = grid==='top-text' || (tall && grid==='stack') ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center';
-  if(treat==='stretch'){ // huruf ditarik vertikal sampai blok teks memenuhi zona
-    const L = gJustify([preT, keyT, postT], T, tz, .5), tot = L.reduce((a, l) => a + l.s * T.d.lh, 0), sy = Math.max(1, Math.min(2.3, tz.h * .97 / tot));
-    L.forEach(l => { l.sy = sy; l.lh = T.d.lh * sy; }); lines = gPlace(L, T, tz, 'left', 'center');
-  } else if(treat==='ransom'){ const rr = genRansom(all, tz, R, P, align, vAl); lines = rr.lines; ransomHTML = rr.html; }
+  if(treat==='ransom'){ const rr = genRansom(all, tz, R, P, align, vAl); lines = rr.lines.map(l => ({...l, top:l.y, bot:l.y + l.s, inkX:l.x, ink:l.w, ransom:true})); ransomHTML = rr.html; }
   else if(!vRot){
-    if(treat==='justify') lines = gPlace(gJustify([preT, keyT, postT], T, tz, capFrac), T, tz, align, grid==='top-text' || (tall && grid==='stack') ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center');
-    else if(treat==='key-giant' && (preT.length || postT.length)){
-      const sz = Math.min(tall ? 72 : 62, Math.floor(tz.w / 12));
-      const preL = preT.length ? gFlow(preT, T, {w:tz.w, h:tz.h*.24}, sz, 30) : [], postL = postT.length ? gFlow(postT, T, {w:tz.w, h:tz.h*.24}, sz, 30) : [];
-      const used = [...preL, ...postL].reduce((a, l) => a + l.s * T.d.lh, 0) + 40;
-      const keyL = gJustify([keyT], T, {w:tz.w, h:tz.h - used}, .62);
-      lines = gPlace([...preL, ...keyL, ...postL], T, tz, align, grid==='top-text' || (tall && grid==='stack') ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center', 6);
-    } else lines = gPlace(gFlow(all, T, tz, Math.min(tz.h * .34, tall ? 150 : 132)), T, tz, align, grid==='top-text' || (tall && grid==='stack') ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center');
+    let L;
+    if(treat==='justify'){ L = gJustify2([preT, keyT, postT], T, tz, SP==='exagg' ? .62 : grid==='stack' || grid==='vertical' ? .34 : .5, minS); if(!L) treat = keyT.length && (preT.length || postT.length) ? 'tiered' : 'flow'; }
+    if(L){}
+    else if(treat==='key-giant') L = gTiered(preT, keyT, postT, T, tz, {r:.4, maxS:maxS * 1.25, minS, wCap:1});
+    else if(treat==='tiered') L = gTiered(preT, keyT, postT, T, tz, {r:SP==='sticker' || SP==='pattern' ? .66 : .56, maxS:maxS * 1.15, minS, wCap});
+    else L = gFit(all, T, {...tz, w:tz.w * wCap}, maxS, minS);
+    lines = gPlace2(L, T, tz, align, vAl);
   }
-  // ---- warna teks & highlight ----
-  const keyCol = SP==='mesh' ? P.tc : hlk==='marker' || hlk==='box' ? gEnsure(P.onAc, P.ac, 4) : gEnsure(P.ac, P.bg, 2.6);
-  let under = '', over = '', textHTML = ransomHTML, boxes = [];
+  // ---- warna teks & highlight (dengan koreksi kontras dari QC) ----
+  const tcol = FX.tc || P.tc;
+  const keyCol = FX.kc || (SP==='mesh' ? tcol : hlk==='marker' || hlk==='box' ? gEnsure(P.onAc, P.ac, 4.5) : gEnsure(P.ac, P.bg, 3));
+  const Q = {T:[], D:[]}, qT = (x, y, w, h, k, col, big, extra) => Q.T.push({x, y, w, h, k, col, big, ...extra}), qD = (x, y, w, h, k, extra) => Q.D.push({x, y, w, h, k, ...extra});
+  let under = '', over = '', textHTML = ransomHTML, boxes = [], smallUsed = false;
   const shadow = tex==='riso' ? P.ac2 : null;
-  for(const l of (treat==='ransom' ? [] : lines)){
-    let x = l.x, lineSmall = false; const lh = l.s * T.d.lh, sy = l.sy || 1, sp = gMeasure(' ', T.d, l.s), spans = [];
+  for(const l of lines){
+    if(l.ransom){ qT(l.inkX, l.top, l.ink, l.bot - l.top, 'head', null, true, {own:true}); continue; }
+    let x = l.x; const sp = gMeasure(' ', T.d, l.s), spans = [];
+    const capK = gCap(T.k) * l.s;
     l.tokens.forEach((t, i) => {
-      const f = t.key ? T.k : T.d, w = gMeasure(t.t, f, l.s);
+      const f = t.key ? T.k : T.d, w = gMeasure(t.t, f, l.s) * (f.it ? 1.04 : 1);
       if(i) x += sp;
-      if(t.key){ const last = boxes[boxes.length - 1]; if(last && last.line === l && Math.abs(last.x + last.w + sp - x) < 2) last.w = x + w - last.x; else boxes.push({line:l, x, y:l.y, w, h:lh * sy}); }
-      spans.push(`<span style="font-family:${f.fam};font-weight:${f.w};font-style:${f.it?'italic':'normal'}${t.key ? `;color:${hlk==='outline' ? 'transparent' : keyCol}${hlk==='outline' ? `;-webkit-text-stroke:${gPt(Math.max(2, l.s*.03))}px ${P.ac}` : ''}` : ''}">${SP==='retro70' && f.up && !t.key && !lineSmall && /^.+[AOE].+$/i.test(t.t) && t.t.length >= 4 ? (lineSmall = true, gSmallCap(t.t)) : esc(t.t)}</span>`);
+      if(t.key){ const mk = gInk(t.t, f), y0 = l.base - Math.max(capK * 1.1, mk.a * l.s), y1 = l.base + Math.max(capK * .18, mk.d * l.s);
+        const last = boxes[boxes.length - 1]; if(last && last.line === l && Math.abs(last.x + last.w + sp - x) < 2){ last.w = x + w - last.x; last.y = Math.min(last.y, y0); last.h = Math.max(last.y + last.h, y1) - last.y; } else boxes.push({line:l, x, y:y0, w, h:y1 - y0}); }
+      // ligatur retro: satu huruf kecil menyelip, hanya sekali per desain, hanya A/O di kata panjang (tetap terbaca)
+      const small = false; // huruf kecil-terangkat ala 70-an terbaca seperti salah ketik di teks Indonesia → dimatikan
+      if(small) smallUsed = true;
+      spans.push(`<span style="font-family:${f.fam};font-weight:${f.w};font-style:${f.it?'italic':'normal'}${t.key ? `;color:${hlk==='outline' ? 'transparent' : keyCol}${hlk==='outline' ? `;-webkit-text-stroke:${gPt(Math.max(2, l.s*.03))}px ${P.ac}` : ''}` : ''}">${small ? gSmallCap(t.t) : esc(t.t)}</span>`);
       x += w;
     });
-    const st = `left:${gPt(l.x)}px;top:${gPt(l.y)}px;${sy !== 1 ? `transform:scaleY(${gPt(sy * 100) / 100});transform-origin:0 0;` : ''}font-family:${T.d.fam};font-weight:${T.d.w};font-size:${l.s}px;line-height:${gPt(lh)}px;letter-spacing:${T.d.ls}em;text-transform:${T.d.up?'uppercase':'none'}`;
+    const st = `left:${gPt(l.x)}px;top:${gPt(l.y)}px;font-family:${T.d.fam};font-weight:${T.d.w};font-size:${l.s}px;line-height:${gPt(l.lhPx)}px;letter-spacing:${T.d.ls}em;text-transform:${T.d.up?'uppercase':'none'}`;
     const inner = spans.join(' ');
     if(shadow) textHTML += `<div class="gl-l sh" style="${st};color:${shadow};transform:translate(${gPt(l.s*.05)}px,${gPt(l.s*.04)}px)">${inner.replace(/color:[^;"]+;?/g, '').replace(/-webkit-text-stroke:[^;"]+/g, '')}</div>`;
-    textHTML += `<div class="gl-l a2" style="${st};color:${P.tc}">${inner}</div>`;
+    textHTML += `<div class="gl-l a2" style="${st};color:${tcol}">${inner}</div>`;
+    qT(l.inkX, l.top, l.ink, l.bot - l.top, 'head', tcol, true, {line:l, s:l.s});
   }
+  boxes.forEach(b => qT(b.x, b.y, b.w, b.h, 'key', hlk==='outline' ? P.ac : keyCol, true, {line:b.line, hl:true}));
+  // garis kontur penanda: lingkaran coretan hanya kalau tidak menabrak baris lain; kalau menabrak → garis bawah
+  const inkOf = l => ({t:l.top, b:l.bot});
   for(const b of boxes){
-    const pad = b.h * .08;
-    if(hlk==='marker'){ const x0 = b.x - pad*1.6, x1 = b.x + b.w + pad*1.6, y0 = b.y + b.h*.06, y1 = b.y + b.h*.98; under += `<path d="M${gPt(x0+6)} ${gPt(y0+4)}L${gPt(x1)} ${gPt(y0)}L${gPt(x1-8)} ${gPt(y1-3)}L${gPt(x0)} ${gPt(y1)}Z" fill="${P.ac}" transform="rotate(-1.5 ${gPt(b.x)} ${gPt(b.y)})"/>`; }
-    if(hlk==='box') under += `<rect x="${gPt(b.x - pad*1.4)}" y="${gPt(b.y + b.h*.04)}" width="${gPt(b.w + pad*2.8)}" height="${gPt(b.h*.94)}" fill="${P.ac}"/>`;
-    if(hlk==='circle' || hlk==='underline') over += genScribble(hlk, [b.x, b.y, b.w, b.h], gEnsure(P.ac, P.bg, 2), R);
+    const pad = b.h * .1;
+    if(hlk==='marker'){ const x0 = b.x - pad*1.6, x1 = b.x + b.w + pad*1.6, y0 = b.y - pad, y1 = b.y + b.h + pad*.6; under += `<path d="M${gPt(x0+6)} ${gPt(y0+4)}L${gPt(x1)} ${gPt(y0)}L${gPt(x1-8)} ${gPt(y1-3)}L${gPt(x0)} ${gPt(y1)}Z" fill="${P.ac}" transform="rotate(-1.5 ${gPt(b.x)} ${gPt(b.y)})"/>`; }
+    if(hlk==='box') under += `<rect x="${gPt(b.x - pad*1.4)}" y="${gPt(b.y - pad)}" width="${gPt(b.w + pad*2.8)}" height="${gPt(b.h + pad*1.6)}" fill="${P.ac}"/>`;
+    let hk = hlk;
+    if(hk==='circle'){ const ry = b.h * .56 + b.h * .3, cy = b.y + b.h / 2, rx = b.w / 2 + b.h * .3;
+      const hit = lines.some(l => l !== b.line && !l.ransom && l.bot > cy - ry && l.top < cy + ry && l.inkX < b.x + b.w / 2 + rx && l.inkX + l.ink > b.x + b.w / 2 - rx);
+      if(hit || b.x + b.w / 2 - rx < m - 30 || b.x + b.w / 2 + rx > W - m + 30) hk = 'underline'; }
+    if(hk==='underline'){ const nxt = lines.find(l => l !== b.line && l.top > b.y && l.top < b.y + b.h * 1.6); if(nxt && nxt.top - (b.y + b.h) < b.h * .22) hk = 'none'; }
+    if(hk==='circle' || hk==='underline') over += genScribble(hk, [b.x, b.y, b.w, b.h], gEnsure(P.ac, P.bg, 2), R);
   }
-  if(hlk==='marker' || hlk==='box'){ /* teks kunci di atas warna aksen */ }
   if(vRot){
     const vf = T.k;
-    textHTML += `<div class="gl-l a1" style="left:${gPt(vRot.x)}px;top:${gPt(vRot.y)}px;font-family:${vf.fam};font-weight:${vf.w};font-style:${vf.it?'italic':'normal'};font-size:${vRot.s}px;line-height:${gPt(vRot.s*.92)}px;letter-spacing:${vf.ls}em;text-transform:${vf.up?'uppercase':'none'};color:${gEnsure(P.ac, P.bg, 2.4)};transform:rotate(-90deg);transform-origin:0 0">${esc(g)}</div>`;
+    textHTML += `<div class="gl-l a1" style="left:${gPt(vRot.x)}px;top:${gPt(vRot.y)}px;font-family:${vf.fam};font-weight:${vf.w};font-style:${vf.it?'italic':'normal'};font-size:${vRot.s}px;line-height:${gPt(vRot.s*.92)}px;letter-spacing:${vf.ls}em;text-transform:${vf.up?'uppercase':'none'};color:${FX.kc || gEnsure(P.ac, P.bg, 3)};transform:rotate(-90deg);transform-origin:0 0">${esc(g)}</div>`;
+    qT(vRot.x, vRot.y - vRot.w, vRot.s, vRot.w, 'head', FX.kc || gEnsure(P.ac, P.bg, 3), true);
   }
-  // batas blok teks (untuk menaruh kicker & aksen)
-  let bt = lines.length ? Math.min(...lines.map(l => l.y)) : tz.y, bb = lines.length ? Math.max(...lines.map(l => l.y + l.s * (l.lh || T.d.lh))) : tz.y + tz.h;
-  const bl = lines.length ? Math.min(...lines.map(l => l.x)) : tz.x, br = lines.length ? Math.max(...lines.map(l => l.x + l.w)) : tz.x + tz.w;
+  // batas blok teks (tinta sebenarnya) untuk menaruh kicker & aksen
+  let bt = lines.length ? Math.min(...lines.map(l => l.top)) : tz.y, bb = lines.length ? Math.max(...lines.map(l => l.bot)) : tz.y + tz.h;
+  let bl = lines.length ? Math.min(...lines.map(l => l.inkX)) : tz.x, br = lines.length ? Math.max(...lines.map(l => l.inkX + l.ink)) : tz.x + tz.w;
+  if(vRot){ bt = Math.min(bt, vRot.y - vRot.w); bl = Math.min(bl, vRot.x); }
+  const smallCol = FX.sc || mixHex(tcol, P.bg, .12);
   if(bodyL.length){
-    const bw = Math.max(...bodyL.map(l => l.w)), bx = align==='center' && !vRot ? tz.x + (tz.w - bw) / 2 : vRot ? Math.max(bl, tz.x) : bl;
+    const bw = Math.max(...bodyL.map(l => l.w)), bx = align==='center' && !vRot ? tzFull.x + (tzFull.w - bw) / 2 : vRot ? Math.max(bl, tz.x) : bl;
     let y = bb + bodyGap;
-    for(const l of bodyL){ const lx = align==='center' && !vRot ? tz.x + (tz.w - l.w) / 2 : bx; textHTML += `<div class="gl-l gb a3" style="left:${gPt(lx)}px;top:${gPt(y)}px;font-family:${BF.fam};font-weight:500;font-size:${bs}px;line-height:${gPt(bs*BF.lh)}px;color:${mixHex(P.tc, P.bg, .14)}">${esc(l.tokens.map(t => t.t).join(' '))}</div>`; y += bs * BF.lh; }
+    for(const l of bodyL){ const lx = align==='center' && !vRot ? tzFull.x + (tzFull.w - l.w) / 2 : bx; textHTML += `<div class="gl-l gb a3" style="left:${gPt(lx)}px;top:${gPt(y)}px;font-family:${BF.fam};font-weight:500;font-size:${bs}px;line-height:${gPt(bs*BF.lh)}px;color:${smallCol}">${esc(l.tokens.map(t => t.t).join(' '))}</div>`;
+      qT(lx, y + bs * .2, l.w, bs * 1.05, 'body', smallCol, false); y += bs * BF.lh; }
     bb = y;
   }
-  // grafis mengisi sisa ruang yang ditinggalkan teks (penting di 9:16 yang lebih tinggi)
-  // 9:16: grafis boleh masuk zona aman Story (teks tetap di dalam), jadi atas/bawah tidak kosong
-  const gTop = tall ? 150 : SA.y, gBot = tall ? H - 170 : SA.y + SA.h;
+  // grafis mengisi sisa ruang yang ditinggalkan teks; 9:16: boleh masuk zona aman Story (teks tetap di dalam)
+  const gTop = Math.max(tall ? 150 : SA.y, safeT), gBot = Math.min(tall ? H - 170 : SA.y + SA.h, safeB);
   if(gz && grid==='top-text' && gBot - (bb + 60) > gz.h) gz = {x:SA.x, y:bb + 60, w:SA.w, h:gBot - bb - 60};
+  if(gz && grid==='top-text' && gz.y < bb + 40) gz = {...gz, y:bb + 40, h:Math.max(0, gz.y + gz.h - bb - 40)};
   if(gz && grid==='bottom-text' && bt - 100 - gTop > gz.h) gz = {x:SA.x, y:gTop, w:SA.w, h:bt - 100 - gTop};
+  if(gz && grid==='bottom-text' && gz.y + gz.h > bt - 90) gz = {...gz, h:Math.max(0, bt - 90 - gz.y)};
   if(gz && (grid==='split' || grid==='diagonal') && tall) gz = {...gz, y:gTop, h:gz.y + gz.h - gTop};
-  // tumpukan penuh yang menyisakan ruang besar (umumnya 9:16): ruang itu diisi modul grafis, bukan dibiarkan kosong
   if(!gz && (grid==='stack' || grid==='vertical') && !vRot){
-    const freeT = bt - 90 - gTop, freeB = gBot - (bb + 130);
+    const freeT = bt - 100 - gTop, freeB = gBot - (bb + 130);
     if(Math.max(freeT, freeB) > 300) gz = freeB >= freeT ? {x:SA.x, y:bb + 130, w:SA.w, h:freeB} : {x:SA.x, y:gTop, w:SA.w, h:freeT};
   }
   if(gz && grid==='frame' && bt - 100 - (SA.y + 30) > gz.h) gz = {...gz, h:bt - 100 - (SA.y + 30)};
+  if(gz && gz.h < 140) gz = null; // terlalu sempit: lebih baik tanpa grafis daripada berdesakan
+  if(gz && grid !== 'center' && gz.y + gz.h > safeB) gz = {...gz, h:safeB - gz.y}; if(gz && gz.y < safeT && grid !== 'center') gz = {...gz, y:safeT, h:gz.h - (safeT - gz.y)};
+  if(gz && gz.h < 140) gz = null;
   // ---- grafis ----
   const kWords = [cvSplit(s).g, (ANGLE_NAMES[item.angle] || 'Tips'), 'Simpan!', brand.name || 'Bagikan', 'Geser →', 'Wajib tahu'].filter(w => w && w.length <= 16);
   const ctx = {icon:item.cvIcon, icons:item.cvIcons || [item.cvIcon], photo:item.photo, T, words:kWords};
   let gfx = {svg:'', defs:'', html:''};
-  if(gz && MO.gfx[0] !== 'none') gfx = genGfx(SP && MO.gfx[0] ? MO.gfx[0] : gfxK, gz, panel ? {...P, ac:P.onAc === P.bg ? P.bg : P.tc, soft:mixHex(P.ac, P.onAc, .25), ac2:mixHex(P.ac, P.onAc, .5), bg:P.ac} : P, R, ctx);
+  if(gz && MO.gfx[0] !== 'none'){ gfx = genGfx(SP && MO.gfx[0] ? MO.gfx[0] : gfxK, gz, panel ? {...P, ac:P.onAc === P.bg ? P.bg : P.tc, soft:mixHex(P.ac, P.onAc, .25), ac2:mixHex(P.ac, P.onAc, .5), bg:P.ac} : P, R, ctx); if(grid !== 'center') qD(gz.x, gz.y, gz.w, gz.h, 'gfx'); }
   else if(!SP && (grid==='stack' || grid==='vertical')){ // tumpukan penuh: ikon kecil sebagai stiker di pojok kosong
-    const sz = tall ? 260 : 200, free = bt - SA.y > sz + 20 ? 'top' : SA.y + SA.h - bb > sz ? 'bottom' : null;
-    if(free) gfx.html = `<img class="gi a3" src="${ctx.icon}" style="left:${gPt(align==='left' || vRot ? W - m - sz : (W - sz)/2)}px;top:${gPt(free==='top' ? SA.y : SA.y + SA.h - sz)}px;width:${sz}px" alt=""/>`;
-    else gfx.html = `<img class="gi a3" src="${ctx.icon}" style="right:${m - 20}px;bottom:${gPt(H - SA.y - SA.h + 8)}px;width:${tall?200:150}px;opacity:.95" alt=""/>`;
+    const sz = tall ? 260 : 200, free = bt - 100 - SA.y > sz ? 'top' : SA.y + SA.h - bb - 40 > sz ? 'bottom' : null;
+    if(free && !FX.dropDecor){ const ix = align==='left' || vRot ? W - m - sz : (W - sz)/2, iy = free==='top' ? SA.y : SA.y + SA.h - sz; gfx.html = `<img class="gi a3" src="${ctx.icon}" style="left:${gPt(ix)}px;top:${gPt(iy)}px;width:${sz}px" alt=""/>`; qD(ix, iy, sz, sz, 'icon'); }
   }
   // ---- aksen ----
-  const kText = (ANGLE_NAMES[item.angle] || 'Tips').toUpperCase(), kAc = gEnsure(P.ac, P.bg, 2.6);
-  const ky = Math.max(SA.y - 10, bt - 66), kx = align==='center' ? null : bl;
+  const kText = (ANGLE_NAMES[item.angle] || 'Tips').toUpperCase(), kAc = FX.kac || gEnsure(P.ac, P.bg, 4.5);
+  const KF = GF("'Space Mono'", 700, 0, 1, .16, 1), ky = Math.max(safeT, bt - 66), kx = align==='center' ? null : bl;
+  const kLabel = kickStyle==='bracket' ? `[ ${kText} ]` : kickStyle==='index' ? `No.${String(G.seed % 97 + 1).padStart(2,'0')} — ${kText}` : kickStyle==='line' ? `——— ${kText}` : kText;
+  const kw = gMeasure(kLabel, KF, 24) + (kickStyle==='pill' ? 50 : 0);
   const kpos = kx==null ? `left:0;right:0;text-align:center` : `left:${gPt(kx)}px`;
   let kick = '';
-  if(!vRot) kick = kickStyle==='pill' ? `<div class="gk a1" style="${kpos};top:${gPt(ky)}px"><span class="pill" style="border-color:${kAc};color:${kAc}">${esc(kText)}</span></div>`
-    : kickStyle==='bracket' ? `<div class="gk a1" style="${kpos};top:${gPt(ky)}px;color:${kAc}">[ ${esc(kText)} ]</div>`
-    : kickStyle==='index' ? `<div class="gk a1" style="${kpos};top:${gPt(ky)}px;color:${kAc}">No.${String(G.seed % 97 + 1).padStart(2,'0')} — ${esc(kText)}</div>`
-    : kickStyle==='line' ? `<div class="gk a1" style="${kpos};top:${gPt(ky)}px;color:${kAc}">——— ${esc(kText)}</div>`
-    : `<div class="gk a1" style="${kpos};top:${gPt(ky)}px;color:${kAc}">${esc(kText)}</div>`;
+  if(!vRot && bt - ky > 34){ kick = kickStyle==='pill' ? `<div class="gk a1" style="${kpos};top:${gPt(ky)}px"><span class="pill" style="border-color:${kAc};color:${kAc}">${esc(kText)}</span></div>`
+    : `<div class="gk a1" style="${kpos};top:${gPt(ky)}px;color:${kAc}">${esc(kLabel)}</div>`;
+    qT(kx==null ? (W - kw) / 2 : kx, ky + (kickStyle==='pill' ? -8 : 0), kw, kickStyle==='pill' ? 46 : 30, 'kicker', kAc, false); }
   let accSvg = '', accHTML = '';
   if(acc==='crop'){ const L = 34; [[m-30, top-40, 1, 1], [W-m+30, top-40, -1, 1], [m-30, H-bot+40, 1, -1], [W-m+30, H-bot+40, -1, -1]].forEach(([x, y, sx, sy]) => accSvg += `<path d="M${x} ${y+sy*L}V${y}H${x+sx*L}" fill="none" stroke="${P.tc}" stroke-opacity=".5" stroke-width="2"/>`); }
-  if(acc==='rule'){ const yy = Math.min(H - bot + 30, bb + 46); accHTML += `<div class="grule a3" style="top:${gPt(yy)}px;border-color:${P.tc}"><span>${esc(brand.name || 'Edisi khusus')}</span><span>${new Date().getFullYear()}</span></div>`; }
-  if(acc==='sticker'){ const sz = tall ? 230 : 190, sx = (gz ? gz.x + gz.w : W - m) - sz*.7, sy = gz ? gz.y - sz*.2 : SA.y; accHTML += `<img class="gst a3" src="${ringText('SAVE • SHARE • SAVE • SHARE • ', P.onAc, P.ac)}" style="left:${gPt(Math.min(W - sz - 20, sx))}px;top:${gPt(Math.max(top - 60, sy))}px;width:${sz}px" alt=""/>`; }
+  if(acc==='rule' && bb + 46 < safeB - 30){ const yy = bb + 46; accHTML += `<div class="grule a3" style="top:${gPt(yy)}px;border-color:${tcol};color:${smallCol}"><span>${esc(brand.name || 'Edisi khusus')}</span><span>${new Date().getFullYear()}</span></div>`; qT(84, yy, W - 168, 40, 'rule', smallCol, false); }
+  if(acc==='sticker'){ const sz = tall ? 230 : 190, sx = Math.min(W - sz - 20, (gz ? gz.x + gz.w : W - m) - sz*.7), sy = Math.max(top - 60, gz ? gz.y - sz*.2 : SA.y); accHTML += `<img class="gst a3" src="${ringText('SAVE • SHARE • SAVE • SHARE • ', P.onAc, P.ac)}" style="left:${gPt(sx)}px;top:${gPt(sy)}px;width:${sz}px" alt=""/>`; qD(sx, sy, sz, sz, 'sticker'); }
   if(acc==='stars') for(let i=0, n=0; i<24 && n<4; i++){ // bintang kecil hanya di ruang kosong (tidak menimpa teks)
     const sx = R() < .5 ? m - 30 + R()*140 : W - m + 30 - R()*140, sy = top - 40 + R()*(H - top - bot + 80), r = 16 + R()*28;
     if(sx + r > bl - 24 && sx - r < br + 24 && sy + r > bt - 80 && sy - r < bb + 24) continue;
-    accSvg += gSpark(sx, sy, r, pick([P.ac, P.tc])); n++; }
-  if(acc==='pill' && !vRot){ const yy = Math.min(H - bot + 10, bb + 40); accHTML += `<div class="gpill a3" style="${align==='center' ? 'left:0;right:0;text-align:center' : `left:${gPt(bl)}px`};top:${gPt(yy)}px"><span style="background:${P.ac};color:${P.onAc}">Geser buat lihat →</span></div>`; }
+    accSvg += gSpark(sx, sy, r, pick([P.ac, P.tc])); qD(sx - r, sy - r, r * 2, r * 2, 'star'); n++; }
+  if(acc==='pill' && !vRot && bb + 40 + 64 < safeB){ const yy = bb + 40, pw = gMeasure('Geser buat lihat →', GF(GJ, 800, 0, 0, 0, 1), 30) + 64; accHTML += `<div class="gpill a3" style="${align==='center' ? 'left:0;right:0;text-align:center' : `left:${gPt(bl)}px`};top:${gPt(yy)}px"><span style="background:${P.ac};color:${gEnsure(P.onAc, P.ac, 4.5)}">Geser buat lihat →</span></div>`; qT(align==='center' ? (W - pw) / 2 : bl, yy, pw, 64, 'pill', null, false, {own:true}); }
   if(acc==='bracket') accSvg += `<path d="M${gPt(bl-30)} ${gPt(bt-14)}h-0v${gPt(bb-bt+28)}" stroke="${P.ac}" stroke-width="8" fill="none"/><path d="M${gPt(bl-30)} ${gPt(bt-14)}h26M${gPt(bl-30)} ${gPt(bb+14)}h26" stroke="${P.ac}" stroke-width="8"/>`;
-  if(acc==='label'){ accHTML += `<div class="glabel a3" style="left:${gPt(vRot ? Math.max(m, bl) : m)}px;top:${gPt(Math.min(H - bot, bb + 30))}px;background:${P.tc};color:${P.bg}">${esc(brand.name || kText)} ↗</div>`; }
-  if(acc==='tape' && gz) accSvg += `<rect x="${gPt(gz.x + gz.w*.1)}" y="${gPt(gz.y)}" width="170" height="46" fill="${P.ac2}" opacity=".7" transform="rotate(-12 ${gPt(gz.x + gz.w*.1)} ${gPt(gz.y)})"/>`;
-  if((acc==='arrow' || acc==='scribble') && boxes.length){ const b = boxes[boxes.length - 1], ax = Math.min(W - m - 140, b.x + b.w + 20), ay = b.y + b.h*.2; accSvg += genArrow(ax, ay + (b.y > H/2 ? -40 : 60), 120, kAc, b.y > H/2); if(acc==='scribble' && hlk!=='circle' && hlk!=='underline') over += genScribble('underline', [b.x, b.y, b.w, b.h], kAc, R); }
+  if(acc==='label' && bb + 30 + 56 < safeB){ const lx = vRot ? Math.max(m, bl) : m, lw = gMeasure((brand.name || kText) + ' ↗', GF("'Space Mono'", 700, 0, 1, .08, 1), 26) + 44; accHTML += `<div class="glabel a3" style="left:${gPt(lx)}px;top:${gPt(bb + 30)}px;background:${tcol};color:${P.bg}">${esc(brand.name || kText)} ↗</div>`; qT(lx, bb + 30, lw, 56, 'label', null, false, {own:true}); }
+  if(acc==='tape' && gz){ accSvg += `<rect x="${gPt(gz.x + gz.w*.1)}" y="${gPt(gz.y)}" width="170" height="46" fill="${P.ac2}" opacity=".7" transform="rotate(-12 ${gPt(gz.x + gz.w*.1)} ${gPt(gz.y)})"/>`; }
+  if((acc==='arrow' || acc==='scribble') && boxes.length){ const b = boxes[boxes.length - 1], ax = Math.min(W - m - 140, b.x + b.w + 20), ay = b.y + b.h*.2 + (b.y > H/2 ? -40 : 60), flip = b.y > H/2;
+    const abox = [ax, Math.min(ay, ay - 120 * .5 * (flip ? -1 : 1)) - 10, 130, 80];
+    if(!lines.some(l => l.bot > abox[1] && l.top < abox[1] + abox[3] && l.inkX < abox[0] + abox[2] && l.inkX + l.ink > abox[0])){ accSvg += genArrow(ax, ay, 120, kAc, flip); qD(...abox, 'arrow'); }
+    if(acc==='scribble' && hlk!=='circle' && hlk!=='underline') over += genScribble('underline', [b.x, b.y, b.w, b.h], kAc, R); }
   // ---- panel warna (split/diagonal) & bingkai ----
   let panelHTML = '';
   if(panel) panelHTML = `<div class="gpanel" style="background:${P.ac};clip-path:${panel.diag ? `polygon(0 0,100% 0,100% ${gPt(panel.y - 120)}px,0 ${gPt(panel.y + 60)}px)` : `inset(0 0 ${gPt(H - panel.y)}px 0)`}"></div>`;
   if(frame) accSvg += `<rect x="${m-36}" y="${top-50}" width="${W-2*m+72}" height="${H-top-bot+100}" fill="none" stroke="${P.ac}" stroke-width="4"/><rect x="${m-22}" y="${top-36}" width="${W-2*m+44}" height="${H-top-bot+72}" fill="none" stroke="${P.ac}" stroke-width="1.5"/>`;
+  // ---- tirai tipis di belakang judul kalau kontras latar tidak cukup (koreksi QC) ----
+  let scrim = '';
+  if(FX.scrim && lines.length){ const p = 34, sc = FX.scrimCol || P.bg; scrim = `<div class="gscrim" style="left:${gPt(Math.max(20, bl - p))}px;top:${gPt(bt - p)}px;width:${gPt(Math.min(W - 40, br - bl + 2 * p))}px;height:${gPt(bb - bt + 2 * p)}px;background:${sc};opacity:.86"></div>`; }
+  // alas lembut untuk teks kecil yang latarnya terlalu ramai (diminta QC)
+  const chipsF = () => FX.chips ? Q.T.filter(t => FX.chips.includes(t.k) && !t.own).map(t => `<div class="gchip" style="left:${gPt(t.x - 12)}px;top:${gPt(t.y - 8)}px;width:${gPt(t.w + 24)}px;height:${gPt(t.h + 16)}px;background:${P.bg}"></div>`).join('') : '';
   const layer = (body, cls, defs = '') => body ? `<img class="gx ${cls}" src="${svgURL(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs}</defs>${body}</svg>`)}" alt=""/>` : '';
-  const SPL = SP ? genSpecial(SP, {W, H, tall, P, R, bt, bb, bl, br, boxes, item, brand, top, bot, m, T, gz, card, seed:G.seed}) : null;
+  const SPL = SP ? genSpecial(SP, {W, H, tall, P, R, bt, bb, bl, br, boxes, lines, item, brand, top, bot, m, T, gz, card, seed:G.seed, qT, qD, lite:!!FX.dropDecor, tcol, safeT, safeB, kick:Q.T.find(q => q.k==='kicker'), small:smallCol}) : null;
   const total = item.slides.length;
-  const meta = `<div class="meta" style="color:${panel ? (contrast(P.onAc, P.ac) > 3 ? P.onAc : P.tc) : P.tc}"><span>${brand.logo?`<img class="lg" src="${brand.logo}" alt=""/>`:''}${esc(brand.name || '')}</span><span>${total>1?`1/${total}`:''}</span></div>`;
-  const swipe = total > 1 ? '<div class="swipe">Geser →</div>' : '';
-  item.genInfo = {mood:moodId, type:typeId, grid, treat:vRot ? 'vertical' : treat, gfx:gz ? gfxK : 'ikon pojok', hl:hlk, acc, tex, scheme:P.kind, font:GEN_FONTKEY[T.d.fam] || 'sans-modern', P};
-  return `<div class="sl d cv cv-gen gm-${moodId} ${tall?'tall':''} ${fmt.motion?'motion an-'+(item.anim||'rise'):''} ${still?'noanim':''}" style="${designVars(d, false)};--tc:${P.tc};--bg:${P.bg};--ac:${P.ac};--onac:${P.onAc};--tcA:${hexRGB(P.tc).join(',')};--acA:${hexRGB(P.ac).join(',')};background:${P.bg};color:${P.tc}">`
-    + panelHTML + (SPL ? layer(SPL.bs, 'sp0', SPL.bd) + SPL.bh : '') + `<div class="gfxw a1" style="opacity:${gfxOpacity}">${layer(gfx.svg, 'bg', gfx.defs)}${gfx.html}</div>` + layer(under, 'mk') + textHTML + layer(over + accSvg + (SPL ? SPL.fs : ''), 'ov', SPL ? SPL.bd : '') + (SPL ? SPL.fh : '') + kick + accHTML + genTex(tex, P, W, H, R) + meta + swipe + '</div>';
+  const metaCol = FX.mc || (panel ? (contrast(P.onAc, P.ac) > 3 ? P.onAc : P.tc) : P.tc);
+  const meta = `<div class="meta" style="color:${metaCol}"><span>${brand.logo?`<img class="lg" src="${brand.logo}" alt=""/>`:''}${esc(brand.name || '')}</span><span>${total>1?`1/${total}`:''}</span></div>`;
+  if(brand.name || brand.logo) qT(84, metaY, Math.min(W - 168, gMeasure(brand.name || 'Logo', GF(GJ, 600, 0, 0, .08, 1), 24) + (brand.logo ? 60 : 0)), 30, 'meta', metaCol, false, {fixed:true});
+  if(total > 1) qT(W - 84 - 60, metaY, 60, 30, 'meta', metaCol, false, {fixed:true});
+  const swipe = total > 1 ? `<div class="swipe" style="color:${FX.wc || FX.mc || P.tc}">Geser →</div>` : '';
+  if(total > 1) qT(W - 84 - 110, swipeY, 110, 30, 'swipe', FX.wc || FX.mc || P.tc, false, {fixed:true});
+  item.genInfo = {mood:moodId, type:typeId, grid, treat:vRot ? 'vertical' : treat, gfx:gz ? gfxK : 'ikon pojok', hl:hlk, acc, tex, scheme:P.kind, font:GEN_FONTKEY[T.d.fam] || 'sans-modern', P,
+    qc:item.genInfo?.qc, layout:{Q, W, H, m, safeT, safeB, over:lines.some(l => l.over), fonts:[T.d, T.k], tz:tzFull, card}};
+  // mode probe (QC): latar & grafis saja, tanpa teks, untuk mengukur kontras di posisi teks sebenarnya
+  if(probe) return `<div class="sl d cv cv-gen gm-${moodId} ${tall?'tall':''} noanim" style="${designVars(d, false)};background:${P.bg}">`
+    + panelHTML + (SPL ? layer(SPL.bs, 'sp0', SPL.bd) + SPL.bh : '') + `<div class="gfxw" style="opacity:${gfxOpacity}">${layer(gfx.svg, 'bg', gfx.defs)}${gfx.html}</div>` + layer(under, 'mk') + scrim + chipsF() + genTex(tex, P, W, H, R) + '</div>';
+  return `<div class="sl d cv cv-gen gm-${moodId} ${tall?'tall':''} ${fmt.motion?'motion an-'+(item.anim||'rise'):''} ${still?'noanim':''}" style="${designVars(d, false)};--tc:${tcol};--bg:${P.bg};--ac:${P.ac};--onac:${P.onAc};--tcA:${hexRGB(tcol).join(',')};--acA:${hexRGB(P.ac).join(',')};background:${P.bg};color:${tcol}">`
+    + panelHTML + (SPL ? layer(SPL.bs, 'sp0', SPL.bd) + SPL.bh : '') + `<div class="gfxw a1" style="opacity:${gfxOpacity}">${layer(gfx.svg, 'bg', gfx.defs)}${gfx.html}</div>` + layer(under, 'mk') + scrim + textHTML + layer(over + accSvg + (SPL ? SPL.fs : ''), 'ov', SPL ? SPL.bd : '') + chipsF() + (SPL ? SPL.fh : '') + kick + accHTML + genTex(tex, P, W, H, R) + meta + swipe + '</div>';
 }
 
 // Pilih template cover + ikon bergaya untuk satu konten. Template bergiliran dalam satu batch (tidak kembar berurutan).
@@ -2773,8 +3070,10 @@ async function makeCover(item, shuffle, force){
     const g0 = item.gen || {};
     item.gen = {seed: shuffle || !g0.seed || force==='gen-new' ? seed : g0.seed, mood: g0.mood || null, autoMood: shuffle ? null : g0.autoMood || null, base: g0.base || {bg:d.bgColor, tc:d.textColor, ac:d.accentColor}};
     await genFonts(genMood(item));
+    await document.fonts.ready;
     genHTML(item, true);
     if(!item.gen.mood) item.gen.autoMood = item.genInfo.mood;
+    await genQC(item); // QC visual: cek & perbaiki otomatis sebelum ditampilkan
     const P = item.genInfo.P;
     // ikon cover dibuat ulang dengan warna skema generatif
     const gp = {...cvPal({...d, bgColor:P.bg, textColor:P.tc, accentColor:P.ac})};
@@ -3034,7 +3333,7 @@ function renderModal(){
       <button class="btn soft" onclick="downloadJSON()">Unduh script (.json)</button>
     </div>
     ${fmt.motion?'<div class="note">Video MP4 belum dirender di prototipe ini: preview di atas adalah animasi CSS. Di sistem asli dirender dengan template Remotion.</div>':''}
-    ${it.cv==='gen' && it.genInfo?`<div class="note">Komposisi generatif: arah <b>${esc(GEN_MOODS[it.genInfo.mood].label)}</b> · tipografi ${esc(it.genInfo.type)} (${esc(it.genInfo.treat)}) · grid ${esc(it.genInfo.grid)} · grafis ${esc(it.genInfo.gfx)} · highlight ${esc(it.genInfo.hl)} · tekstur ${esc(it.genInfo.tex)}. Tekan "Komposisi baru" untuk rakitan lain.</div>`:''}
+    ${it.cv==='gen' && it.genInfo?`<div class="note">Komposisi generatif: arah <b>${esc(GEN_MOODS[it.genInfo.mood].label)}</b> · tipografi ${esc(it.genInfo.type)} (${esc(it.genInfo.treat)}) · grid ${esc(it.genInfo.grid)} · grafis ${esc(it.genInfo.gfx)} · highlight ${esc(it.genInfo.hl)} · tekstur ${esc(it.genInfo.tex)}. Tekan "Komposisi baru" untuk rakitan lain.${it.genInfo.qc ? ` <b>QC:</b> ${it.genInfo.qc.issues.some(i => i.block) ? 'masih ada masalah (' + esc([...new Set(it.genInfo.qc.issues.filter(i => i.block).map(i => i.code))].join(', ')) + ')' : it.genInfo.qc.attempts || it.genInfo.qc.alt ? 'lolos setelah ' + it.genInfo.qc.attempts + ' koreksi' + (it.genInfo.qc.alt ? ', komposisi diganti ' + esc(it.genInfo.qc.alt) : '') : 'lolos'}.` : ''}</div>`:''}
     ${it.cv?`<div class="note">Cover: <b>${esc(COVER_NAME[it.cv]||it.cv)}</b> · ikon ${esc(FX_LABEL[it.fx]||'')} (cover) &amp; ${esc(FX_LABEL[it.tileFx]||'')} (slide) · ${it.photo?'foto cover dari Workers AI (Advance), desain lain dibuat di browser.':'semua dibuat di browser, tanpa API gambar.'}${it.photoError?` Foto AI gagal: ${esc(it.photoError)}.`:''}${it.design?`<br>Desain teks slide: ${esc(designLabel(it.design))}`:''}</div>`:''}
     ${ed?'<div class="note">Ubah teks di bawah; preview ikut berubah. Highlight = potongan persis dari teks utama yang diberi warna.</div>':''}
     <div class="box"><small>Hook</small><div>${esc(it.hook)}</div></div>

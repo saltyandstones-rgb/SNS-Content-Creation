@@ -126,6 +126,14 @@ Hasil racikan terakhir disimpan di browser, jadi kalau halaman tertutup atau dim
 
 Semua file di `knowledge/` dibaca ulang setiap permintaan, jadi bisa diedit tanpa restart server.
 
+### Engine desain v2 + QC otomatis (mode Simple, tanpa AI)
+
+- **Tipografi terukur**: ukuran & posisi dihitung dari metrik glyph asli (`actualBoundingBox*` canvas), font ditunggu sampai siap, huruf tidak pernah ditarik/dipadatkan. Pemenggalan baris seimbang (DP) per *kelompok makna* (konteks · penekanan · pendukung), tanpa yatim satu kata. Rata optik memakai side-bearing glyph.
+- **Hierarki**: frasa kunci jadi fokus, sisanya lapis kedua/pendukung; ukuran maksimum menyesuaikan jumlah kata. Susunan rata kiri-kanan yang membuat teks pendukung terlalu kecil otomatis diganti susunan bertingkat.
+- **Registri tata letak**: setiap teks & dekorasi terdaftar sebagai kotak; margin 84 px (1080 lebar), jarak dekorasi ≥24 px, zona grafis dipangkas agar tidak menabrak teks, meta, atau "Geser".
+- **QC sebelum ditampilkan** (`genQC`): cek overflow, margin, tabrakan teks/dekorasi, font gagal muat, dan **kontras di posisi teks sebenarnya** (latar dirender tanpa teks lalu diambil sampelnya; target 3:1 judul besar, 4.5:1 teks kecil). Perbaikan otomatis maksimal 3x (warna digeser ke terang/gelap, scrim lembut untuk judul, alas *chip* untuk teks kecil, skala, buang dekorasi, mode aman); bila tetap gagal dipilih komposisi alternatif yang serasi. Hasil QC tercatat di `item.genInfo.qc` dan tampil di catatan detail.
+- Huruf kecil-terangkat gaya 70-an dimatikan (terbaca seperti salah ketik di teks Indonesia).
+
 ## Data brand lama (tidak dipakai halaman)
 `knowledge/brands/*.json` masih dibaca API (`brandId` opsional di `/api/ideas` & `/api/script`), tapi halaman memakai Brand Kit (`brand` di body permintaan) atau brand netral.
 
