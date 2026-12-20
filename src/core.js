@@ -493,6 +493,8 @@ export function polishScript(sc, brand, format, notes = "") {
  * @param {object|false} [opts.retry]  opsi withRetry (src/retry.js) untuk panggilan Workers AI; false = tanpa retry
  */
 export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brandFiles, missingKeyHint, workersAI, imageAI, imageModel = DEFAULT_IMAGE_MODEL, textAI = null, retry = {} }) {
+  // textAI boleh satu penulis atau daftar berurutan (mis. Gemini → Groq); Workers AI selalu cadangan terakhir.
+  let textAIs = (Array.isArray(textAI) ? textAI : [textAI]).filter(Boolean);
   // Gangguan sementara (rate limit per menit, 5xx, timeout) diulang dengan exponential backoff;
   // kuota harian habis langsung gagal (dan panggilan berikutnya ditolak cepat selama 60 detik).
   if (retry !== false) {
@@ -500,10 +502,10 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
     workersAI = withRetry(workersAI, retry);
     imageAI = same ? workersAI : withRetry(imageAI, retry);
     // Groq: batas per menit (TPM) bisa meminta tunggu belasan detik → jeda & budget lebih longgar.
-    if (textAI) textAI = { ...withRetry(textAI, { maxDelayMs: 20_000, budgetMs: 45_000, ...retry }), name: textAI.name, model: textAI.model };
+    textAIs = textAIs.map((t) => ({ ...withRetry(t, { maxDelayMs: 20_000, budgetMs: 45_000, ...retry }), name: t.name, model: t.model }));
   }
   const keyHint = missingKeyHint || "Kredensial Claude belum diatur.";
-  const useWorkersAI = !client && !!(workersAI || textAI);
+  const useWorkersAI = !client && !!(workersAI || textAIs.length);
   if (useWorkersAI && !model.startsWith("@")) model = DEFAULT_WORKERS_AI_MODEL;
 
   async function loadBrands() {
@@ -517,7 +519,7 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
   }
 
   // Rantai penulis teks gratis: Groq (kalau GROQ_API_KEY ada) → Workers AI. Hasil: { out, provider }.
-  const textChain = [textAI && { ai: textAI, model: textAI.model, name: textAI.name }, workersAI && { ai: workersAI, model, name: "workers-ai" }].filter(Boolean);
+  const textChain = [...textAIs.map((t) => ({ ai: t, model: t.model, name: t.name })), workersAI && { ai: workersAI, model, name: "workers-ai" }].filter(Boolean);
   async function runText(messages, { json = false, max_tokens = 1800, temperature = 0.6, effort = "low" } = {}) {
     const errors = [];
     for (const p of textChain) {
@@ -527,7 +529,7 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
           ...(json ? { response_format: { type: "json_object" } } : {}),
           max_tokens,
           temperature,
-          ...(p.name === "groq" ? { effort } : {}),
+          ...(p.name === "groq" || p.name === "gemini" ? { effort } : {}),
           // Gemma/Qwen di Workers AI: matikan mode "berpikir" supaya cepat & hemat kuota.
           ...(/^@cf\/.*(gemma|qwen)/i.test(p.model) ? { chat_template_kwargs: { enable_thinking: false } } : {}),
         });
@@ -560,7 +562,7 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
     } catch (err) {
       const msg = String(err?.message || err);
       if (err.allQuota)
-        throw new HttpError(429, `Kuota AI gratis hari ini habis (${textChain.map((p) => (p.name === "groq" ? "Groq" : "Workers AI")).join(" & ")}). Sementara memakai template.`);
+        throw new HttpError(429, `Kuota AI gratis hari ini habis (${textChain.map((p) => (p.name === "groq" ? "Groq" : p.name === "gemini" ? "Gemini" : "Workers AI")).join(" & ")}). Sementara memakai template.`);
       if (/JSON Mode couldn't be met/i.test(msg)) throw new HttpError(502, "Jawaban AI tidak sesuai format.");
       throw new HttpError(502, `AI error: ${msg.slice(0, 200)}`);
     }
@@ -1003,7 +1005,7 @@ Never mention the actual words, logos, or watermarks.${n ? `\nThe design will be
   let accessCache = null;
   async function checkAccess() {
     if (useWorkersAI) {
-      const names = textChain.map((p) => (p.name === "groq" ? `Groq (${p.model.split("/").pop()})` : `Workers AI (${model.split("/").pop()})`));
+      const names = textChain.map((p) => (p.name === "groq" ? `Groq (${p.model.split("/").pop()})` : p.name === "gemini" ? `Gemini (${p.model})` : `Workers AI (${model.split("/").pop()})`));
       return { ai: true, images: !!imageAI, model: `${names.join(" → ")}, gratis`, provider: textChain[0]?.name || "workers-ai" };
     }
     if (accessCache && Date.now() - accessCache.at < 60_000) return accessCache.result;

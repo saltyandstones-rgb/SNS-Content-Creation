@@ -100,3 +100,30 @@ test("groqText: effort medium untuk tahap script", async () => {
   assert.equal(sent[0].max_tokens, 3600);
   assert.equal(sent[0].effort, undefined);
 });
+
+test("teks: Gemini dulu; kuota Gemini habis (429) langsung pindah ke Groq tanpa menunggu", async () => {
+  const gem = { ...fake("gemini", () => { throw Object.assign(new Error("Gemini 429: quota"), { status: 429, kind: "quota" }); }), model: "gemini-flash-latest" };
+  const groq = fake("groq", ok), cf = fake("cf", ok);
+  const app = createApp({ client: null, workersAI: cf, textAI: [gem, groq], knowledgeFiles, brandFiles, retry: fast });
+  const out = await app.handleApi("POST", "/api/ideas", body);
+  assert.equal(gem.calls.length, 1);
+  assert.equal(groq.calls.length, 1);
+  assert.equal(cf.calls.length, 0);
+  assert.ok(out);
+});
+
+test("geminiText: endpoint kompatibel OpenAI Google, 429 ditandai kuota", async () => {
+  const { geminiText } = await import("../src/groq.js");
+  const seen = [];
+  const okFetch = async (url, init) => { seen.push({ url, body: JSON.parse(init.body), auth: init.headers.authorization }); return new Response(JSON.stringify({ choices: [{ message: { content: "{}" } }] }), { status: 200 }); };
+  const g = geminiText("k", undefined, { fetchImpl: okFetch });
+  assert.equal(g.name, "gemini");
+  await g.run("@cf/x", { messages: [{ role: "user", content: "hi" }], max_tokens: 100 });
+  assert.match(seen[0].url, /generativelanguage\.googleapis\.com\/v1beta\/openai\/chat\/completions$/);
+  assert.equal(seen[0].body.model, "gemini-flash-latest");
+  assert.equal(seen[0].body.reasoning_effort, undefined);
+  assert.equal(seen[0].auth, "Bearer k");
+  const g2 = geminiText("k", undefined, { fetchImpl: async () => new Response(JSON.stringify([{ error: { code: 429, message: "Quota exceeded" } }]), { status: 429 }) });
+  await assert.rejects(g2.run("", { messages: [] }), (e) => e.kind === "quota" && /Gemini 429: Quota/.test(e.message));
+  assert.equal(geminiText(""), null);
+});
