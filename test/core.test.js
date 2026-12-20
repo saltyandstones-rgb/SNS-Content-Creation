@@ -367,3 +367,17 @@ test("script: SOP copywriting di depan prompt sistem & hook konten lain di racik
   assert.match(system.content, /Tiap brand punya suaranya sendiri/);
   assert.match(user.content, /"Hook pertama yang sudah dipakai"; "Hook kedua"/);
 });
+
+test("templatedTitles: menandai judul berpola template", async () => {
+  const { templatedTitles } = await import("../src/core.js");
+  const flagged = templatedTitles([
+    "5 langkah simpel amankan akun kamu tiap hari",
+    "Password lemah itu kayak kunci pintu rusak",
+    "Hari Data Privacy: cek keamanan Wi-Fi rumahmu sekarang",
+    "Di balik layar tim kami tes serangan phishing",
+    "AI bantu deteksi ancaman siber, kamu udah coba?",
+    "Charger yang nggak pernah dicabut itu ikut bayar tagihan bulanan",
+  ]);
+  assert.equal(flagged.length, 5);
+  assert.ok(!flagged.includes("Charger yang nggak pernah dicabut itu ikut bayar tagihan bulanan"));
+});

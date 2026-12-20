@@ -224,6 +224,18 @@ function arahanEnd(notes, kind, format) {
   return `\nWAJIB, ARAHAN KONTEN DARI TIM (kunci utama):\n"${n}"\n- Hook dan isi slide membahas arahan ini.\n- Promo/penawaran/ajakan yang disebut di arahan WAJIB tertulis jelas di ${where} dan di caption.\n- Nada & suasana mengikuti arahan.\n- imagePrompt memvisualkan arahan ini.`;
 }
 
+// Tanggal hari ini (WIB) untuk prompt: momen/hari peringatan harus relevan dengan waktu sekarang.
+export function todayID(now = new Date()) {
+  return new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now);
+}
+// Judul yang memakai pola template (dilarang di aturan ide). Dipakai untuk meminta ulang sekali kalau banyak yang melanggar.
+export function templatedTitles(titles) {
+  const bad = /^(\d+|lima|tiga|empat|tujuh|sepuluh)\s+(langkah|cara|hal|tips?|trik|kesalahan|alasan)\b|\bitu\s+(kayak|seperti|ibarat)\b|^di balik layar\b|(udah|sudah)\s+(coba|tahu|cek)\s*\?$|\b(simpel|ampuh|rahasia)\b|^(tahukah|pernah nggak|pernah gak|siapa di sini|yuk|ini dia|saatnya)\b|^[^:]{3,40}:\s/i;
+  const flagged = titles.filter((t) => bad.test(String(t).trim()));
+  const numbered = titles.filter((t) => /^\d/.test(String(t).trim()));
+  if (numbered.length > 1) for (const t of numbered.slice(1)) if (!flagged.includes(t)) flagged.push(t);
+  return flagged;
+}
 const STOP = new Set("yang untuk dengan dalam pada dari akan juga atau agar supaya tapi tetapi karena kalau jika sudah belum masih lagi bisa mau ingin harus sangat lebih paling buat bikin kasih tolong konten tema nada suasana tekankan fokus ajak arahan tentang seperti para semua setiap kami kamu mereka saya kita ini itu sini sana jadi biar banget aja saja lewat via oleh secara".split(" "));
 /** Kata khas dari arahan (bukan kata umum dan bukan kata yang sudah ada di deskripsi brand). */
 export function arahanKeywords(notes, brand) {
@@ -568,9 +580,15 @@ ${arahanBlock(notes)}
 Buat tepat ${slots.length} ide konten, satu untuk setiap slot berikut. Untuk tiap slot, pilih angle HANYA dari daftar angle yang diizinkan di slot itu.${cleanNotes(notes) ? "\nAngle hanyalah GAYA penyampaian (checklist, relatable, studi kasus, dst.). TOPIK setiap ide WAJIB diambil dari arahan konten tim, bukan topik lain." : ""}
 ${slots.map((s) => `- slot ${s.slot}: ${s.formatName} (${s.platform}), ${s.slides} slide, angle yang diizinkan: ${s.angles.join(", ")}`).join("\n")}
 
-Aturan:
-- Judul maksimal 90 karakter, tajam, spesifik, bahasa casual ala kreator sosmed (bukan bahasa iklan kaku), tidak clickbait murahan.
-- summary 1 kalimat (maks 120 karakter).
+Tanggal hari ini: ${todayID()} (dipakai untuk angle momentum; jangan menyebut hari peringatan yang tanggalnya jauh dari ini).
+
+Aturan judul (paling penting):
+- Judul = kalimat yang bikin orang berhenti scroll, maks 90 karakter. Spesifik, punya gambaran konkret (benda, momen, kebiasaan, angka dari arahan), dan berangkat dari insight audiens, bukan dari nama angle.
+- Tiap judul memakai MEKANISME pembuka yang berbeda: misalnya observasi kecil yang tajam, pengakuan, situasi konkret, konsekuensi tak terduga, pernyataan berani yang bisa dipertanggungjawabkan, kontradiksi, kalimat dialog, pertanyaan yang tidak retoris. Jangan ada dua judul dengan struktur sama.
+- DILARANG pola template ini: "N langkah/cara/hal/tips…" (paling banyak satu judul boleh berangka, dan angkanya harus bermakna), "X itu kayak Y", "<Nama momen>: …", "Di balik layar …", judul yang diakhiri "kamu udah coba?/kamu sudah …?", kata "simpel/mudah/ampuh/rahasia", dan semua klise di SOP.
+- Contoh arah (topik lain, jangan ditiru): buruk "5 tips hemat listrik di rumah"; lebih baik "Charger yang nggak pernah dicabut itu ikut bayar tagihan bulanan".
+- Jangan mengarang fakta: kegiatan tim/brand, klien, berita, tren, atau hari peringatan yang tidak ada di arahan.
+- summary 1 kalimat (maks 120 karakter): insight atau sudut yang membuat ide ini berbeda.
 - ${cleanNotes(notes) ? "SETIAP ide harus menjalankan ARAHAN KONTEN di atas (tema, promo, momen, atau pesan yang diminta). Ide yang tidak nyambung dengan arahan = salah." : "Jangan ada dua ide dengan topik DAN angle yang sama."}
 - Variasikan sudut pandang antar-ide (angle berbeda, sisi arahan yang berbeda).
 ${arahanEnd(notes, "ide")}`;
@@ -594,6 +612,12 @@ ${arahanEnd(notes, "ide")}`;
       const off = offIdeas(data).map((x) => `"${x.title}"`).join(", ");
       const retry = await askClaude({ schema, normalize, example, ...ideaOpts, userText: `${userText}\n\nTEGURAN: ide ini tidak menjalankan arahan konten: ${off}. Ulangi semua ide; tiap judul/ringkasan harus jelas membahas arahan (mis. menyebut: ${keys.slice(0, 6).join(", ")}).` }).catch(() => null);
       if (retry && offIdeas(retry.data).length < offIdeas(data).length) ({ data, usage } = retry);
+    }
+    // Judul berpola template (N langkah…, X itu kayak Y, Momen: …): minta ulang sekali kalau lebih dari satu.
+    const tmpl = templatedTitles(data.ideas.map((x) => x.title));
+    if (tmpl.length > 1) {
+      const retry = await askClaude({ schema, normalize, example, ...ideaOpts, userText: `${userText}\n\nTEGURAN: judul ini masih memakai pola template yang dilarang: ${tmpl.map((t) => `"${t}"`).join(", ")}. Tulis ulang SEMUA ide dengan mekanisme pembuka yang berbeda-beda, spesifik, dan tanpa pola tersebut.` }).catch(() => null);
+      if (retry && templatedTitles(retry.data.ideas.map((x) => x.title)).length < tmpl.length) ({ data, usage } = retry);
     }
     // Satu ide per slot: slot kembar/salah dipindah ke slot yang masih kosong. Slot yang tetap kosong
     // dikembalikan di `missing` supaya halaman mengisinya dari template (jumlah konten tetap sesuai brief).
@@ -662,6 +686,8 @@ Ketentuan:
   visualPrompt: deskripsi visual dalam BAHASA INGGRIS (maks 15 kata, objek konkret, tanpa tulisan/angka), kosongkan kalau visual "none".
 - icon: untuk SEMUA slide (termasuk slide pertama), 1-2 kata BAHASA INGGRIS untuk ikon yang paling mewakili isi slide itu, gaya nama ikon Phosphor (contoh: snowflake, shopping-bag, clock, gift, map-pin, sparkle, heart). Pakai kata benda umum dan konkret (jacket, luggage, coffee), bukan konsep abstrak.
 - imagePrompt: deskripsi gambar untuk cover dalam BAHASA INGGRIS (maks 60 kata) yang memvisualkan ${cleanNotes(notes) ? "arahan konten" : "isi konten"} lewat adegan khas untuk ide/judul ini: objek/produk, setting, aksi atau momen, suasana. Jangan tulis gaya foto, lensa, atau sudut kamera (ditambahkan terpisah sesuai gaya pilihan tim). BUKAN kartun. Jangan sebut kata/tulisan/angka/logo yang harus muncul di gambar, dan hindari layar berisi tulisan.${ref ? `\n- Tim melampirkan GAMBAR REFERENSI, terjemahannya: "${ref}". imagePrompt memakai subjek/produk dan suasana yang senada dengan referensi ini, TAPI adegannya khas untuk konten ini (setting, aksi, momen berbeda dari referensi). Jangan menulis gaya foto/kamera di imagePrompt; gaya ditambahkan terpisah.` : ""}
+- Tanggal hari ini: ${todayID()}. Jangan menyebut momen/hari peringatan yang jauh dari tanggal ini kecuali ada di arahan, dan jangan mengarang kegiatan tim/brand, klien, berita, atau tren.
+- Hook slide pertama tidak wajib sama dengan judul ide; tulis yang paling kuat, tanpa pola template ("N langkah…", "X itu kayak Y", "Momen: …", "Di balik layar…").
 - Gaya bahasa, hook, struktur, dan caption: ikuti SOP copywriting (insight spesifik, tanpa klise, CTA hanya kalau berguna), dengan batas panjang di copywriting.md.${recentBlock}
 - motion: ${format.motion ? "arahan animasi singkat per slide (contoh: 'headline masuk dari bawah, gambar membesar pelan')." : 'isi "" (bukan konten motion).'}
 - hashtags tanpa tanda #.

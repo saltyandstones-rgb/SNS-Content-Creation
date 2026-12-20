@@ -1861,13 +1861,13 @@ function coverHTML(item, still){
       break; }
     case 'pixel': {
       x = `<div class="pxg"></div><div class="hud a1" style="top:${tall?240:100}px"><span>SKOR ${String(item.cvSeed % 99999).padStart(5,'0')}</span><span>LV ${item.cvSeed % 9 + 1}</span><span>♥♥♥</span></div>
-        ${img(icon, 'fx a2', `left:${(W - (tall?560:420))/2}px;top:${tall?380:180}px;width:${tall?560:420}px`)}
-        <div class="col" style="top:auto;bottom:${bot}px;align-items:center;text-align:center">${hd(h, fitH(h, tall?70:58), 'mono', 'up')}<div class="ps a3">▶ GESER UNTUK MULAI</div></div>`;
+        ${img(icon, 'fx a2', `left:${(W - (tall?520:360))/2}px;top:${tall?380:170}px;width:${tall?520:360}px`)}
+        <div class="col" style="top:auto;bottom:${bot}px;align-items:center;text-align:center">${hd(h, fitH(h, tall?100:90), 'mono', 'up')}<div class="ps a3">▶ GESER UNTUK MULAI</div></div>`;
       break; }
     case 'blueprint': {
       x = `<div class="bpg"></div><div class="dim a1" style="top:${tall?250:100}px"><span>${kick}</span></div>
         <div class="fig a2" style="top:${tall?360:180}px"><div class="fi">${img(icon, 'fxi', '')}</div><div class="cap">FIG. ${String(item.cvSeed % 20 + 1).padStart(2,'0')} — ${brandName || 'DETAIL'}</div></div>
-        <div class="col" style="top:auto;bottom:${bot}px">${hd(h, fitH(h, tall?88:70), 'grot')}</div>`;
+        <div class="col" style="top:auto;bottom:${bot}px">${hd(h, fitH(h, tall?120:104), 'grot')}</div>`;
       break; }
     case 'newspaper': {
       const mast = (brand.name || 'Kabar Hari Ini').toUpperCase();
@@ -2268,14 +2268,19 @@ const genArrow = (x, y, s, c, flip) => `<path d="M${gPt(x)} ${gPt(y)}c${gPt(s*.3
 function genMood(item){
   const g = item.gen || {};
   if(g.mood && GEN_MOODS[g.mood]) return g.mood;
+  if(g.autoMood && GEN_MOODS[g.autoMood]) return g.autoMood; // arah otomatis dikunci setelah dipilih (tidak berubah saat konten lain selesai)
   const R = seeded((g.seed || 7) + 101), st = item.imgStyle || 'none', tone = String(state.brief?.kit?.tone || '').toLowerCase();
-  let pool = ({cinematic:['luxe','editorial','bold'], fashion:['luxe','editorial','swiss'], portrait:['organic','editorial','luxe'], creative:['zine','memphis','y2k'], dynamic:['bold','brutal','zine'], vibrant:['memphis','y2k','bold'], stock:['swiss','organic','tech']}[st]) || GEN_MOOD_IDS.slice();
+  let pool = ({cinematic:['luxe','editorial','bold','tech','swiss','retro'], fashion:['luxe','editorial','swiss','y2k','brutal'], portrait:['organic','editorial','luxe','retro','swiss'], creative:['zine','memphis','y2k','brutal','bauhaus'], dynamic:['bold','brutal','zine','y2k','tech'], vibrant:['memphis','y2k','bold','bauhaus','zine'], stock:['swiss','organic','tech','bauhaus','editorial']}[st]) || GEN_MOOD_IDS.slice();
   if(/lucu|santai|ceria|fun|playful|gen ?z/.test(tone)) pool.push('memphis','y2k','zine');
   if(/mewah|elegan|premium|luxury|eksklusif/.test(tone)) pool.push('luxe','luxe','editorial');
   if(/tegas|berani|bold|enerjik/.test(tone)) pool.push('bold','brutal');
   if(/tenang|kalem|lembut|hangat|natural/.test(tone)) pool.push('organic','retro');
   if(item.angle==='studi') pool.push('tech','swiss');
-  return pool[Math.floor(R()*pool.length)];
+  // satu racikan = koleksi: arah seni yang sudah dipakai konten lain dihindari selama masih ada pilihan
+  const used = new Set((state.items || []).filter(x => x !== item && x.cv==='gen' && x.genInfo).map(x => x.genInfo.mood));
+  const fresh = pool.filter(m => !used.has(m)), all = GEN_MOOD_IDS.filter(m => !used.has(m));
+  const P2 = fresh.length ? fresh : all.length ? all : pool;
+  return P2[Math.floor(R()*P2.length)];
 }
 /* ---------- perakit utama ---------- */
 function genHTML(item, still){
@@ -2286,7 +2291,7 @@ function genHTML(item, still){
   const R = seeded(G.seed), pick = a => a[Math.floor(R()*a.length)];
   const moodId = genMood(item), MO = GEN_MOODS[moodId];
   const locked = !!(state.brief?.kitDesign || state.brief?.design || G.base?.locked);
-  const mp = !locked && R() < .55 ? pick(GEN_PALS[moodId]) : null;
+  const mp = !locked && R() < .75 ? pick(GEN_PALS[moodId]) : null;
   const P = genScheme(mp ? {bg:mp[0], tc:mp[1], ac:mp[2]} : base, mp ? 'base' : pick(locked ? ['base','base','inverse','tint'] : MO.sch));
   const typeId = pick(MO.type); let T = GEN_TYPE[typeId];
   const bfKey = item.fontPick ? d.font : brand.font, bf = bfKey && FONT_SET[bfKey];
@@ -2320,15 +2325,15 @@ function genHTML(item, still){
   const preT = tok(pre, false), keyT = tok(g, true), postT = tok(post, false), all = [...preT, ...keyT, ...postT];
   const capFrac = grid==='stack' || grid==='vertical' ? .34 : .5;
   let lines = [], vRot = null;
-  if(grid==='vertical' || treat==='vertical'){
+  if((grid==='vertical' || treat==='vertical') && (!pre || !post)){
     const Lw = gLineW(keyT, T, 1), vs = Math.min(tz.w * .36, (tz.h) / Lw);
     if(vs >= 110){ vRot = {s:Math.floor(vs), x:tz.x, y:tz.y + tz.h, w:Lw * vs}; const rz = {x:tz.x + vs*1.08 + 10, y:tz.y, w:tz.w - vs*1.08 - 10, h:tz.h}; lines = gPlace(gFlow([...preT, ...postT].length ? [...preT, ...postT] : keyT, T, rz, 120), T, rz, 'left', 'bottom'); }
     else treat = 'justify';
-  }
+  } else if(treat==='vertical') treat = 'justify';
   if(!vRot){
     if(treat==='justify') lines = gPlace(gJustify([preT, keyT, postT], T, tz, capFrac), T, tz, align, grid==='top-text' || (tall && grid==='stack') ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center');
     else if(treat==='key-giant' && (preT.length || postT.length)){
-      const sz = Math.min(tall ? 64 : 56, Math.floor(tz.w / 14));
+      const sz = Math.min(tall ? 72 : 62, Math.floor(tz.w / 12));
       const preL = preT.length ? gFlow(preT, T, {w:tz.w, h:tz.h*.24}, sz, 30) : [], postL = postT.length ? gFlow(postT, T, {w:tz.w, h:tz.h*.24}, sz, 30) : [];
       const used = [...preL, ...postL].reduce((a, l) => a + l.s * T.d.lh, 0) + 40;
       const keyL = gJustify([keyT], T, {w:tz.w, h:tz.h - used}, .62);
@@ -2442,7 +2447,7 @@ async function makeCover(item, shuffle, force){
     const fresh = pool.filter(c => !usedCv.includes(c)); if(fresh.length) pool = fresh;
   } else pool = pool.filter(c => c !== item.cv);
   // mesin generatif dipakai ~2/3 waktu (komposisi selalu baru); sisanya template kurasi
-  const useGen = force ? force === 'gen' : (seeded(seed + 9)() < .66);
+  const useGen = force ? force === 'gen' : (seeded(seed + 9)() < .8);
   item.cv = useGen ? 'gen' : (force || pool[seed % pool.length]); item.cvSeed = seed % 100000;
   const names = findIcons(set, s.icon, item.imagePrompt || state.brief?.notes);
   const main = names[0] || ROLE_ICON[s.role] || 'sparkle';
@@ -2459,8 +2464,9 @@ async function makeCover(item, shuffle, force){
   if(item.cv === 'gen'){
     await genFonts();
     const g0 = item.gen || {};
-    item.gen = {seed: shuffle || !g0.seed || force==='gen-new' ? seed : g0.seed, mood: g0.mood || null, base: g0.base || {bg:d.bgColor, tc:d.textColor, ac:d.accentColor}};
+    item.gen = {seed: shuffle || !g0.seed || force==='gen-new' ? seed : g0.seed, mood: g0.mood || null, autoMood: shuffle ? null : g0.autoMood || null, base: g0.base || {bg:d.bgColor, tc:d.textColor, ac:d.accentColor}};
     genHTML(item, true);
+    if(!item.gen.mood) item.gen.autoMood = item.genInfo.mood;
     const P = item.genInfo.P;
     // ikon cover dibuat ulang dengan warna skema generatif
     const gp = {...cvPal({...d, bgColor:P.bg, textColor:P.tc, accentColor:P.ac})};
@@ -2476,12 +2482,12 @@ async function makeCover(item, shuffle, force){
 const GEN_FX = {editorial:'riso', swiss:'outline', bauhaus:'cutpaper', brutal:'sticker', y2k:'glass', zine:'riso', memphis:'clay', retro:'riso', organic:'clay', tech:'outline', luxe:'emboss', bold:'extrude'};
 async function newComposition(){
   const it = cur(); if(!it.gen) it.gen = {};
-  it.gen.seed = Math.floor(Math.random()*1e9);
+  it.gen.seed = Math.floor(Math.random()*1e9); it.gen.autoMood = null;
   try { await makeCover(it, false, 'gen'); it.gen.seed = it.gen.seed; toast('Komposisi baru: ' + GEN_MOODS[it.genInfo.mood].label); } catch(e){ toast('Gagal: '+e.message, 5000); }
   refresh();
 }
 async function pickMood(m){
-  const it = cur(); it.gen = {...(it.gen || {}), mood: m || null, seed: Math.floor(Math.random()*1e9)};
+  const it = cur(); it.gen = {...(it.gen || {}), mood: m || null, autoMood: null, seed: Math.floor(Math.random()*1e9)};
   try { await makeCover(it, false, 'gen'); toast('Arah seni: ' + (m ? GEN_MOODS[m].label : 'otomatis')); } catch(e){ toast('Gagal: '+e.message, 5000); }
   refresh();
 }
