@@ -843,9 +843,11 @@
       <div class="ref-box" id="refBox"></div>
       <div class="ref-st" id="refStatus"></div>
       </div>
-      <div class="pill-l" style="margin-top:12px">Gaya desain <span>font, warna &amp; mood</span></div>
+      <div id="styleSection" class="hidden">
+      <div class="pill-l" style="margin-top:12px">Gaya desain <span>khusus Advance · foto, arah seni, warna &amp; font</span></div>
       <div class="chips" id="styleChips" style="padding-bottom:8px"></div>
       <div class="style-kw" id="styleKw"></div>
+      </div>
     </div>
     <div class="hint" id="notesMeta">Teks, gambar, dan caption semua konten mengikuti arahan ini.</div>
     <div class="nav"><button class="btn ghost" onclick="go(0)">Kembali</button><button class="btn" id="n2" onclick="go(3)" disabled>Lanjut →</button></div>
@@ -1115,7 +1117,7 @@ function renderEngine(){
   if($('engineHint2')) $('engineHint2').textContent = hint;
   if($('engineChips')) $('engineChips').innerHTML = ['simple','advance'].map(m => `<button type="button" class="chip ${e===m?'sel':''}" onclick="pickEngine('${m}')">${m==='simple'?'Simple':'Advance'}</button>`).join('');
 }
-function pickEngine(m){ state.engine = m==='advance' ? 'advance' : 'simple'; store('engine', state.engine); renderEngine(); if(state.step===2) renderStyles(); }
+function pickEngine(m){ state.engine = m==='advance' ? 'advance' : 'simple'; store('engine', state.engine); renderEngine(); renderStyles(); }
 function pickKit(id){ store(BK_ACTIVE, id || null); renderBrandChips(); }
 
 let bkDraft = null;
@@ -1272,11 +1274,12 @@ const IMAGE_STYLES = [
 const styleName = (id, refs) => id==='none' && refs ? 'Ikuti referensi' : (IMAGE_STYLES.find(x=>x[0]===id)||IMAGE_STYLES[0])[1];
 function renderStyles(){
   const refs = state.refs.length;
+  $('styleSection')?.classList.toggle('hidden', state.engine !== 'advance');
   $('styleChips').innerHTML = IMAGE_STYLES.map(([id])=>`<button type="button" class="chip ${state.style===id?'sel':''}" onclick="pickStyle('${id}')">${esc(styleName(id, refs))}</button>`).join('');
   const s = IMAGE_STYLES.find(x=>x[0]===state.style)||IMAGE_STYLES[0];
   $('styleKw').innerHTML = refs ? `Warna &amp; font mengikuti ${refs} gambar referensi. Cover &amp; ikon dibuat di browser (tanpa API gambar).`
-    : state.engine==='advance' ? `Mode Advance: foto cover dari Workers AI bergaya ${esc(s[1])}; warna, font, dan ikon dari palet gaya ini.`
-    : 'Cover tipografi &amp; ikon dibuat di browser dari palet gaya ini (tanpa API gambar, 0 kuota).';
+    : state.style==='none' ? 'Tanpa gaya: foto realistis, arah seni cover diacak dari 12 gaya supaya tiap konten beda.'
+    : `Foto cover bergaya ${esc(s[1])}, cover memakai arah seni ${GEN_STYLE[state.style].map(m => GEN_MOODS[m].label).join(' / ')} dengan warna &amp; font gaya ini.`;
 }
 function pickStyle(id){ state.style = id; store('imgStyle', id); renderStyles(); }
 
@@ -1357,7 +1360,7 @@ async function startRun(){
   state.ctrl?.abort(); state.photoWarned = false; state.items=[]; state.open=null; $('copyAllBtn').classList.remove('hidden'); state.stop=false; state.running=true; state.ctrl = new AbortController();
   $('grid').innerHTML=''; $('progBlock').classList.remove('hidden'); $('doneBar').classList.add('hidden');
   const total = queue.length;
-  state.brief = {shotStart:Math.floor(Math.random()*100), notes:$('notes').value.trim(), style:state.style, reference:(state.refPrompt||'').trim(), refCount:state.refs.length, refImages:state.refs.slice(0,3).map(r=>r.thumb), design:state.refs.length?state.refDesign:null, counts:{...state.counts}, imgMode:state.imgMode, engine:state.engine, kit:kitForAI(kit), kitName:kit?.name||'', kitDesign:kit?{...kit.colors, font:kit.font}:null};
+  state.brief = {shotStart:Math.floor(Math.random()*100), notes:$('notes').value.trim(), style:state.engine==='advance' ? state.style : 'none', reference:(state.refPrompt||'').trim(), refCount:state.refs.length, refImages:state.refs.slice(0,3).map(r=>r.thumb), design:state.refs.length?state.refDesign:null, counts:{...state.counts}, imgMode:state.imgMode, engine:state.engine, kit:kitForAI(kit), kitName:kit?.name||'', kitDesign:kit?{...kit.colors, font:kit.font}:null};
   const upd = d => { $('progNum').innerHTML = `${d}<span>/${total}</span>`; $('progBar').style.width = (d/total*100)+'%'; };
   upd(0);
   let done = 0;
@@ -2265,12 +2268,20 @@ function genScribble(kind, box, c, R){
   return '';
 }
 const genArrow = (x, y, s, c, flip) => `<path d="M${gPt(x)} ${gPt(y)}c${gPt(s*.3)} ${gPt(-s*.5*(flip?-1:1))} ${gPt(s*.8)} ${gPt(-s*.4*(flip?-1:1))} ${gPt(s)} ${gPt(s*.1*(flip?-1:1))}m${gPt(-s*.22)} ${gPt(-s*.16)}l${gPt(s*.22)} ${gPt(s*.16)} ${gPt(-s*.1)} ${gPt(s*.24)}" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+// Gaya desain (mode Advance) → arah seni yang boleh dipakai. Warna & font dasar ikut STYLE_DESIGN gaya itu.
+const GEN_STYLE = {cinematic:['luxe','editorial','bold'], fashion:['editorial','luxe','swiss'], portrait:['organic','editorial','luxe'], creative:['zine','memphis','y2k'], dynamic:['bold','brutal','tech'], vibrant:['memphis','y2k','bold'], stock:['swiss','organic','tech']};
 function genMood(item){
   const g = item.gen || {};
   if(g.mood && GEN_MOODS[g.mood]) return g.mood;
   if(g.autoMood && GEN_MOODS[g.autoMood]) return g.autoMood; // arah otomatis dikunci setelah dipilih (tidak berubah saat konten lain selesai)
   const R = seeded((g.seed || 7) + 101), st = item.imgStyle || 'none', tone = String(state.brief?.kit?.tone || '').toLowerCase();
-  let pool = ({cinematic:['luxe','editorial','bold','tech','swiss','retro'], fashion:['luxe','editorial','swiss','y2k','brutal'], portrait:['organic','editorial','luxe','retro','swiss'], creative:['zine','memphis','y2k','brutal','bauhaus'], dynamic:['bold','brutal','zine','y2k','tech'], vibrant:['memphis','y2k','bold','bauhaus','zine'], stock:['swiss','organic','tech','bauhaus','editorial']}[st]) || GEN_MOOD_IDS.slice();
+  // Mode Advance + gaya desain: gaya menentukan arah seni secara tegas (bukan sekadar condong)
+  if(GEN_STYLE[st]){
+    const pool = GEN_STYLE[st], used = (state.items || []).filter(x => x !== item && x.cv==='gen' && x.genInfo).map(x => x.genInfo.mood);
+    const least = Math.min(...pool.map(m => used.filter(u => u === m).length)), P1 = pool.filter(m => used.filter(u => u === m).length === least);
+    return P1[Math.floor(R()*P1.length)];
+  }
+  const pool = GEN_MOOD_IDS.slice();
   if(/lucu|santai|ceria|fun|playful|gen ?z/.test(tone)) pool.push('memphis','y2k','zine');
   if(/mewah|elegan|premium|luxury|eksklusif/.test(tone)) pool.push('luxe','luxe','editorial');
   if(/tegas|berani|bold|enerjik/.test(tone)) pool.push('bold','brutal');
@@ -2278,8 +2289,7 @@ function genMood(item){
   if(item.angle==='studi') pool.push('tech','swiss');
   // satu racikan = koleksi: arah seni yang sudah dipakai konten lain dihindari selama masih ada pilihan
   const used = new Set((state.items || []).filter(x => x !== item && x.cv==='gen' && x.genInfo).map(x => x.genInfo.mood));
-  const fresh = pool.filter(m => !used.has(m)), all = GEN_MOOD_IDS.filter(m => !used.has(m));
-  const P2 = fresh.length ? fresh : all.length ? all : pool;
+  const fresh = pool.filter(m => !used.has(m)), P2 = fresh.length ? fresh : pool;
   return P2[Math.floor(R()*P2.length)];
 }
 /* ---------- perakit utama ---------- */
@@ -2290,7 +2300,7 @@ function genHTML(item, still){
   const base = G.base || {bg:d.bgColor || '#111111', tc:d.textColor || '#FFFFFF', ac:d.accentColor || '#FF5A36'};
   const R = seeded(G.seed), pick = a => a[Math.floor(R()*a.length)];
   const moodId = genMood(item), MO = GEN_MOODS[moodId];
-  const locked = !!(state.brief?.kitDesign || state.brief?.design || G.base?.locked);
+  const locked = !!(state.brief?.kitDesign || state.brief?.design || G.base?.locked || GEN_STYLE[item.imgStyle]); // gaya Advance/Brand Kit: palet dikunci
   const mp = !locked && R() < .75 ? pick(GEN_PALS[moodId]) : null;
   const P = genScheme(mp ? {bg:mp[0], tc:mp[1], ac:mp[2]} : base, mp ? 'base' : pick(locked ? ['base','base','inverse','tint'] : MO.sch));
   const typeId = pick(MO.type); let T = GEN_TYPE[typeId];
@@ -2299,7 +2309,7 @@ function genHTML(item, still){
   T = {...T, k:{...T.k, up:T.d.up, ls:T.d.ls}}; // satu baris = satu text-transform & letter-spacing
   const {h, g, pre, post, num} = cvSplit(s);
   let grid = pick(MO.grids), treat = pick(T.tr), hlk = pick(MO.hl), gfxK = pick(MO.gfx), acc = pick(MO.acc), tex = pick(MO.tex);
-  if(item.photo && R() < .75) gfxK = MO.gfx.includes('torn') ? 'torn' : 'photo';
+  if(item.photo && R() < (GEN_STYLE[item.imgStyle] ? .9 : .75)) gfxK = MO.gfx.includes('torn') ? 'torn' : 'photo';
   // 9:16: kolom sempit menyisakan ruang kosong di atas & bawah, kecuali tumpukan rata kiri-kanan yang memenuhi tinggi
   if(tall && grid==='left-col' && treat!=='justify') grid = R() < .5 ? 'top-text' : 'bottom-text';
   const kickStyle = pick(['mono','pill','bracket','index','line']), align = pick(grid==='frame' || grid==='center' ? ['center'] : ['left','left','center']);
@@ -2447,7 +2457,7 @@ async function makeCover(item, shuffle, force){
     const fresh = pool.filter(c => !usedCv.includes(c)); if(fresh.length) pool = fresh;
   } else pool = pool.filter(c => c !== item.cv);
   // mesin generatif dipakai ~2/3 waktu (komposisi selalu baru); sisanya template kurasi
-  const useGen = force ? force === 'gen' : (seeded(seed + 9)() < .8);
+  const useGen = force ? force === 'gen' : (seeded(seed + 9)() < (GEN_STYLE[item.imgStyle] ? .9 : .8));
   item.cv = useGen ? 'gen' : (force || pool[seed % pool.length]); item.cvSeed = seed % 100000;
   const names = findIcons(set, s.icon, item.imagePrompt || state.brief?.notes);
   const main = names[0] || ROLE_ICON[s.role] || 'sparkle';
@@ -2554,7 +2564,7 @@ async function makePhoto(item){
   if(!item.imagePrompt || state.stop) return false;
   try {
     const fmt = FORMATS.find(f=>f.id===item.fmt);
-    const {image} = await api('/api/image', {prompt:item.imagePrompt, style:item.imgStyle||'none', variant:Math.floor(Math.random()*100), aspect:fmt.tall?'9:16':'4:5'});
+    const {image} = await api('/api/image', {prompt:item.imagePrompt || [item.title, item.slides[0]?.headline, state.brief?.notes].filter(Boolean).join('. ').slice(0, 400), style:item.imgStyle||'none', variant:Math.floor(Math.random()*100), aspect:fmt.tall?'9:16':'4:5'});
     item.photo = await shrinkImage(image, 1280, .86); delete item.photoError;
     await makeCover(item, false);
     return true;
@@ -2621,7 +2631,7 @@ async function runAI(brand, queue, upd){
       const item = state.items[next++], fmt = FORMATS.find(f=>f.id===item.fmt);
       try {
         const recent = state.items.filter(x => x !== item && x.source==='ai' && x.hook && x.slides.length).map(x => x.hook);
-        const {script} = await api('/api/script', {format:fmt, notes, reference:item.imgRef, brand:state.brief.kit || undefined, recent,
+        const {script} = await api('/api/script', {format:fmt, notes, reference:item.imgRef, brand:state.brief.kit || undefined, recent, engine:state.brief.engine,
           idea:{angle:item.angle, title:item.title, summary:item.summary}});
         applyAIScript(item, fmt, script);
         if(!state.stop) await makeAllVisuals(item, (state.brief.shotStart||0) + state.items.indexOf(item));
@@ -2806,7 +2816,7 @@ async function redesign(){
     const btn = document.getElementById('redesignBtn'); if(btn){ btn.disabled=true; btn.textContent='AI menulis ulang…'; }
     try {
       state.ctrl = new AbortController(); state.stop = false;
-      const {script} = await api('/api/script', {format:fmt, previous:it.source==='ai'?it.hook:'', notes:state.brief?.notes||'', reference:it.imgRef||'', brand:state.brief?.kit || undefined, recent:state.items.filter(x => x !== it && x.source==='ai' && x.hook && x.slides.length).map(x => x.hook),
+      const {script} = await api('/api/script', {format:fmt, previous:it.source==='ai'?it.hook:'', notes:state.brief?.notes||'', reference:it.imgRef||'', brand:state.brief?.kit || undefined, engine:state.brief?.engine||'simple', recent:state.items.filter(x => x !== it && x.source==='ai' && x.hook && x.slides.length).map(x => x.hook),
         idea:{angle:it.angle, title:it.title, summary:it.summary}});
       applyAIScript(it, fmt, script);
       if(btn) btn.textContent='Membuat gambar…'; await makeAllVisuals(it);

@@ -381,3 +381,18 @@ test("templatedTitles: menandai judul berpola template", async () => {
   assert.equal(flagged.length, 5);
   assert.ok(!flagged.includes("Charger yang nggak pernah dicabut itu ikut bayar tagihan bulanan"));
 });
+
+test("script mode Simple: tanpa instruksi imagePrompt/visualPrompt (hemat token), slide ikon tetap dipertahankan", async () => {
+  const sl = (role, visual) => ({ role, headline: "Headline", highlight: "Headline", body: "", stat: "", source: "", items: [], motion: "", visual, icon: "lock" });
+  const run = async (engine) => {
+    const ai = fakeAI({ hook: "h", slides: [sl("cover", "photo"), sl("point", "icon"), sl("cta", "none")], caption: "c", hashtags: ["a"] });
+    const app = createApp({ client: null, workersAI: ai, knowledgeFiles, brandFiles });
+    const out = await app.handleApi("POST", "/api/script", async () => ({ idea: { angle: "tips", title: "J", summary: "S" }, format: { name: "Motion", plat: "IG", slides: 3 }, notes: "promo kunci pintu", engine }));
+    return { out, user: ai.inputs[0].messages[1].content };
+  };
+  const simple = await run("simple"), adv = await run("advance");
+  assert.doesNotMatch(simple.user, /imagePrompt: deskripsi|visualPrompt:|imagePrompt memvisualkan/);
+  assert.match(adv.user, /imagePrompt: deskripsi/);
+  assert.ok(simple.user.length < adv.user.length - 800);
+  assert.equal(simple.out.json.script.slides[1].visual, "icon");
+});

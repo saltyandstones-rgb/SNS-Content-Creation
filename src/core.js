@@ -131,7 +131,9 @@ export function compactMd(md) {
 function systemPrompt(knowledgeFiles) {
   // SOP copywriting paling depan (standar utama), lalu aturan teknis & katalog angle.
   const rank = (f) => (f.file.startsWith("sop") ? 0 : 1);
+  // angles.md tidak ikut: tahap ide memakai prompt ringkas sendiri, tahap script cukup satu baris angle (hemat token).
   const kb = [...knowledgeFiles]
+    .filter((f) => f.file !== "angles.md")
     .sort((a, b) => rank(a) - rank(b) || a.file.localeCompare(b.file))
     .map((f) => `<file name="${f.file}">\n${f.file.startsWith("sop") ? compactMd(f.text) : f.text}\n</file>`)
     .join("\n\n");
@@ -638,8 +640,12 @@ ${arahanEnd(notes, "ide")}`;
   }
 
   // 2) Script per ide: hook, teks per slide, ekspresi talent, caption.
-  async function generateScript({ brand, idea, format, previous, notes, reference, recent }) {
-    const ref = typeof reference === "string" ? reference.trim().slice(0, 700) : "";
+  async function generateScript({ brand, idea, format, previous, notes, reference, recent, engine }) {
+    // Mode Simple: tidak ada foto AI, jadi AI tidak diminta menulis imagePrompt/visualPrompt/referensi (hemat token input & output).
+    const lean = engine === "simple";
+    const angleRow = ((await knowledgeFiles()).find((f) => f.file === "angles.md")?.text || "")
+      .split("\n").find((l) => l.startsWith(`| ${idea.angle} |`))?.split("|").slice(2, -1).map((c) => c.trim()).filter(Boolean).join("; ") || "";
+    const ref = !lean && typeof reference === "string" ? reference.trim().slice(0, 700) : "";
     // Hook konten lain di racikan yang sama: supaya pembuka, struktur, dan CTA tidak seragam (SOP bagian 12).
     const recentHooks = (Array.isArray(recent) ? recent : []).map((h) => String(h ?? "").replace(/\s+/g, " ").trim().slice(0, 120)).filter(Boolean).slice(-6);
     const recentBlock = recentHooks.length ? `\n- Konten lain di racikan ini sudah memakai hook berikut; buat pembuka, struktur, dan penutup yang jelas berbeda: ${recentHooks.map((h) => `"${h}"`).join("; ")}` : "";
@@ -670,7 +676,7 @@ ${arahanBlock(notes)}
 
 Tulis script lengkap untuk konten ini:
 - Format: ${format.name} (${format.plat}), TEPAT ${format.slides} slide${format.motion ? ", berupa video motion pendek (loop 4:5)" : ""}
-- Angle: ${idea.angle}
+- Angle: ${idea.angle}${angleRow ? ` (${angleRow})` : ""}
 - Judul: ${idea.title}
 - Ringkasan: ${idea.summary}
 ${previous ? `\nIni permintaan DESAIN ULANG. Versi sebelumnya memakai hook: "${previous}". Buat versi yang jelas berbeda (hook, sudut, dan struktur).` : ""}
@@ -678,20 +684,21 @@ ${previous ? `\nIni permintaan DESAIN ULANG. Versi sebelumnya memakai hook: "${p
 Ketentuan:
 - slides harus berisi tepat ${format.slides} item dan mengikuti struktur di aturan copywriting.
 - highlight: potongan PERSIS dari headline slide yang sama (2-5 kata) berisi inti pesan slide itu: benefit, kata kunci, angka, atau promo. Wajib diisi (kecuali slide stat), terutama untuk slide tanpa visual karena highlight jadi penarik matanya.
-- visual per slide (slide pertama otomatis memakai foto cover, isi "photo"). Nilai TIAP slide berikutnya: visual apa yang paling mewakili isinya?
+${lean ? `- visual slide 2 dst.: "icon" (ikon tunggal yang mewakili poinnya) atau "none" (cukup tulisan; minimal satu slide tengah sebaiknya "none"). Slide pertama "photo". Kosongkan imagePrompt & visualPrompt.
+` : `- visual per slide (slide pertama otomatis memakai foto cover, isi "photo"). Nilai TIAP slide berikutnya: visual apa yang paling mewakili isinya?
   - "icon": ikon/objek 3D tunggal yang mewakili poin itu (contoh: syal rajut, kalender, tas belanja, gembok, jam pasir). Cocok untuk poin, tips, list, cta.
   - "illustration": ilustrasi/grafis datar sederhana untuk konsep atau perbandingan.
   - "photo": foto BARU yang berbeda dari cover (adegan/detail khusus slide itu). Maks satu slide.
   - "none": cukup tulisan (kalimat kuat, kutipan, slide angka). Jangan memaksakan visual; minimal satu slide tengah sebaiknya "none" supaya ritmenya enak.
   visualPrompt: deskripsi visual dalam BAHASA INGGRIS (maks 15 kata, objek konkret, tanpa tulisan/angka), kosongkan kalau visual "none".
-- icon: untuk SEMUA slide (termasuk slide pertama), 1-2 kata BAHASA INGGRIS untuk ikon yang paling mewakili isi slide itu, gaya nama ikon Phosphor (contoh: snowflake, shopping-bag, clock, gift, map-pin, sparkle, heart). Pakai kata benda umum dan konkret (jacket, luggage, coffee), bukan konsep abstrak.
-- imagePrompt: deskripsi gambar untuk cover dalam BAHASA INGGRIS (maks 60 kata) yang memvisualkan ${cleanNotes(notes) ? "arahan konten" : "isi konten"} lewat adegan khas untuk ide/judul ini: objek/produk, setting, aksi atau momen, suasana. Jangan tulis gaya foto, lensa, atau sudut kamera (ditambahkan terpisah sesuai gaya pilihan tim). BUKAN kartun. Jangan sebut kata/tulisan/angka/logo yang harus muncul di gambar, dan hindari layar berisi tulisan.${ref ? `\n- Tim melampirkan GAMBAR REFERENSI, terjemahannya: "${ref}". imagePrompt memakai subjek/produk dan suasana yang senada dengan referensi ini, TAPI adegannya khas untuk konten ini (setting, aksi, momen berbeda dari referensi). Jangan menulis gaya foto/kamera di imagePrompt; gaya ditambahkan terpisah.` : ""}
-- Tanggal hari ini: ${todayID()}. Jangan menyebut momen/hari peringatan yang jauh dari tanggal ini kecuali ada di arahan, dan jangan mengarang kegiatan tim/brand, klien, berita, atau tren.
+`}- icon: untuk SEMUA slide (termasuk slide pertama), 1-2 kata BAHASA INGGRIS untuk ikon yang paling mewakili isi slide itu, gaya nama ikon Phosphor (contoh: snowflake, shopping-bag, clock, gift, map-pin, sparkle, heart). Pakai kata benda umum dan konkret (jacket, luggage, coffee), bukan konsep abstrak.
+${lean ? "" : `- imagePrompt: deskripsi gambar untuk cover dalam BAHASA INGGRIS (maks 60 kata) yang memvisualkan ${cleanNotes(notes) ? "arahan konten" : "isi konten"} lewat adegan khas untuk ide/judul ini: objek/produk, setting, aksi atau momen, suasana. Jangan tulis gaya foto, lensa, atau sudut kamera (ditambahkan terpisah sesuai gaya pilihan tim). BUKAN kartun. Jangan sebut kata/tulisan/angka/logo yang harus muncul di gambar, dan hindari layar berisi tulisan.${ref ? `\n- Tim melampirkan GAMBAR REFERENSI, terjemahannya: "${ref}". imagePrompt memakai subjek/produk dan suasana yang senada dengan referensi ini, TAPI adegannya khas untuk konten ini (setting, aksi, momen berbeda dari referensi). Jangan menulis gaya foto/kamera di imagePrompt; gaya ditambahkan terpisah.` : ""}
+`}- Tanggal hari ini: ${todayID()}. Jangan menyebut momen/hari peringatan yang jauh dari tanggal ini kecuali ada di arahan, dan jangan mengarang kegiatan tim/brand, klien, berita, atau tren.
 - Hook slide pertama tidak wajib sama dengan judul ide; tulis yang paling kuat, tanpa pola template ("N langkah…", "X itu kayak Y", "Momen: …", "Di balik layar…").
 - Gaya bahasa, hook, struktur, dan caption: ikuti SOP copywriting (insight spesifik, tanpa klise, CTA hanya kalau berguna), dengan batas panjang di copywriting.md.${recentBlock}
 - motion: ${format.motion ? "arahan animasi singkat per slide (contoh: 'headline masuk dari bawah, gambar membesar pelan')." : 'isi "" (bukan konten motion).'}
 - hashtags tanpa tanda #.
-${arahanEnd(notes, "script", format)}`;
+${arahanEnd(notes, "script", format).replace(lean ? "\n- imagePrompt memvisualkan arahan ini." : "\u0000", "")}`;
     const str = (v) => (typeof v === "string" ? v : v == null ? "" : String(v));
     const roles = ["cover", "single", "stat", "quote", "point", "list", "cta"];
     const normalize = (d) => ({
@@ -715,7 +722,7 @@ ${arahanEnd(notes, "script", format)}`;
     });
     const example = JSON.stringify({
       hook: "<hook, maks 15 kata>",
-      imagePrompt: "<English scene description for the cover photo, max 60 words, no text in image>",
+      ...(lean ? {} : { imagePrompt: "<English scene description for the cover photo, max 60 words, no text in image>" }),
       slides: Array.from({ length: format.slides }, (_, i) => ({
         role: format.slides === 1 ? "single" : i === 0 ? "cover" : i === format.slides - 1 ? "cta" : ["stat", "point", "list", "quote"][(i - 1) % 4],
         headline: "<teks utama, maks 12 kata>",
@@ -725,8 +732,8 @@ ${arahanEnd(notes, "script", format)}`;
         source: "",
         items: [],
         motion: "",
-        visual: i === 0 ? "photo" : "<icon | illustration | photo | none>",
-        visualPrompt: i === 0 ? "" : "<English: what the visual shows, max 15 words, or empty if none>",
+        visual: i === 0 ? "photo" : lean ? "<icon | none>" : "<icon | illustration | photo | none>",
+        ...(lean ? {} : { visualPrompt: i === 0 ? "" : "<English: what the visual shows, max 15 words, or empty if none>" }),
         icon: "<English icon keyword, e.g. snowflake>",
       })),
       caption: "<caption, 3-5 kalimat pendek>",
@@ -758,6 +765,8 @@ ${arahanEnd(notes, "script", format)}`;
       }).catch(() => null);
       if (retry && retry.data.slides.length >= format.slides && countHits(scriptText(retry.data), keys) > countHits(scriptText(data), keys)) ({ data, usage } = retry);
     }
+    // Mode Simple tidak menulis visualPrompt: kata kunci ikon dipakai sebagai gantinya (supaya slide ikon tetap dipertahankan).
+    if (lean) for (const x of data.slides) if (x.visual === "icon" && !x.visualPrompt) x.visualPrompt = x.icon || "icon";
     const script = polishScript(data, brand, format, notes);
     return { script, usage };
   }
