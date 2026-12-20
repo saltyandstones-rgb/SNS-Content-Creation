@@ -57,7 +57,6 @@ Environment Variables di Vercel (Project → Settings → Environment Variables)
 - `APP_PASSWORD` (wajib untuk AI): kata sandi tim.
 - `CLOUDFLARE_ACCOUNT_ID` dan `CLOUDFLARE_API_TOKEN`: untuk Workers AI gratis di akun Cloudflare. Token dibuat di Cloudflare → My Profile → API Tokens → template "Workers AI".
 - `GROQ_API_KEY` (disarankan): penulis teks utama gratis lewat [Groq](https://console.groq.com) (free tier tanpa kartu kredit). Kalau diisi, ide & script ditulis Groq dulu; Workers AI jadi cadangan teks (dan tetap dipakai untuk membaca gambar referensi). `GROQ_MODEL` opsional, bawaan `openai/gpt-oss-120b`.
-- `GEMINI_API_KEY` (opsional): penulis teks pertama lewat Gemini di [Google AI Studio](https://aistudio.google.com/apikey). Urutannya Gemini → Groq → Workers AI. Kuota gratis Gemini kecil, jadi begitu kena batas (429) aplikasi langsung pindah ke Groq dan mencoba Gemini lagi sekitar 1 menit kemudian. `GEMINI_MODEL` opsional, bawaan `gemini-flash-latest` (alias Flash terbaru). Catatan: di paket gratis, Google boleh memakai prompt untuk memperbaiki produknya.
 - `ANTHROPIC_API_KEY` (opsional): kalau diisi, Claude yang dipakai.
 
 Project Vercel tersambung ke repo GitHub: push ke `main` = production, push ke branch lain = link preview.

@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { createApp, DEFAULT_MODEL } from "./src/core.js";
 import { workersAIRest } from "./src/workers-ai-rest.js";
-import { groqText, geminiText } from "./src/groq.js";
+import { groqText } from "./src/groq.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 await loadDotEnv(path.join(here, ".env"));
@@ -21,7 +21,7 @@ await loadDotEnv(path.join(here, ".env"));
 const PORT = Number(process.env.PORT || 3000);
 // Tanpa kredensial Claude tapi ada akun Cloudflare → pakai Workers AI gratis (sama seperti versi online).
 const env = process.env;
-const USE_WORKERS_AI = !env.ANTHROPIC_API_KEY && !!((env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN) || env.GROQ_API_KEY || env.GEMINI_API_KEY);
+const USE_WORKERS_AI = !env.ANTHROPIC_API_KEY && !!((env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN) || env.GROQ_API_KEY);
 const MODEL = USE_WORKERS_AI ? env.WORKERS_AI_MODEL || "" : env.CLAUDE_MODEL || DEFAULT_MODEL;
 
 // Semua file di knowledge/ dibaca ulang tiap permintaan, jadi bisa diedit tanpa restart.
@@ -35,7 +35,7 @@ const app = createApp({
   client: USE_WORKERS_AI ? null : new Anthropic(),
   workersAI: USE_WORKERS_AI ? CF : null,
   imageAI: CF, // gambar cover dari Workers AI (butuh akun Cloudflare)
-  textAI: USE_WORKERS_AI ? [geminiText(env.GEMINI_API_KEY, env.GEMINI_MODEL || undefined), groqText(env.GROQ_API_KEY, env.GROQ_MODEL || undefined)] : null, // Gemini → Groq → Workers AI
+  textAI: USE_WORKERS_AI ? groqText(env.GROQ_API_KEY, env.GROQ_MODEL || undefined) : null, // Groq dulu, Workers AI cadangan
   model: MODEL || undefined,
   knowledgeFiles: () => readDir(path.join(here, "knowledge"), ".md"),
   brandFiles: () => readDir(path.join(here, "knowledge", "brands"), ".json"),

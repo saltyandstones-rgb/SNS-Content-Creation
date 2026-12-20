@@ -10,7 +10,7 @@
 // - Filter keamanan (NSFW) dan error input (400/401/403/404/413) juga tidak diulang.
 // - Ada batas total waktu (`budgetMs`) supaya fungsi serverless tidak menggantung.
 
-const QUOTA_RE = /\b(4006|3036)\b|daily free allocation|daily|allocation|neurons?\b|per ?day|\b(TPD|RPD)\b/i; // Groq: "tokens per day (TPD)"
+const QUOTA_RE = /\b(4006|3036)\b|daily free allocation|daily|allocation|neurons?\b|per day|\b(TPD|RPD)\b/i; // Groq: "tokens per day (TPD)"
 const NSFW_RE = /NSFW|flagged|safety/i;
 const TRANSIENT_RE = /\b(3040|3043|3007|3046)\b|capacity|rate.?limit|too many requests|temporar|overload|timed? ?out|timeout|internal server error|bad gateway|service unavailable|gateway time|ECONNRESET|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|socket hang up|fetch failed|network|aborted/i;
 

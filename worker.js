@@ -8,7 +8,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { createApp, DEFAULT_MODEL } from "./src/core.js";
-import { groqText, geminiText } from "./src/groq.js";
+import { groqText } from "./src/groq.js";
 import { handleApiRequest, json } from "./src/gate.js";
 import { knowledgeFiles, brandFiles, publicFiles } from "./build/worker-data.js";
 
@@ -27,7 +27,7 @@ let cached = null; // { sig, app } per isolate
 function getApp(env) {
   const useClaude = !!env.ANTHROPIC_API_KEY;
   const model = useClaude ? env.CLAUDE_MODEL || DEFAULT_MODEL : env.WORKERS_AI_MODEL || "";
-  const sig = `${useClaude}|${env.ANTHROPIC_API_KEY || ""}|${model}|${env.GROQ_API_KEY || ""}|${env.GROQ_MODEL || ""}|${env.GEMINI_API_KEY || ""}|${env.GEMINI_MODEL || ""}`;
+  const sig = `${useClaude}|${env.ANTHROPIC_API_KEY || ""}|${model}|${env.GROQ_API_KEY || ""}|${env.GROQ_MODEL || ""}`;
   if (!cached || cached.sig !== sig) {
     cached = {
       sig,
@@ -35,7 +35,7 @@ function getApp(env) {
         client: useClaude ? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined }) : null,
         workersAI: env.AI,
         imageAI: env.AI, // gambar cover selalu dari Workers AI (gratis), juga saat teks memakai Claude
-        textAI: useClaude ? null : [geminiText(env.GEMINI_API_KEY, env.GEMINI_MODEL || undefined), groqText(env.GROQ_API_KEY, env.GROQ_MODEL || undefined)], // Gemini → Groq → Workers AI
+        textAI: useClaude ? null : groqText(env.GROQ_API_KEY, env.GROQ_MODEL || undefined), // Groq dulu, Workers AI cadangan
         model: model || undefined,
         knowledgeFiles: async () => knowledgeFiles,
         brandFiles: async () => brandFiles,
