@@ -2080,8 +2080,15 @@ const GEN_PALS = {
   doodle:[['#F6F1E7','#141414','#FF5A36'],['#FFFFFF','#1B1B1B','#2F6BFF'],['#FFF4E2','#1A1A1A','#E94FA0']],
 };
 const GEN_MOOD_IDS = Object.keys(GEN_MOODS);
-let genCtx = null, genFontsP = null;
-const genFonts = () => genFontsP || (genFontsP = Promise.all(Object.values(GEN_TYPE).flatMap(t => [t.d, t.k]).map(f => document.fonts.load(`${f.it?'italic ':''}${f.w} 40px ${f.fam}`).catch(() => {}))));
+let genCtx = null;
+// Font dimuat sesuai kebutuhan: hanya font milik arah seni yang dipakai (bukan 24 font sekaligus). Yang sudah dimuat diingat.
+const genFontDone = new Map();
+function genFonts(mood){
+  const MO = GEN_MOODS[mood], fs = (MO ? MO.type.map(id => GEN_TYPE[id]) : Object.values(GEN_TYPE)).flatMap(t => [t.d, t.k]);
+  if(mood==='collage' || !MO) fs.push(...GEN_RANSOM);
+  fs.push(GF("'Space Mono'",700,0,0,0,1), GF("'Space Mono'",400,0,0,0,1), GF(GJ,500,0,0,0,1));
+  return Promise.all(fs.map(f => { const k = `${f.it?'italic ':''}${f.w} 40px ${f.fam}`; if(!genFontDone.has(k)) genFontDone.set(k, document.fonts.load(k).catch(() => {})); return genFontDone.get(k); }));
+}
 const gTxt = (t, f) => f.up ? String(t).toUpperCase() : String(t);
 function gMeasure(t, f, s){
   if(!genCtx) genCtx = document.createElement('canvas').getContext('2d');
@@ -2763,9 +2770,9 @@ async function makeCover(item, shuffle, force){
     : item.cv==='arch' ? genArt(set[main][0], d, false, 5, 'top', seed, true) : '';
   item.imageKind = 'icon'; item.fx = fx;
   if(item.cv === 'gen'){
-    await genFonts();
     const g0 = item.gen || {};
     item.gen = {seed: shuffle || !g0.seed || force==='gen-new' ? seed : g0.seed, mood: g0.mood || null, autoMood: shuffle ? null : g0.autoMood || null, base: g0.base || {bg:d.bgColor, tc:d.textColor, ac:d.accentColor}};
+    await genFonts(genMood(item));
     genHTML(item, true);
     if(!item.gen.mood) item.gen.autoMood = item.genInfo.mood;
     const P = item.genInfo.P;
@@ -3075,12 +3082,14 @@ function renderBrief(){
   el.innerHTML = `Brief: ${want} · Gaya gambar: <b>${esc(styleName(b.style||'none', b.refCount||b.reference))}</b>${b.refCount?` · ${b.refCount} gambar referensi`:b.reference?' · dengan gambar referensi':''}${b.design?` · desain teks: ${esc(designLabel(b.design))}`:''}${b.notes?`<br>Arahan: “${esc(b.notes)}”`:''}`;
 }
 function loadLast(){ try{ const j = JSON.parse(localStorage.getItem('lastRun')||'null'); return j && Array.isArray(j.items) && j.items.length ? j : null; }catch(e){ return null; } }
-function showLast(){
+async function showLast(){
   const last = loadLast(); if(!last) return;
   // hanya hasil dengan format & layout yang masih ada (hasil lama bertema nocturne dilewati)
   const known = new Set([...Object.values(LAYOUTS).flat(), 'cover-photo']);
   const items = last.items.filter(it=>FORMATS.some(f=>f.id===it.fmt) && (it.design || it.slides?.every(s=>known.has(s.layout))));
   if(!items.length){ toast('Format hasil terakhir sudah tidak tersedia.'); return; }
+  // font arah seni dimuat dulu supaya ukuran judul terhitung dengan font yang benar
+  await Promise.all(items.filter(it => it.cv==='gen').map(it => genFonts(it.genInfo?.mood || it.gen?.mood || it.gen?.autoMood)));
   state.items = items; state.brief = last.brief || null;
   go(4);
   $('grid').innerHTML=''; $('progBlock').classList.add('hidden'); $('doneBar').classList.remove('hidden'); $('copyAllBtn').classList.remove('hidden');
