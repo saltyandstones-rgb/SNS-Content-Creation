@@ -364,6 +364,6 @@ test("script: SOP copywriting di depan prompt sistem & hook konten lain di racik
   assert.equal(out.status, 200);
   const [system, user] = ai.inputs[0].messages;
   assert.ok(system.content.indexOf('name="sop-copywriting.md"') < system.content.indexOf('name="copywriting.md"'));
-  assert.match(system.content, /Every brand deserves its own voice/);
+  assert.match(system.content, /Tiap brand punya suaranya sendiri/);
   assert.match(user.content, /"Hook pertama yang sudah dipakai"; "Hook kedua"/);
 });
