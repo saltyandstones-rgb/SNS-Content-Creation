@@ -20,7 +20,14 @@ Dilarang mengarang angka, persen, nama klien, testimoni, klaim produk, harga, pr
 
 ## Struktur slide
 - Jumlah slide mengikuti format (Carousel 5, Motion 3, Single/Story/Motion Static 1 slide "single"). Slide pertama selalu "cover" (atau "single" untuk format 1 slide).
-- Urutan dan role slide berikutnya bebas dipilih sesuai konsep (stat, quote, point, list, cta). Tiap slide punya tujuan sendiri dan tidak mengulang slide lain. Slide penutup tidak wajib "cta"; ajakan hanya kalau memang perlu, promo dari arahan ditulis jelas.
+- Urutan dan role slide berikutnya mengikuti pola alur yang dipilih (stat, quote, point, list, cta), bukan urutan tetap. Tiap slide punya tujuan sendiri dan tidak mengulang slide lain. Slide penutup tidak wajib "cta"; ajakan hanya kalau memang perlu, promo dari arahan ditulis jelas.
+
+## Gaya per format
+- Carousel: alur yang membangun; tiap slide satu langkah maju dan memberi alasan untuk geser.
+- Single image: satu pernyataan tajam yang selesai di satu gambar + 1 kalimat alasan/bukti.
+- Story: bahasa ngobrol, kalimat pendek, body = pancingan interaksi (polling, kuis, balas DM).
+- Motion: kalimat sangat pendek per slide seperti teks video (setup → belokan → penutup).
+- Motion Static: satu kalimat pendek kuat yang dianimasikan.
 
 ## Caption
 Menambah nilai di luar isi slide (konteks, sudut pandang, cerita, atau pertanyaan), bukan mengulang slide. Panjang menyesuaikan tujuan. Ajakan (CTA) hanya kalau berguna dan jangan seragam antar konten. 3-5 hashtag huruf kecil tanpa spasi.

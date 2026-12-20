@@ -135,6 +135,13 @@ Semua file di `knowledge/` dibaca ulang setiap permintaan, jadi bisa diedit tanp
 - Arah seni **Minimal premium** (`minimal`): Inter Tight tipis dengan tracking rapat, satu warna aksen untuk frasa kunci, garis kepala tipis, cahaya blur lembut, kartu kaca (buram disimulasikan di SVG agar ikut ter-ekspor PNG), pita tebal berkelok, label pill sans kecil.
 - Huruf kecil-terangkat gaya 70-an dimatikan (terbaca seperti salah ketik di teks Indonesia).
 
+### Slide dalam tanpa ikon & penulisan per format
+- Slide 2 dst. tidak lagi memakai ikon clip-art. Polanya mengikuti referensi: pill label ("Langkah 01", "Ringkasnya"), meta "02 / 05" dengan garis tipis, angka besar untuk stat, baris bernomor untuk list, tombol pill di slide terakhir, cahaya blur atau angka outline besar, kadang kartu kaca atau satu objek 3D abstrak (bola, cincin, kapsul, bintang kaca) yang digambar di browser.
+- Maksimal kira-kira 3 keluarga font per konten: font judul cover, Inter Tight untuk isi, mono untuk label kecil.
+- Font judul dimuat dulu sebelum diukur, supaya baris judul tidak saling tumpuk.
+- Penulisan (Groq): gaya berbeda untuk Carousel, Single image, Story, dan Motion; AI memilih satu dari 8 pola alur (slide terakhir tidak wajib CTA); slide pertama harus langsung menyebut inti permintaan; frasa klise dicek dan ditulis ulang sekali; tingkat penalaran "medium".
+- Mode Advance: visual "icon" sekarang meminta satu objek 3D tunggal (mengkilap/kaca) di latar polos sesuai palet.
+
 ## Data brand lama (tidak dipakai halaman)
 `knowledge/brands/*.json` masih dibaca API (`brandId` opsional di `/api/ideas` & `/api/script`), tapi halaman memakai Brand Kit (`brand` di body permintaan) atau brand netral.
 

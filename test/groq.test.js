@@ -90,3 +90,13 @@ test("groqText: format permintaan, mode JSON gagal → ulang tanpa JSON, Retry-A
   await assert.rejects(g.run("", { messages: [] }), (e) => e.status === 429 && e.retryAfterMs === 7000);
   assert.equal(groqText(""), null);
 });
+
+test("groqText: effort medium untuk tahap script", async () => {
+  const sent = [];
+  const fetchImpl = async (url, init) => { sent.push(JSON.parse(init.body)); return new Response(JSON.stringify({ choices: [{ message: { content: "{}" } }] }), { status: 200 }); };
+  const g = groqText("kunci-palsu", undefined, { fetchImpl });
+  await g.run("", { messages: [], max_tokens: 100, effort: "medium" });
+  assert.equal(sent[0].reasoning_effort, "medium");
+  assert.equal(sent[0].max_tokens, 3600);
+  assert.equal(sent[0].effort, undefined);
+});

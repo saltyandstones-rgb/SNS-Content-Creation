@@ -304,6 +304,12 @@
 .sl.cv-gen .gscrim{position:absolute;z-index:2;border-radius:30px}
 .sl.cv-gen.gm-minimal .gk{font-family:'Inter Tight',sans-serif;font-weight:500;letter-spacing:-.01em;font-size:26px}
 .sl.cv-gen.gm-minimal .gk .pill{border-width:1.5px;padding:7px 20px}
+.sl.gin .gin-pill{position:absolute;z-index:4;font-family:'Inter Tight',sans-serif;font-weight:500;font-size:26px;letter-spacing:-.01em;border:1.5px solid;border-radius:99px;padding:7px 22px;white-space:nowrap}
+.sl.gin .gin-btn{position:absolute;z-index:4;height:84px;border-radius:99px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 36px;font-family:'Inter Tight',sans-serif;font-weight:600;font-size:32px;letter-spacing:-.01em;box-sizing:border-box}
+.sl.gin .gin-btn i{font-style:normal;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px}
+.sl.gin .gin-meta{font-family:'Inter Tight',sans-serif;letter-spacing:0;font-weight:600;opacity:1}
+.sl.gin .gin-swipe{font-family:'Inter Tight',sans-serif;letter-spacing:0;font-weight:500}
+.sl.gin .gx{position:absolute;left:0;top:0;width:100%;height:100%}
 .sl.cv-gen .gchip{position:absolute;z-index:3;border-radius:12px;opacity:.88}
 .sl.cv-gen .gx.sp0{z-index:0}
 .sl.cv-gen .gsl{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
@@ -1057,7 +1063,120 @@ function designVars(d, inv){
   const sh = lum(tc) > .5 ? '0 3px 24px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.35)' : '0 2px 22px rgba(255,255,255,.75),0 0 2px rgba(255,255,255,.6)';
   return `--hf:${f.h};--bf:${f.b};--tc:${tc};--bg:${bg};--ac:${ac};--bgA:${hexRGB(bg).join(',')};--acA:${hexRGB(ac).join(',')};--hw:${w};--lh:${f.lh};--ls:${f.ls};--rad:${rad};--sh:${sh};--mk:${lum(bg)<.2?.8:.45}`;
 }
+const s0photo = (item, idx) => { const s = item.slides[idx]; return !!(s && s.img && s.imgKind==='photo'); };
+// Slide dalam untuk cover generatif: tanpa ikon. Satu sistem dengan cover (warna, font judul), font isi Inter Tight,
+// elemen dari referensi desain modern: label pill, garis kepala tipis, angka besar, baris bernomor, kartu kaca, cahaya blur,
+// objek 3D abstrak. Tata letak diukur dengan metrik glyph yang sama dengan cover.
+// Token judul (konteks · kunci · pendukung). Tanda baca yang menempel di awal bagian berikutnya ("di nadi" + ", bukan …")
+// ditempelkan ke kata sebelumnya supaya tidak muncul koma di awal baris.
+function gTokens(pre, g, post){
+  const out = [];
+  [[pre, false], [g, true], [post, false]].forEach(([t, key]) => String(t || '').split(/\s+/).filter(Boolean).forEach(x => {
+    const m = x.match(/^([,.;:!?…)]+)(.*)$/);
+    if(m && out.length){ out[out.length - 1].t += m[1]; if(m[2]) out.push({t:m[2], key}); } else out.push({t:x, key});
+  }));
+  return out;
+}
+// Info desain slide dalam untuk cover template (bukan generatif): palet & font dari desain konten.
+function innerInfo(item, d){
+  const c = cvPal(d), f = FONT_SET[d.font] || FONT_SET['sans-modern'], fam = f.h.split(',')[0].trim(), up = d.case==='upper';
+  const dfont = GF(fam, f.w || 700, 0, up, /Bebas|Oswald/.test(fam) ? .01 : -.02, f.lh || 1.04);
+  return {P:{...c, onAc:c.onAc}, mood:'', tex:'none', T:{d:dfont, k:{...dfont, it:/Playfair|Fraunces|Instrument/.test(fam) ? 1 : 0}}};
+}
+// muat font judul slide dalam sebelum diukur (kalau belum, baris bisa saling tumpuk)
+function ginFonts(item){
+  const d = item.design || makeDesign(), gi = item.cv==='gen' && item.genInfo && item.genInfo.P ? item.genInfo : innerInfo(item, d);
+  const T0 = gi.T || GEN_TYPE[gi.type] || GEN_TYPE.tlight;
+  return Promise.all([T0.d, T0.k, GF("'Inter Tight'",400,0,0,0,1), GF("'Inter Tight'",500,0,0,0,1), GF("'Inter Tight'",600,0,0,0,1)]
+    .map(f => document.fonts.load(`${f.it ? 'italic ' : ''}${f.w} 40px ${f.fam}`).catch(() => {})));
+}
+const GIN_GLOW = ['minimal','mesh','y2k','luxe','tech','surveil','editorial','organic'];
+function genInner(item, idx, still){
+  const fmt = FORMATS.find(f => f.id===item.fmt), tall = fmt.tall, W = 1080, H = tall ? 1920 : 1350;
+  const s = item.slides[idx], total = item.slides.length, brand = brandOf(item.brand), d = item.design || makeDesign();
+  const gi = item.cv==='gen' && item.genInfo && item.genInfo.P ? item.genInfo : innerInfo(item, d);
+  const P = gi.P, mood = gi.mood, R = seeded(((item.gen && item.gen.seed) || 7) * 13 + idx * 101), pick = a => a[Math.floor(R() * a.length)];
+  const T0 = gi.T || GEN_TYPE[gi.type] || GEN_TYPE.tlight, T = {d:T0.d, k:{...T0.k, up:T0.d.up, ls:T0.d.ls}};
+  const UI = "'Inter Tight'", BF = GF(UI, 400, 0, 0, -.01, 1.32), m = 84, metaY = tall ? 150 : 56, swipeY = H - (tall ? 200 : 56) - 30;
+  const dark = lum(P.bg) < .2, tcol = P.tc, muted = gEnsure(mixHex(P.tc, P.bg, .3), P.bg, 4.5), keyCol = gEnsure(P.ac, P.bg, 3), acc = gEnsure(P.ac, P.bg, 4.5);
+  const glowy = GIN_GLOW.includes(mood), num = String(idx).padStart(2, '0');
+  const label = s.role==='list' ? 'Ringkasnya' : s.role==='quote' ? 'Catatan' : s.role==='stat' ? 'Angkanya' : s.role==='cta' ? 'Terakhir' : (item.angle==='tips' ? 'Langkah ' : 'Poin ') + num;
+  let bs = '', bd = '', fs = '', html = '';
+  // latar: cahaya blur (arah seni lembut) atau angka hantu besar (arah seni tegas)
+  const textUp = !(['point','quote','cover','single'].includes(s.role) && idx % 2 === 0) || s.role==='stat';
+  const gy = textUp ? H * .92 : H * .08, gx = R() < .5 ? W * .85 : W * .15;
+  if(glowy){ bd += `<filter id="ib" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${tall ? 140 : 120}"/></filter>`;
+    bs += `<g filter="url(#ib)"><ellipse cx="${gPt(gx)}" cy="${gPt(gy)}" rx="${gPt(W * .55)}" ry="${gPt(H * .22)}" fill="${P.ac}" opacity="${dark ? .8 : .6}"/><ellipse cx="${gPt(gx)}" cy="${gPt(gy)}" rx="${gPt(W * .25)}" ry="${gPt(H * .1)}" fill="${mixHex(P.ac, '#FFFFFF', .5)}" opacity=".8"/></g>`; }
+  fs += `<line x1="${m}" y1="${metaY + 46}" x2="${W - m}" y2="${metaY + 46}" stroke="${tcol}" stroke-opacity=".2" stroke-width="1.5"/>`;
+  const top = metaY + 110, bottom = swipeY - 40, zw = W - 2 * m;
+  // label pill
+  const pillW = gMeasure(label, GF(UI, 500, 0, 0, -.01, 1), 26) + 44;
+  const pill = (y) => `<div class="gin-pill" style="left:${m}px;top:${gPt(y)}px;border-color:${acc};color:${acc}">${esc(label)}</div>`;
+  // judul diukur & ditempatkan dengan mesin tipografi cover
+  const {g, pre, post} = cvSplit(s), toks = gTokens(pre, g, post);
+  const head = (zone, maxS, minS = 40) => { const L = gFit(toks, T, zone, maxS, minS); return gPlace2(L, T, zone, 'left', zone.va || 'top'); };
+  const drawHead = lines => { let out = '', bot = 0;
+    for(const l of lines){ const sp = gMeasure(' ', T.d, l.s);
+      const inner = l.tokens.map(t => { const f = t.key ? T.k : T.d; return `<span style="font-family:${f.fam};font-weight:${f.w};font-style:${f.it ? 'italic' : 'normal'}${t.key ? `;color:${keyCol}` : ''}">${esc(t.t)}</span>`; }).join(' ');
+      out += `<div class="gl-l a2" style="left:${gPt(l.x)}px;top:${gPt(l.y)}px;font-family:${T.d.fam};font-weight:${T.d.w};font-size:${l.s}px;line-height:${gPt(l.lhPx)}px;letter-spacing:${T.d.ls}em;text-transform:${T.d.up ? 'uppercase' : 'none'};color:${tcol}">${inner}</div>`;
+      bot = Math.max(bot, l.y + l.lhPx); }
+    return {out, bot}; };
+  const bodyHTML = (y, maxW, size = tall ? 38 : 34) => { if(!s.body) return {out:'', bot:y};
+    const L = gWrap(String(s.body).split(/\s+/).filter(Boolean).map(t => ({t, key:false})), {d:BF, k:BF}, size, maxW); let out = '';
+    L.forEach((l, i) => out += `<div class="gl-l a3" style="left:${m}px;top:${gPt(y + i * size * BF.lh)}px;font-family:${UI};font-weight:400;font-size:${size}px;line-height:${gPt(size * BF.lh)}px;color:${muted}">${esc(l.tokens.map(t => t.t).join(' '))}</div>`);
+    return {out, bot:y + L.length * size * BF.lh}; };
+  const role = s.role;
+  if(role==='stat' && s.stat){
+    html += pill(top);
+    const hz = {x:m, y:top + 80, w:zw * .9, h:H * .26}, hl = drawHead(head(hz, tall ? 84 : 72, 38)); html += hl.out;
+    const b = bodyHTML(hl.bot + 24, zw * .8); html += b.out;
+    const SF = {...T.d, up:false}, st = String(s.stat), sw1 = gMeasure(st, SF, 100) / 100, ss = Math.min((W - 2 * m) / sw1, tall ? 520 : 400), sy = bottom - ss * .92;
+    html += `<div class="gl-l a2" style="left:${m - 6}px;top:${gPt(sy)}px;font-family:${SF.fam};font-weight:${SF.w};font-size:${gPt(ss)}px;line-height:1;letter-spacing:-.04em;color:${keyCol}">${esc(st)}</div>`;
+  } else if(role==='list' && s.items && s.items.length){
+    html += pill(top);
+    const hz = {x:m, y:top + 80, w:zw * .9, h:H * .22}, hl = drawHead(head(hz, tall ? 92 : 76, 40)); html += hl.out;
+    let y = hl.bot + (tall ? 70 : 50); const rowS = tall ? 38 : 34, nf = GF(UI, 600, 0, 0, -.02, 1);
+    s.items.slice(0, 4).forEach((it, i) => {
+      const L = gWrap(String(it).split(/\s+/).filter(Boolean).map(t => ({t, key:false})), {d:BF, k:BF}, rowS, zw - 110);
+      fs += `<line x1="${m}" y1="${gPt(y)}" x2="${W - m}" y2="${gPt(y)}" stroke="${tcol}" stroke-opacity=".18" stroke-width="1.5"/>`;
+      html += `<div class="gl-l a3" style="left:${m}px;top:${gPt(y + 22)}px;font-family:${UI};font-weight:600;font-size:${rowS}px;line-height:${gPt(rowS * 1.3)}px;color:${acc}">${String(i + 1).padStart(2, '0')}</div>`;
+      L.forEach((l, j) => html += `<div class="gl-l a3" style="left:${m + 110}px;top:${gPt(y + 22 + j * rowS * 1.3)}px;font-family:${UI};font-weight:500;font-size:${rowS}px;line-height:${gPt(rowS * 1.3)}px;color:${tcol}">${esc(l.tokens.map(t => t.t).join(' '))}</div>`);
+      y += 44 + L.length * rowS * 1.3; });
+  } else if(role==='cta'){
+    const hz = {x:m, y:top + 80, w:zw * .92, h:(bottom - top) * .5, va:'top'}; html += pill(top);
+    const hl = drawHead(head(hz, tall ? 130 : 110, 44)); html += hl.out;
+    const b = bodyHTML(hl.bot + 30, zw * .85); html += b.out;
+    const bt = brand.cta || 'Simpan untuk nanti', bw = gMeasure(bt, GF(UI, 600, 0, 0, -.01, 1), 32) + 150, by = Math.min(bottom - 100, b.bot + 70);
+    html += `<div class="gin-btn a3" style="left:${m}px;top:${gPt(by)}px;width:${gPt(bw)}px;background:${P.ac};color:${gEnsure(P.onAc, P.ac, 4.5)}"><span>${esc(bt)}</span><i style="background:${gEnsure(P.onAc, P.ac, 3)};color:${P.ac}">→</i></div>`;
+  } else {
+    // poin / kutipan: posisi atas atau bawah bergantian, kadang di kartu kaca, kadang dengan objek 3D
+    const up = textUp, quote = role==='quote';
+    const card = glowy && !quote && R() < .55, obj = !card && R() < .5;
+    const hzH = (bottom - top) * (obj ? .46 : .55), hz = {x:m + (card ? 40 : 0), y:up ? top + 80 : bottom - hzH - (s.body ? 150 : 0), w:zw * (card ? .82 : .88), h:hzH, va:up ? 'top' : 'bottom'};
+    if(quote) html += `<div class="gl-l a1" style="left:${m - 8}px;top:${gPt(up ? top + 40 : hz.y - 230)}px;font-family:${T.d.fam};font-size:260px;line-height:1;color:${keyCol};opacity:.9">“</div>`;
+    const lines = head({...hz, y:hz.y + (quote && up ? 150 : 0)}, tall ? 110 : 92, 40), hl = drawHead(lines);
+    const ht = Math.min(...lines.map(l => l.y));
+    if(!quote) html += pill(ht - 76);
+    html += hl.out; const b = bodyHTML(hl.bot + 26, zw * (card ? .78 : .82)); html += b.out;
+    if(card){ const cx = m - 10, cy = ht - 110, cw = W - 2 * m + 20, ch = b.bot - cy + 60;
+      bd += `<clipPath id="icd"><rect x="${cx}" y="${gPt(cy)}" width="${cw}" height="${gPt(ch)}" rx="34"/></clipPath>`;
+      bs += `<g clip-path="url(#icd)"><rect x="${cx}" y="${gPt(cy)}" width="${cw}" height="${gPt(ch)}" fill="${P.bg}" opacity="${dark ? .5 : .35}"/><rect x="${cx}" y="${gPt(cy)}" width="${cw}" height="${gPt(ch)}" fill="#FFFFFF" opacity="${dark ? .07 : .4}"/></g><rect x="${cx + .75}" y="${gPt(cy + .75)}" width="${cw - 1.5}" height="${gPt(ch - 1.5)}" rx="34" fill="none" stroke="#FFFFFF" stroke-opacity="${dark ? .22 : .7}" stroke-width="1.5"/>`;
+      html = html.replace(/left:84px;top/g, `left:${m + 40}px;top`); }
+    if(obj){ const free = up ? {y:b.bot + 60, h:bottom - b.bot - 60} : {y:top + 40, h:ht - 120 - top - 40};
+      const sz = Math.min(free.h, tall ? 560 : 440);
+      if(sz > 220) html += `<img class="gi a3" src="${(s.img && s.imgKind==='icon') ? s.img : gObj(P, (item.gen?.seed || 1) + idx * 17)}" style="left:${gPt(W - m - sz)}px;top:${gPt(free.y + (free.h - sz) / 2)}px;width:${gPt(sz)}px${s.img && s.imgKind==='icon' ? ';border-radius:28px' : ''}" alt=""/>`; }
+    else if(!glowy && !quote){ // arah seni tegas: angka hantu besar di sudut kosong
+      const gs = tall ? 640 : 520;
+      html += `<div class="gl-l" style="left:${W - m - gs * .95}px;top:${gPt(up ? swipeY - 50 - gs * .86 : top - gs * .12)}px;font-family:${T.d.fam};font-weight:${T.d.w};font-size:${gs}px;line-height:1;color:transparent;-webkit-text-stroke:3px ${mixHex(P.ac, P.bg, .35)};opacity:.55;z-index:1">${num}</div>`; }
+  }
+  const layer = (body, defs, z) => body ? `<img class="gx" style="z-index:${z}" src="${svgURL(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs}</defs>${body}</svg>`)}" alt=""/>` : '';
+  const meta = `<div class="meta gin-meta" style="color:${tcol}"><span>${brand.logo ? `<img class="lg" src="${brand.logo}" alt=""/>` : ''}${esc(brand.name || '')}</span><span>${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}</span></div>`;
+  const swipe = idx < total - 1 ? `<div class="swipe gin-swipe" style="color:${muted}">Geser →</div>` : '';
+  return `<div class="sl d cv cv-gen gin gm-${mood} ${tall ? 'tall' : ''} ${fmt.motion ? 'motion an-' + (item.anim || 'rise') : ''} ${still ? 'noanim' : ''}" style="background:${P.bg};color:${tcol}">`
+    + layer(bs, bd, 0) + layer(fs, '', 2) + html + genTex(gi.tex === 'grain' ? 'grain' : 'none', P, W, H, R) + meta + swipe + '</div>';
+}
 function designHTML(item, idx, still){
+  if(idx > 0 && !s0photo(item, idx)) return genInner(item, idx, still);
   if(idx===0 && item.cv && COVER_IDS.includes(item.cv)) return coverHTML(item, still);
   const fmt = FORMATS.find(f=>f.id===item.fmt), brand = brandOf(item.brand);
   const s = item.slides[idx], d = item.design, total = item.slides.length;
@@ -2098,7 +2217,7 @@ const genFontDone = new Map();
 function genFonts(mood){
   const MO = GEN_MOODS[mood], fs = (MO ? MO.type.map(id => GEN_TYPE[id]) : Object.values(GEN_TYPE)).flatMap(t => [t.d, t.k]);
   if(mood==='collage' || !MO) fs.push(...GEN_RANSOM);
-  fs.push(GF("'Space Mono'",700,0,0,0,1), GF("'Space Mono'",400,0,0,0,1), GF(GJ,500,0,0,0,1));
+  fs.push(GF("'Space Mono'",700,0,0,0,1), GF("'Space Mono'",400,0,0,0,1), GF(GJ,500,0,0,0,1), GF("'Inter Tight'",500,0,0,0,1));
   return Promise.all(fs.map(f => { const k = `${f.it?'italic ':''}${f.w} 40px ${f.fam}`; if(!genFontDone.has(k)) genFontDone.set(k, document.fonts.load(k).catch(() => {})); return genFontDone.get(k); }));
 }
 const gTxt = (t, f) => f.up ? String(t).toUpperCase() : String(t);
@@ -2198,7 +2317,8 @@ function gInk(text, f){
     const t = genCtx.measureText(x);
     m = {a:t.actualBoundingBoxAscent / 200, d:Math.max(0, t.actualBoundingBoxDescent) / 200, fa:(t.fontBoundingBoxAscent || t.actualBoundingBoxAscent) / 200, fd:(t.fontBoundingBoxDescent || 0) / 200,
       l:t.actualBoundingBoxLeft / 200, r:t.actualBoundingBoxRight / 200, w:t.width / 200};
-    gInkC.set(key, m);
+    // font belum termuat -> ukuran dari font cadangan: jangan disimpan, supaya render berikutnya memakai metrik asli
+    if(document.fonts.check(`${f.it ? 'italic ' : ''}${f.w} 40px ${f.fam}`)) gInkC.set(key, m);
   }
   return m;
 }
@@ -2215,7 +2335,7 @@ function gGroups(tokens){
   });
   if(cur.length) out.push(cur);
   // kelompok satu kata pendek (angka, "di", "3") ikut kelompok berikutnya supaya tidak menggantung sendirian
-  for(let i = 0; i < out.length - 1; i++) if(out[i].length === 1 && out[i][0].t.replace(/[^\p{L}\p{N}]/gu, '').length <= 2 && out[i][0].key === out[i + 1][0].key){ out[i + 1] = [...out[i], ...out[i + 1]]; out.splice(i, 1); i--; }
+  for(let i = 0; i < out.length - 1; i++) if(out[i].length === 1 && !/[,:;.!?—–]$/.test(out[i][0].t) && out[i][0].key === out[i + 1][0].key){ out[i + 1] = [...out[i], ...out[i + 1]]; out.splice(i, 1); i--; }
   return out;
 }
 // Lebar tinta satu baris (tanpa side bearing kiri huruf pertama & kanan huruf terakhir) + geser optik
@@ -2332,6 +2452,23 @@ function gShape(kind, x, y, s, c, rot = 0){
 }
 const gSpark = (cx, cy, r, c) => `<path d="M${gPt(cx)} ${gPt(cy-r)}C${gPt(cx+r*.12)} ${gPt(cy-r*.12)} ${gPt(cx+r*.12)} ${gPt(cy-r*.12)} ${gPt(cx+r)} ${gPt(cy)}C${gPt(cx+r*.12)} ${gPt(cy+r*.12)} ${gPt(cx+r*.12)} ${gPt(cy+r*.12)} ${gPt(cx)} ${gPt(cy+r)}C${gPt(cx-r*.12)} ${gPt(cy+r*.12)} ${gPt(cx-r*.12)} ${gPt(cy+r*.12)} ${gPt(cx-r)} ${gPt(cy)}C${gPt(cx-r*.12)} ${gPt(cy-r*.12)} ${gPt(cx-r*.12)} ${gPt(cy-r*.12)} ${gPt(cx)} ${gPt(cy-r)}Z" fill="${c}"/>`;
 // Modul grafis → {svg (di belakang teks), html (ikon/foto), defs}
+// Objek 3D abstrak pengganti ikon (bola kaca, cincin, kapsul, bintang kaca): terasa "render 3D" seperti referensi desain modern,
+// tanpa clip-art. Warna dari skema desain.
+function gObj(P, seed = 1){
+  const R = seeded(seed * 7 + 3), k = ['sphere','ring','capsule','star','sphere','ring'][Math.floor(R() * 6)], id = 'o' + Math.floor(R() * 1e6);
+  const ac = P.ac, lt = mixHex(ac, '#FFFFFF', .7), dk = mixHex(ac, '#000000', .55), S = 512;
+  const defs = `<radialGradient id="${id}a" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="${lt}"/><stop offset=".45" stop-color="${ac}"/><stop offset="1" stop-color="${dk}"/></radialGradient>
+    <radialGradient id="${id}h" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${lt}"/><stop offset=".5" stop-color="${ac}"/><stop offset="1" stop-color="${dk}"/></linearGradient>
+    <filter id="${id}s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>`;
+  const shadow = `<ellipse cx="256" cy="452" rx="150" ry="22" fill="#000" opacity=".28" filter="url(#${id}s)"/>`;
+  let body = '';
+  if(k==='sphere') body = `<circle cx="256" cy="240" r="170" fill="url(#${id}a)"/><ellipse cx="200" cy="170" rx="70" ry="44" fill="url(#${id}h)" transform="rotate(-30 200 170)"/><circle cx="256" cy="240" r="169" fill="none" stroke="#FFFFFF" stroke-opacity=".25" stroke-width="2"/>`;
+  if(k==='ring') body = `<g transform="rotate(-24 256 240)"><ellipse cx="256" cy="240" rx="190" ry="120" fill="none" stroke="url(#${id}l)" stroke-width="64"/><ellipse cx="256" cy="226" rx="190" ry="120" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="6" stroke-dasharray="260 900"/></g>`;
+  if(k==='capsule') body = `<g transform="rotate(-35 256 240)"><rect x="96" y="160" width="320" height="160" rx="80" fill="url(#${id}l)"/><rect x="130" y="178" width="200" height="40" rx="20" fill="url(#${id}h)" opacity=".8"/></g>`;
+  if(k==='star') body = `<path d="M256 60 C276 190 326 220 452 240 C326 260 276 290 256 420 C236 290 186 260 60 240 C186 220 236 190 256 60Z" fill="url(#${id}a)"/><path d="M256 92 C270 190 300 214 380 232" fill="none" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="8" stroke-linecap="round"/>`;
+  return svgURL(`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}"><defs>${defs}</defs>${shadow}${body}</svg>`);
+}
 function genGfx(kind, z, P, R, ctx){
   const pick = a => a[Math.floor(R()*a.length)], cols = [P.ac, P.ac2, P.tc, P.soft];
   const mn = Math.min(z.w, z.h), cx = z.x + z.w/2, cy = z.y + z.h/2;
@@ -2912,7 +3049,8 @@ function genHTML(item, still){
   if(FX.scale && FX.scale < 1) tz = {...tz, h:tz.h * FX.scale, w:tz.w * (.55 + FX.scale * .45), x:align==='center' ? tz.x + tz.w * (1 - (.55 + FX.scale * .45)) / 2 : tz.x};
   // ---- tipografi v2: kelompok makna + metrik glyph ----
   const tok = (t, key) => String(t || '').split(/\s+/).filter(Boolean).map(x => ({t:x, key}));
-  const preT = tok(pre, false), keyT = tok(g, true), postT = tok(post, false), all = [...preT, ...keyT, ...postT];
+  const all = gTokens(pre, g, post), k0 = all.findIndex(t => t.key), k1 = all.length - [...all].reverse().findIndex(t => t.key);
+  const preT = k0 < 0 ? all : all.slice(0, k0), keyT = k0 < 0 ? [] : all.slice(k0, k1), postT = k0 < 0 ? [] : all.slice(k1);
   const minS = tall ? 40 : 34, nW = all.length;
   const vAl = grid==='top-text' || (tall && grid==='stack') ? 'top' : grid==='bottom-text' || grid==='split' || grid==='diagonal' ? 'bottom' : 'center';
   // judul pendek boleh besar, judul panjang dibatasi supaya tidak semua kata sama dominan
@@ -3017,7 +3155,7 @@ function genHTML(item, still){
   if(gz && MO.gfx[0] !== 'none'){ gfx = genGfx(SP && MO.gfx[0] ? MO.gfx[0] : gfxK, gz, panel ? {...P, ac:P.onAc === P.bg ? P.bg : P.tc, soft:mixHex(P.ac, P.onAc, .25), ac2:mixHex(P.ac, P.onAc, .5), bg:P.ac} : P, R, ctx); if(grid !== 'center') qD(gz.x, gz.y, gz.w, gz.h, 'gfx'); }
   else if(!SP && (grid==='stack' || grid==='vertical')){ // tumpukan penuh: ikon kecil sebagai stiker di pojok kosong
     const sz = tall ? 260 : 200, free = bt - 100 - SA.y > sz ? 'top' : SA.y + SA.h - bb - 40 > sz ? 'bottom' : null;
-    if(free && !FX.dropDecor){ const ix = align==='left' || vRot ? W - m - sz : (W - sz)/2, iy = free==='top' ? SA.y : SA.y + SA.h - sz; gfx.html = `<img class="gi a3" src="${ctx.icon}" style="left:${gPt(ix)}px;top:${gPt(iy)}px;width:${sz}px" alt=""/>`; qD(ix, iy, sz, sz, 'icon'); }
+    if(false && free && !FX.dropDecor){ const ix = align==='left' || vRot ? W - m - sz : (W - sz)/2, iy = free==='top' ? SA.y : SA.y + SA.h - sz; gfx.html = `<img class="gi a3" src="${ctx.icon}" style="left:${gPt(ix)}px;top:${gPt(iy)}px;width:${sz}px" alt=""/>`; qD(ix, iy, sz, sz, 'icon'); }
   }
   // ---- aksen ----
   const kText = SP==='minimal' ? (ANGLE_NAMES[item.angle] || 'Tips') : (ANGLE_NAMES[item.angle] || 'Tips').toUpperCase(), kAc = FX.kac || gEnsure(P.ac, P.bg, 4.5);
@@ -3092,8 +3230,8 @@ async function makeCover(item, shuffle, force){
   s.iconName = main;
   const fx = item.fxPick || COVER_FX[item.cv];
   const cp = cvPalFor(item.cv, d);
-  item.cvIcon = fxIcon(set[main][0], cp, fx, seed);
-  item.cvIcons = [item.cvIcon, ...others.slice(0, 2).map((n, i) => fxIcon(set[n][0], cp, item.cv==='stack' && !item.fxPick ? 'glass' : fx, seed + i + 1))];
+  // tanpa ikon clip-art: objek 3D abstrak senada palet cover
+  item.cvIcon = gObj(cp, seed); item.cvIcons = [item.cvIcon, gObj(cp, seed + 1), gObj(cp, seed + 2)];
   // latar generatif untuk template yang memakainya (kata raksasa = mesh, lengkung = gelombang)
   item.image = item.cv==='giant' || item.cv==='gradient' ? genArt(set[main][0], d, FORMATS.find(f=>f.id===item.fmt).tall, 3, 'mid', seed, true)
     : item.cv==='arch' ? genArt(set[main][0], d, false, 5, 'top', seed, true) : '';
@@ -3109,8 +3247,9 @@ async function makeCover(item, shuffle, force){
     const P = item.genInfo.P;
     // ikon cover dibuat ulang dengan warna skema generatif
     const gp = {...cvPal({...d, bgColor:P.bg, textColor:P.tc, accentColor:P.ac})};
-    item.cvIcon = fxIcon(set[main][0], gp, item.fxPick || GEN_FX[item.genInfo.mood] || fx, seed);
-    item.cvIcons = [item.cvIcon, ...others.slice(0, 2).map((n, i) => fxIcon(set[n][0], gp, item.fxPick || GEN_FX[item.genInfo.mood] || fx, seed + i + 1))];
+    // tanpa ikon clip-art: objek 3D abstrak senada skema
+    item.cvIcon = gObj(P, seed); item.cvIcons = [item.cvIcon, gObj(P, seed + 1), gObj(P, seed + 2)];
+    genHTML(item, true); // render ulang dengan objek final (ukuran sama, tata letak & QC tetap berlaku)
     item.fx = item.fxPick || GEN_FX[item.genInfo.mood] || fx;
     // slide dalam ikut skema & font cover supaya satu carousel terasa satu desain
     Object.assign(d, {bgColor:P.bg, textColor:P.tc, accentColor:P.ac});
@@ -3134,6 +3273,7 @@ async function pickMood(m){
 async function makeIconVisuals(item, shuffle, keepCover){
   const set = await loadIcons(), d = item.design || (item.design = makeDesign()), used = new Set();
   await makeCover(item, shuffle, keepCover ? item.cv : undefined); // dulu: komposisi generatif bisa mengganti skema warna
+  await ginFonts(item);
   const pal = cvPal(d);
   // gaya ikon slide dalam: konsisten per konten (neon hanya di latar gelap)
   const tileFx = FX_STYLES.filter(x => (x !== 'neon' || lum(pal.bg) < .25) && x !== 'glitch');
@@ -3148,6 +3288,7 @@ async function makeIconVisuals(item, shuffle, keepCover){
     if(i===0) return;
     delete s.img; delete s.imgKind; delete s.imgError;
     if(!s.visual || s.visual==='none') return;
+    return; // slide dalam tanpa ikon clip-art (genInner memakai objek 3D abstrak / tipografi) tanpa ikon clip-art (objek 3D abstrak dipilih saat render)
     s.visual = 'icon'; if(s.v==='split'||s.v==='frame') s.v = 'icon';
     s.img = fxIcon(pick(s, s.visualPrompt), pal, item.tileFx, hashStr(item.id) + i); s.imgKind = item.tileFx==='glass' ? 'icon' : 'fx';
   });
@@ -3483,6 +3624,7 @@ async function inlineURLs(text){
 const ALL_FONTS = ['Unbounded','Oswald','DM Serif Display','Playfair Display','Caveat','Space Mono','Fredoka','Plus Jakarta Sans','Bebas Neue','Archivo Black','Instrument Serif','Syne','Space Grotesk','Fraunces','Permanent Marker','Righteous','Anton','Bagel Fat One','Shrikhand','Gloock','Inter Tight'];
 async function slideToPNG(item, idx){
   const fmt = FORMATS.find(f=>f.id===item.fmt), W=1080, H=fmt.tall?1920:1350;
+  if(idx > 0) await ginFonts(item);
   // hanya @font-face yang dipakai konten ini yang disematkan (SVG lebih kecil, ekspor lebih cepat)
   const fs = it => { const f = it.design && (FONT_SET[it.design.font]||FONT_SET['sans-modern']); return f ? [f.name, f.b.includes('Fredoka')?'Fredoka':f.b.includes('Space Mono')?'Space Mono':'Plus Jakarta Sans'] : []; };
   const raw = slideHTML(item, idx, true), css0 = $('slide-css').textContent;

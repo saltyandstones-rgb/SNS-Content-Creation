@@ -328,7 +328,7 @@ test("gambar ikon 3D / ilustrasi: persegi 512, tanpa referensi, warna dari desai
   assert.equal(r.status, 200);
   assert.equal(r.json.kind, "icon");
   assert.deepEqual([img.calls[0].width, img.calls[0].height, img.calls[0].refs], [512, 512, 0]);
-  assert.match(img.calls[0].prompt, /^A single 3D icon of knitted wool scarf.*plain solid (white|pale \w+) background.*deep red.*No text/s);
+  assert.match(img.calls[0].prompt, /^One single abstract 3D object representing knitted wool scarf.*plain solid (white|pale \w+) background.*deep red.*No text/s);
   const il = await app.handleApi("POST", "/api/image", async () => ({ prompt: "two coats compared", kind: "illustration" }));
   assert.match(img.calls[1].prompt, /^Flat editorial vector illustration of two coats compared/);
   assert.equal(il.status, 200);
@@ -395,4 +395,17 @@ test("script mode Simple: tanpa instruksi imagePrompt/visualPrompt (hemat token)
   assert.match(adv.user, /imagePrompt: deskripsi/);
   assert.ok(simple.user.length < adv.user.length - 800);
   assert.equal(simple.out.json.script.slides[1].visual, "icon");
+});
+
+test("formatVoice, narrativeHint & clicheHits", async () => {
+  const { formatVoice, narrativeHint, clicheHits, NARRATIVES } = await import("../src/core.js");
+  assert.match(formatVoice({ name: "Story" }), /ngobrol/);
+  assert.match(formatVoice({ name: "Motion Static" }), /SATU kalimat/);
+  assert.match(formatVoice({ name: "Motion" }), /ketukan/);
+  assert.match(formatVoice({ name: "Single image" }), /satu gambar/);
+  assert.match(formatVoice({ name: "Carousel" }), /alur/);
+  const [a, b] = narrativeHint("judul|Carousel");
+  assert.ok(NARRATIVES.includes(a) && NARRATIVES.includes(b) && a !== b);
+  assert.deepEqual(clicheHits({ hook: "Tahukah kamu, ini dia caranya", slides: [{ headline: "Parfum tahan 8 jam", body: "", items: [] }], caption: "" }), ["tahukah kamu", "ini dia"]);
+  assert.equal(clicheHits({ hook: "Parfum di nadi bertahan lebih lama", slides: [], caption: "" }).length, 0);
 });

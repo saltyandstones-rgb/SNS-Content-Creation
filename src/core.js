@@ -223,7 +223,42 @@ function arahanEnd(notes, kind, format) {
   if (kind === "ide")
     return `\nWAJIB, ARAHAN KONTEN DARI TIM (kunci utama, lebih penting dari angle):\n"${n}"\nSetiap ide harus jelas menjalankan arahan ini (tema, sasaran, pesan, promo/ajakan). Ide yang tidak nyambung dengan arahan = salah.`;
   const where = format?.slides === 1 ? "headline atau body slide itu" : "slide terakhir (cta)";
-  return `\nWAJIB, ARAHAN KONTEN DARI TIM (kunci utama):\n"${n}"\n- Hook dan isi slide membahas arahan ini.\n- Promo/penawaran/ajakan yang disebut di arahan WAJIB tertulis jelas di ${where} dan di caption.\n- Nada & suasana mengikuti arahan.\n- imagePrompt memvisualkan arahan ini.`;
+  return `\nWAJIB, ARAHAN KONTEN DARI TIM (kunci utama):\n"${n}"\n- Slide pertama langsung menyentuh inti arahan (sebut subjek, produk, atau masalahnya secara konkret), bukan kalimat umum yang bisa dipakai topik apa saja.
+- Hook dan isi slide membahas arahan ini.\n- Promo/penawaran/ajakan yang disebut di arahan WAJIB tertulis jelas di ${where} dan di caption.\n- Nada & suasana mengikuti arahan.\n- imagePrompt memvisualkan arahan ini.`;
+}
+
+
+// Gaya tulis per format: tiap format punya cara baca yang berbeda (bukan sekadar jumlah slide).
+export function formatVoice(format) {
+  const n = String(format?.name || "").toLowerCase();
+  if (n.includes("static")) return "Motion Static: SATU kalimat pendek dan kuat (maks 9 kata) yang terasa hidup saat dianimasikan. body opsional, maks 1 kalimat sangat singkat. Tanpa daftar.";
+  if (n.includes("motion")) return "Motion: tiap slide satu ketukan seperti teks di video pendek: kalimat sangat pendek (maks 7 kata per headline), dibaca berurutan setup → belokan → penutup. body sebaiknya kosong.";
+  if (n.includes("story")) return "Story: bahasa ngobrol seperti bicara ke satu teman, kalimat pendek, boleh orang pertama. headline maks 8 kata. body = pancingan interaksi yang nyambung dengan topik (pertanyaan untuk polling/kuis/balas DM), bukan ringkasan.";
+  if (n.includes("single")) return "Single image: SATU pernyataan tajam yang selesai di satu gambar (tanpa 'geser'). headline membawa seluruh pesan; body 1 kalimat yang memberi alasan, bukti, atau konteks konkret.";
+  return "Carousel: alur yang membangun, bukan kumpulan poin terpisah. Slide pertama menimbulkan pertanyaan yang dijawab bertahap; tiap slide maju satu langkah dan memberi alasan untuk geser; slide terakhir memberi penutup yang memuaskan (kesimpulan, takeaway yang bisa dipakai, atau ajakan bila memang perlu).";
+}
+// Pola alur cerita. Dua usulan dipilih dari judul supaya konten dalam satu racikan tidak memakai pola yang sama.
+export const NARRATIVES = [
+  "mitos lalu fakta (luruskan anggapan yang umum dipercaya)",
+  "masalah kecil sehari-hari → penyebab yang jarang disadari → cara mengatasinya",
+  "sebelum vs sesudah (perubahan konkret yang bisa dibayangkan)",
+  "urutan langkah yang benar-benar dilakukan, masing-masing dengan alasannya",
+  "satu cerita/situasi spesifik → pelajaran yang bisa dipakai",
+  "pernyataan tegas → bukti/alasan → apa artinya buat audiens",
+  "pertanyaan yang sering muncul → jawaban jujur → saran praktis",
+  "perbandingan dua pilihan → kapan pilih yang mana",
+];
+export function narrativeHint(seed) {
+  let h = 0;
+  for (const ch of String(seed)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const a = h % NARRATIVES.length, b = (a + 3 + (h >> 5) % 4) % NARRATIVES.length;
+  return [NARRATIVES[a], NARRATIVES[b]];
+}
+// Frasa klise/template di isi konten (hook, slide, caption). Dipakai untuk meminta tulis ulang sekali.
+const CLICHE = /\b(tahukah kamu|pernah (nggak|gak|ga) sih|ini dia|yuk,? simak|simak (yuk|baik-baik)|jangan lewatkan|wajib tahu|rahasia(nya)? (sukses|cantik)|kunci sukses|bukan sekadar|ternyata selama ini|di era (digital|modern)|solusi (terbaik|tepat)|game ?changer|level up|cek sekarang juga|tunggu apa lagi|siapa di sini yang|sobat \w+)\b/gi;
+export function clicheHits(sc) {
+  const text = [sc.hook, ...(sc.slides || []).flatMap((x) => [x.headline, x.body, ...(x.items || [])]), sc.caption].join(" \n ");
+  return [...new Set((text.match(CLICHE) || []).map((x) => x.toLowerCase()))];
 }
 
 // Tanggal hari ini (WIB) untuk prompt: momen/hari peringatan harus relevan dengan waktu sekarang.
@@ -359,7 +394,7 @@ export function graphicPrompt(kind, desc, palette) {
   const tones = rest.length ? `Color accents: ${[...new Set(rest)].join(" and ")}.` : "";
   const clean = "No text, no letters, no words, no numbers, no logos, no watermark.";
   return kind === "icon"
-    ? `A single 3D icon of ${desc}, centered, glossy clay 3D render, soft rounded shapes, soft studio lighting, gentle shadow, ${plain}, minimal, generous empty space around it. ${tones} ${clean}`
+    ? `One single abstract 3D object representing ${desc}, centered, premium glossy or frosted-glass material, smooth rounded form, soft studio lighting with a bright rim highlight, subtle soft contact shadow, ${plain}, nothing else in the frame, minimal, lots of empty space around it. ${tones} ${clean}`
     : `Flat editorial vector illustration of ${desc}, simple bold shapes, clean minimal composition, centered, ${plain}. ${tones} ${clean}`;
 }
 // Kalimat pembuka prompt saat gambar referensi ikut dikirim ke FLUX.2 klein.
@@ -483,7 +518,7 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
 
   // Rantai penulis teks gratis: Groq (kalau GROQ_API_KEY ada) → Workers AI. Hasil: { out, provider }.
   const textChain = [textAI && { ai: textAI, model: textAI.model, name: textAI.name }, workersAI && { ai: workersAI, model, name: "workers-ai" }].filter(Boolean);
-  async function runText(messages, { json = false, max_tokens = 1800, temperature = 0.6 } = {}) {
+  async function runText(messages, { json = false, max_tokens = 1800, temperature = 0.6, effort = "low" } = {}) {
     const errors = [];
     for (const p of textChain) {
       try {
@@ -492,6 +527,7 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
           ...(json ? { response_format: { type: "json_object" } } : {}),
           max_tokens,
           temperature,
+          ...(p.name === "groq" ? { effort } : {}),
           // Gemma/Qwen di Workers AI: matikan mode "berpikir" supaya cepat & hemat kuota.
           ...(/^@cf\/.*(gemma|qwen)/i.test(p.model) ? { chat_template_kwargs: { enable_thinking: false } } : {}),
         });
@@ -509,7 +545,7 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
 
   // Workers AI: mode JSON bebas + contoh format di prompt, lalu dirapikan (`normalize`) dan divalidasi zod.
   // (Mode json_schema yang ketat membuat model kecil menjawab array kosong atau mengulang tanpa henti.)
-  async function askWorkersAI({ schema, userText, normalize, example, lite = false, maxTokens = 1800 }) {
+  async function askWorkersAI({ schema, userText, normalize, example, lite = false, maxTokens = 1800, effort = "low", temperature = 0.6 }) {
     const kb = await knowledgeFiles();
     const system = lite ? systemPromptLite(kb) : systemPrompt(kb).map((b) => b.text).join("\n");
     let out, provider;
@@ -519,7 +555,7 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
           { role: "system", content: `${system}\n\nJawab HANYA dengan JSON sesuai skema.` },
           { role: "user", content: `${userText}\n\nJawab dengan SATU objek JSON persis berformat seperti contoh ini (ganti isinya, jangan ada teks lain):\n${example}` },
         ],
-        { json: true, max_tokens: maxTokens, temperature: 0.6 }, // batasi supaya jawaban yang macet mengulang tidak menghabiskan kuota
+        { json: true, max_tokens: maxTokens, temperature, effort }, // batasi supaya jawaban yang macet mengulang tidak menghabiskan kuota
       ));
     } catch (err) {
       const msg = String(err?.message || err);
@@ -542,8 +578,8 @@ export function createApp({ client, model = DEFAULT_MODEL, knowledgeFiles, brand
     return { data: parsed.data, usage: out?.usage, provider };
   }
 
-  async function askClaude({ schema, userText, effort = "medium", normalize, example, lite, maxTokens }) {
-    if (useWorkersAI) return askWorkersAI({ schema, userText, normalize, example, lite, maxTokens });
+  async function askClaude({ schema, userText, effort = "medium", normalize, example, lite, maxTokens, temperature, textEffort }) {
+    if (useWorkersAI) return askWorkersAI({ schema, userText, normalize, example, lite, maxTokens, effort: textEffort, temperature });
     const response = await client.beta.messages.parse({
       model,
       max_tokens: 16000,
@@ -650,6 +686,7 @@ ${arahanEnd(notes, "ide")}`;
     const recentHooks = (Array.isArray(recent) ? recent : []).map((h) => String(h ?? "").replace(/\s+/g, " ").trim().slice(0, 120)).filter(Boolean).slice(-6);
     const recentBlock = recentHooks.length ? `\n- Konten lain di racikan ini sudah memakai hook berikut; buat pembuka, struktur, dan penutup yang jelas berbeda: ${recentHooks.map((h) => `"${h}"`).join("; ")}` : "";
     const schema = z.object({
+      pattern: z.string(),
       hook: z.string(),
       imagePrompt: z.string(),
       slides: z.array(
@@ -681,12 +718,16 @@ Tulis script lengkap untuk konten ini:
 - Ringkasan: ${idea.summary}
 ${previous ? `\nIni permintaan DESAIN ULANG. Versi sebelumnya memakai hook: "${previous}". Buat versi yang jelas berbeda (hook, sudut, dan struktur).` : ""}
 
+Gaya format: ${formatVoice(format)}
+${format.slides > 1 ? `Pola alur: pilih SATU pola yang paling cocok dengan isi & arahan (usulan: ${narrativeHint(`${idea.title}|${format.name}`).join(" ATAU ")}; boleh pola lain kalau jelas lebih kuat). Tulis nama polanya di field "pattern". Peran (role) tiap slide mengikuti pola itu, BUKAN urutan tetap; slide terakhir tidak wajib "cta".` : `Isi field "pattern" dengan sudut penyampaian yang kamu pilih (1 frasa).`}
+
 Ketentuan:
 - slides harus berisi tepat ${format.slides} item dan mengikuti struktur di aturan copywriting.
+- Tulis seperti manusia yang paham topiknya: kalimat konkret (benda, momen, kebiasaan, akibat), bukan kalimat iklan umum. Setiap headline harus masuk akal dibaca tanpa slide lain.
 - highlight: potongan PERSIS dari headline slide yang sama (2-5 kata) berisi inti pesan slide itu: benefit, kata kunci, angka, atau promo. Wajib diisi (kecuali slide stat), terutama untuk slide tanpa visual karena highlight jadi penarik matanya.
 ${lean ? `- visual slide 2 dst.: "icon" (ikon tunggal yang mewakili poinnya) atau "none" (cukup tulisan; minimal satu slide tengah sebaiknya "none"). Slide pertama "photo". Kosongkan imagePrompt & visualPrompt.
 ` : `- visual per slide (slide pertama otomatis memakai foto cover, isi "photo"). Nilai TIAP slide berikutnya: visual apa yang paling mewakili isinya?
-  - "icon": ikon/objek 3D tunggal yang mewakili poin itu (contoh: syal rajut, kalender, tas belanja, gembok, jam pasir). Cocok untuk poin, tips, list, cta.
+  - "icon": satu objek 3D tunggal (mengkilap/kaca, latar polos) yang mewakili poin itu (contoh: syal rajut, kalender, tas belanja, gembok, jam pasir). Cocok untuk poin, tips, list, cta.
   - "illustration": ilustrasi/grafis datar sederhana untuk konsep atau perbandingan.
   - "photo": foto BARU yang berbeda dari cover (adegan/detail khusus slide itu). Maks satu slide.
   - "none": cukup tulisan (kalimat kuat, kutipan, slide angka). Jangan memaksakan visual; minimal satu slide tengah sebaiknya "none" supaya ritmenya enak.
@@ -702,6 +743,7 @@ ${arahanEnd(notes, "script", format).replace(lean ? "\n- imagePrompt memvisualka
     const str = (v) => (typeof v === "string" ? v : v == null ? "" : String(v));
     const roles = ["cover", "single", "stat", "quote", "point", "list", "cta"];
     const normalize = (d) => ({
+      pattern: str(d?.pattern),
       hook: str(d?.hook),
       imagePrompt: str(d?.imagePrompt),
       slides: (Array.isArray(d?.slides) ? d.slides : []).map((x) => ({
@@ -721,10 +763,11 @@ ${arahanEnd(notes, "script", format).replace(lean ? "\n- imagePrompt memvisualka
       hashtags: Array.isArray(d?.hashtags) ? d.hashtags.map(str) : [],
     });
     const example = JSON.stringify({
+      pattern: "<pola alur yang dipilih>",
       hook: "<hook, maks 15 kata>",
       ...(lean ? {} : { imagePrompt: "<English scene description for the cover photo, max 60 words, no text in image>" }),
       slides: Array.from({ length: format.slides }, (_, i) => ({
-        role: format.slides === 1 ? "single" : i === 0 ? "cover" : i === format.slides - 1 ? "cta" : ["stat", "point", "list", "quote"][(i - 1) % 4],
+        role: format.slides === 1 ? "single" : i === 0 ? "cover" : i === format.slides - 1 ? "<point | quote | cta, sesuai pola>" : "<point | list | quote | stat, sesuai pola>",
         headline: "<teks utama, maks 12 kata>",
         highlight: "<2-4 kata persis dari headline>",
         body: "<maks 20 kata, atau kosong>",
@@ -740,12 +783,14 @@ ${arahanEnd(notes, "script", format).replace(lean ? "\n- imagePrompt memvisualka
       hashtags: ["<hashtag tanpa #>"],
     });
     // Jumlah slide harus sesuai format. Kalau kurang, minta sekali lagi dengan penegasan.
-    let { data, usage } = await askClaude({ schema, userText, normalize, example });
+    const sOpts = { textEffort: "medium", temperature: 0.75 }; // tahap script: berpikir lebih matang, bahasa lebih hidup
+    let { data, usage } = await askClaude({ schema, userText, normalize, example, ...sOpts });
     if (data.slides.length < format.slides) {
       const retry = await askClaude({
         schema,
         normalize,
         example,
+        ...sOpts,
         userText: `${userText}\n\nPENTING: jawaban sebelumnya hanya berisi ${data.slides.length} slide. slides WAJIB berisi tepat ${format.slides} item.`,
       }).catch(() => null);
       if (retry && retry.data.slides.length > data.slides.length) ({ data, usage } = retry);
@@ -761,9 +806,22 @@ ${arahanEnd(notes, "script", format).replace(lean ? "\n- imagePrompt memvisualka
         schema,
         normalize,
         example,
+        ...sOpts,
         userText: `${userText}\n\nTEGURAN: jawaban sebelumnya tidak menjalankan arahan konten (tidak menyebut: ${keys.slice(0, 5).join(", ")}). Tulis ulang supaya isi slide dan caption jelas mengikuti arahan.`,
       }).catch(() => null);
       if (retry && retry.data.slides.length >= format.slides && countHits(scriptText(retry.data), keys) > countHits(scriptText(data), keys)) ({ data, usage } = retry);
+    }
+    // Isi masih memakai frasa klise/template: tulis ulang sekali dengan teguran yang menyebut frasanya.
+    const cl = clicheHits(data);
+    if (cl.length) {
+      const retry = await askClaude({
+        schema,
+        normalize,
+        example,
+        ...sOpts,
+        userText: `${userText}\n\nTEGURAN: jawaban sebelumnya memakai frasa klise/template: ${cl.map((x) => `"${x}"`).join(", ")}. Tulis ulang semua teks dengan kalimat yang spesifik untuk topik ini, tanpa frasa tersebut dan tanpa menggantinya dengan klise lain.`,
+      }).catch(() => null);
+      if (retry && retry.data.slides.length >= format.slides && clicheHits(retry.data).length < cl.length) ({ data, usage } = retry);
     }
     // Mode Simple tidak menulis visualPrompt: kata kunci ikon dipakai sebagai gantinya (supaya slide ikon tetap dipertahankan).
     if (lean) for (const x of data.slides) if (x.visual === "icon" && !x.visualPrompt) x.visualPrompt = x.icon || "icon";
